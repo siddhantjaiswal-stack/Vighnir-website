@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ComplaintForm from "@/components/ComplaintForm";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
@@ -16,6 +17,15 @@ export const metadata: Metadata = {
  * Privacy Policy §13 (personal data). If either changes, change this page in
  * the same release.
  */
+
+/* Read at build time. Without the site key the form is left out and the page offers email and post. */
+const TURNSTILE_SITE_KEY = (
+  process.env.NEXT_PUBLIC_COMPLAINT_TURNSTILE_SITE_KEY ?? ""
+).trim();
+const COMPLAINT_ENDPOINT =
+  process.env.NEXT_PUBLIC_COMPLAINT_ENDPOINT ||
+  "https://api.vighnir.com/v1/complaints";
+
 export default function Grievance() {
   return (
     <main className="legal" id="top">
@@ -42,6 +52,7 @@ export default function Grievance() {
             <b>Contents</b>
             <a href="#officer">Grievance Officer</a>
             <a href="#how">How to complain</a>
+            {TURNSTILE_SITE_KEY && <a href="#complaint">Complaint form</a>}
             <a href="#deadlines">Our deadlines</a>
             <a href="#appeal">If you are not satisfied</a>
             <a href="#report">Reporting in the app</a>
@@ -87,6 +98,17 @@ export default function Grievance() {
                 complaint about your personal data, see also{" "}
                 <Link href="/privacy#grievance">§13 of the Privacy Policy</Link>.
               </p>
+              {TURNSTILE_SITE_KEY && (
+                <div id="complaint" className="complaint-block">
+                  <h3 id="complaint-title">Complaint form</h3>
+                  <p>You can also send your complaint from here.</p>
+                  <ComplaintForm
+                    siteKey={TURNSTILE_SITE_KEY}
+                    endpoint={COMPLAINT_ENDPOINT}
+                    email={LEGAL.grievanceEmail}
+                  />
+                </div>
+              )}
             </section>
 
             <section id="deadlines">

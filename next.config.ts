@@ -26,9 +26,15 @@ const nextConfig: NextConfig = {
       { source: "/help", destination: "/support", permanent: true },
       { source: "/host", destination: "/hosts", permanent: true },
       // Temporary (307): the content Worker's "Report" link on public share
-      // pages still points at /complaint (ground-site §3a). Until the owner
-      // publishes a complaint page, send it to the grievance page, not a 404.
-      { source: "/complaint", destination: "/grievance", permanent: false },
+      // pages points at /complaint (ground-site §3a). The form is on the
+      // grievance page and is built only when its site key is set.
+      {
+        source: "/complaint",
+        destination: process.env.NEXT_PUBLIC_COMPLAINT_TURNSTILE_SITE_KEY?.trim()
+          ? "/grievance#complaint"
+          : "/grievance",
+        permanent: false,
+      },
     ];
   },
 };
