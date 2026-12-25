@@ -1644,6 +1644,25 @@ export default function PrivacyPolicy() {
                 in our mailbox for as long as we need it to deal with what you
                 wrote about.
               </p>
+              {/* Shown only when the complaint form is (app/(legal)/grievance/page.tsx). */}
+              {process.env.NEXT_PUBLIC_COMPLAINT_TURNSTILE_SITE_KEY?.trim() && (
+                <p>
+                  If you use the complaint form on our{" "}
+                  <Link href="/grievance#complaint">Grievance page</Link>, we
+                  receive what the complaint is about and anything you add: a
+                  link or username, your own words, and your email address or
+                  phone number. We use it to deal with your complaint and to
+                  reply, and keep it with our other reports and safety decisions
+                  (<a href="#retention">§10</a>). To stop automated scripts, that
+                  page runs a check from Cloudflare (Turnstile); the{" "}
+                  <a href="https://www.cloudflare.com/turnstile-privacy-policy/">
+                    Cloudflare Turnstile Privacy Addendum
+                  </a>{" "}
+                  applies to it. To limit repeated sending, we also count attempts
+                  by IP address and by the email or phone number given, and delete
+                  those counts after about a month.
+                </p>
+              )}
             </section>
 
             {/* ── 17 ── */}
