@@ -81,6 +81,7 @@ export default function ComplaintForm({
   const formRef = useRef<HTMLFormElement>(null);
   const sentRef = useRef<HTMLHeadingElement>(null);
   const focusFirst = useRef(false);
+  const focusAgain = useRef(false);
 
   useEffect(() => setReady(true), []);
 
@@ -148,7 +149,13 @@ export default function ComplaintForm({
   }, [errors]);
 
   useEffect(() => {
-    if (receipt) sentRef.current?.focus();
+    if (receipt) {
+      sentRef.current?.focus();
+    } else if (focusAgain.current) {
+      /* "Send another complaint" removes its own button: put the reader back at the first field. */
+      focusAgain.current = false;
+      formRef.current?.querySelector<HTMLElement>("#complaint-reason")?.focus();
+    }
   }, [receipt]);
 
   const showErrors = (next: Errors) => {
@@ -173,6 +180,14 @@ export default function ComplaintForm({
   const byEmail = (
     <>
       email <a href={`mailto:${email}`}>{email}</a>
+    </>
+  );
+
+  /* No usable answer: it may or may not have arrived, so never say "not sent". */
+  const unconfirmed = (
+    <>
+      <strong>We could not confirm that your complaint was sent.</strong> Check your connection and
+      press send again: sending the same text twice does not file it twice. You can also {byEmail}.
     </>
   );
 
@@ -255,6 +270,10 @@ export default function ComplaintForm({
             hour) and send it again. If it cannot wait, {byEmail}.
           </>,
         );
+      } else if (response.ok || (response.status >= 500 && response.status !== 503)) {
+        /* Only the server's own 503 promises that nothing was written. A cut-off success or a gateway
+           error can come after the complaint was filed. */
+        setProblem(unconfirmed);
       } else {
         setProblem(
           <>
@@ -266,12 +285,7 @@ export default function ComplaintForm({
     } catch {
       /* No answer at all: it may or may not have arrived. */
       resetCheck();
-      setProblem(
-        <>
-          <strong>We could not confirm that your complaint was sent.</strong> Check your connection and
-          press send again: sending the same text twice does not file it twice. You can also {byEmail}.
-        </>,
-      );
+      setProblem(unconfirmed);
     } finally {
       window.clearTimeout(timer);
       inFlight.current = false;
@@ -299,7 +313,14 @@ export default function ComplaintForm({
             You did not leave a way to reply. To hear from us, {byEmail} and quote the reference number.
           </p>
         )}
-        <button type="button" className="btn btn-ghost" onClick={() => setReceipt(null)}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={() => {
+            focusAgain.current = true;
+            setReceipt(null);
+          }}
+        >
           Send another complaint
         </button>
       </div>
@@ -319,120 +340,123 @@ export default function ComplaintForm({
     ) : null;
 
   return (
-    <form
-      ref={formRef}
-      className="complaint"
-      method="post"
-      autoComplete="off"
-      noValidate
-      onSubmit={send}
-      aria-labelledby="complaint-title"
-    >
-      <div className="complaint-field">
-        <label htmlFor="complaint-reason">What is it about?</label>
-        <select
-          id="complaint-reason"
-          value={values.reason}
-          onChange={set("reason")}
-          required
-          aria-invalid={!!errors.reason}
-          aria-describedby={describe("reason")}
-        >
-          <option value="">Choose a reason</option>
-          {COMPLAINT_REASONS.map((group) => (
-            <optgroup key={group.label} label={group.label}>
-              {group.options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-        {errorFor("reason")}
-      </div>
-
-      <div className="complaint-field">
-        <label htmlFor="complaint-subject">Where can we find it? (optional)</label>
-        <span className="complaint-hint" id="complaint-subject-hint">
-          A link, a username or an ID.
-        </span>
-        <input
-          id="complaint-subject"
-          type="text"
-          value={values.subject}
-          onChange={set("subject")}
-          maxLength={2048}
-          aria-invalid={!!errors.subject}
-          aria-describedby={describe("subject", true)}
-        />
-        {errorFor("subject")}
-      </div>
-
-      <div className="complaint-field">
-        <label htmlFor="complaint-details">What happened? (optional)</label>
-        <span className="complaint-hint" id="complaint-details-hint">
-          In your own words, up to 2,000 characters. If you are complaining for someone else, say so.
-        </span>
-        <textarea
-          id="complaint-details"
-          value={values.details}
-          onChange={set("details")}
-          rows={6}
-          maxLength={2000}
-          aria-invalid={!!errors.details}
-          aria-describedby={describe("details", true)}
-        />
-        {errorFor("details")}
-      </div>
-
-      <div className="complaint-field">
-        <label htmlFor="complaint-contact">Your email or phone number (optional)</label>
-        <span className="complaint-hint" id="complaint-contact-hint">
-          Without it we cannot write back to you.
-        </span>
-        <input
-          id="complaint-contact"
-          type="text"
-          value={values.contact}
-          onChange={set("contact")}
-          maxLength={320}
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-invalid={!!errors.contact}
-          aria-describedby={describe("contact", true)}
-        />
-        {errorFor("contact")}
-      </div>
-
-      <div
-        className="complaint-field"
-        id="complaint-check"
-        role="group"
-        aria-label="Human check"
-        tabIndex={-1}
-        aria-describedby={describe("check")}
-      >
-        <div ref={mountCheck} className="complaint-widget" />
-        {errorFor("check")}
-        {checkFailed && (
-          <span className="complaint-error" role="alert">
-            The human check could not load or run. Reload the page, or {byEmail}.
-          </span>
-        )}
-      </div>
-
-      <div role="alert">{problem && <p className="complaint-problem">{problem}</p>}</div>
-
-      <button type="submit" className="btn btn-primary" disabled={!ready} aria-disabled={sending}>
-        {sending ? "Sending…" : "Send complaint"}
-      </button>
-      <span className="complaint-status" role="status">
-        {sending ? "Sending your complaint." : ""}
-      </span>
+    <>
       <noscript>
-        <p>This form needs JavaScript. Without it, {byEmail}.</p>
+        <style>{".complaint{display:none}"}</style>
+        <p>This form needs JavaScript. Without it, {byEmail} or write to us by post.</p>
       </noscript>
-    </form>
+      <form
+        ref={formRef}
+        className="complaint"
+        method="post"
+        autoComplete="off"
+        noValidate
+        onSubmit={send}
+        aria-labelledby="complaint-title"
+      >
+        <div className="complaint-field">
+          <label htmlFor="complaint-reason">What is it about?</label>
+          <select
+            id="complaint-reason"
+            value={values.reason}
+            onChange={set("reason")}
+            required
+            aria-invalid={!!errors.reason}
+            aria-describedby={describe("reason")}
+          >
+            <option value="">Choose a reason</option>
+            {COMPLAINT_REASONS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          {errorFor("reason")}
+        </div>
+
+        <div className="complaint-field">
+          <label htmlFor="complaint-subject">Where can we find it? (optional)</label>
+          <span className="complaint-hint" id="complaint-subject-hint">
+            A link, a username or an ID.
+          </span>
+          <input
+            id="complaint-subject"
+            type="text"
+            value={values.subject}
+            onChange={set("subject")}
+            maxLength={2048}
+            aria-invalid={!!errors.subject}
+            aria-describedby={describe("subject", true)}
+          />
+          {errorFor("subject")}
+        </div>
+
+        <div className="complaint-field">
+          <label htmlFor="complaint-details">What happened? (optional)</label>
+          <span className="complaint-hint" id="complaint-details-hint">
+            In your own words, up to 2,000 characters. If you are complaining for someone else, say so.
+          </span>
+          <textarea
+            id="complaint-details"
+            value={values.details}
+            onChange={set("details")}
+            rows={6}
+            maxLength={2000}
+            aria-invalid={!!errors.details}
+            aria-describedby={describe("details", true)}
+          />
+          {errorFor("details")}
+        </div>
+
+        <div className="complaint-field">
+          <label htmlFor="complaint-contact">Your email or phone number (optional)</label>
+          <span className="complaint-hint" id="complaint-contact-hint">
+            Without it we cannot write back to you.
+          </span>
+          <input
+            id="complaint-contact"
+            type="text"
+            value={values.contact}
+            onChange={set("contact")}
+            maxLength={320}
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={!!errors.contact}
+            aria-describedby={describe("contact", true)}
+          />
+          {errorFor("contact")}
+        </div>
+
+        <div
+          className="complaint-field"
+          id="complaint-check"
+          role="group"
+          aria-label="Human check"
+          tabIndex={-1}
+          aria-describedby={describe("check")}
+        >
+          <div ref={mountCheck} className="complaint-widget" />
+          {errorFor("check")}
+          {checkFailed && (
+            <span className="complaint-error" role="alert">
+              The human check could not load or run. Reload the page, or {byEmail}.
+            </span>
+          )}
+        </div>
+
+        <div role="alert">{problem && <p className="complaint-problem">{problem}</p>}</div>
+
+        <button type="submit" className="btn btn-primary" disabled={!ready} aria-disabled={sending}>
+          {sending ? "Sending…" : "Send complaint"}
+        </button>
+        <span className="complaint-status" role="status">
+          {sending ? "Sending your complaint." : ""}
+        </span>
+      </form>
+    </>
   );
 }

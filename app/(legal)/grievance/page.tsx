@@ -39,7 +39,12 @@ export default function Grievance() {
           </p>
           <div className="legal-meta mono">
             <span>
-              Last updated <time dateTime="2026-11-28">28 November 2026</time>
+              Last updated{" "}
+              {TURNSTILE_SITE_KEY ? (
+                <time dateTime="2026-12-25">25 December 2026</time>
+              ) : (
+                <time dateTime="2026-11-28">28 November 2026</time>
+              )}
             </span>
             <span>India · English</span>
           </div>
