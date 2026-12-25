@@ -213,10 +213,10 @@ export default function AccountDeletion() {
                   </dd>
                 </div>
                 <div>
-                  <dt>Up to 7 days more</dt>
+                  <dt>Up to 35 days more</dt>
                   <dd>
                     A deleted account can still sit in a database backup until
-                    the backup ages out, which takes 7 days.
+                    the backup ages out, which takes 35 days.
                   </dd>
                 </div>
                 <div>

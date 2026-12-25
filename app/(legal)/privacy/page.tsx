@@ -1108,7 +1108,7 @@ export default function PrivacyPolicy() {
                     <strong>India: Mumbai</strong> (Amazon Web Services,
                     ap-south-1). Your profile, identifiers, posts, messages, call
                     records, booking and payment records, and session records live
-                    there. The database keeps backups for 7 days.
+                    there. The database keeps backups for 35 days.
                   </dd>
                 </div>
                 <div>
@@ -1357,7 +1357,7 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Database backups</dt>
                   <dd>
-                    7 days. A deleted account can still sit in a backup until it
+                    35 days. A deleted account can still sit in a backup until it
                     ages out.
                   </dd>
                 </div>
