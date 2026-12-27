@@ -6,7 +6,7 @@ import CtaBand from "@/components/CtaBand";
 export const metadata: Metadata = {
   title: "Business model",
   description:
-    "How The Club makes money: the social app is free, and The Club takes a platform fee from hosts' earnings on paid one-to-one sessions, paid through Cashfree. No ads, no selling data.",
+    "How The Club makes money: the social app is free, and The Club takes a platform fee on paid one-to-one sessions, from both sides, paid through Cashfree. No ads, no selling data.",
   alternates: { canonical: "/business-model" },
 };
 
@@ -30,11 +30,15 @@ export default function BusinessModel() {
             </div>
             <div className="card">
               <h3 className="h3">Paid sessions</h3>
-              <p>A person books a one-to-one session with a host and pays the host’s all-in price. Hosts set their own prices.</p>
+              <p>A person books a one-to-one session with a host and pays one total:
+              the host’s price plus The Club’s fee. Hosts set their own prices.</p>
             </div>
             <div className="card">
               <h3 className="h3">The platform fee</h3>
-              <p>The Club keeps a platform fee from the host’s earnings when the payout is sent. The host sees the fee in the app before applying and before every booking.</p>
+              <p>The Club keeps a platform fee from both sides: it is added to the
+              host’s price for the person booking, and taken from the host’s payout.
+              The host sees it in the app before applying and before every booking,
+              and the person booking sees it before booking.</p>
             </div>
           </div>
         </div>
@@ -45,11 +49,13 @@ export default function BusinessModel() {
           <p className="eyebrow">Where the money goes</p>
           <h2 className="h2" id="flow-title" style={{ marginTop: 12 }}>The Club never holds the money itself.</h2>
           <ol className="pipeline" style={{ marginTop: 32 }}>
-            <li><b>Client pays</b><span>One all-in price on the payment page of Cashfree, a licensed payment company.</span></li>
+            <li><b>Client pays</b><span>One total (the host’s price plus the fee) on
+            the payment page of Cashfree, a licensed payment company.</span></li>
             <li><b>Held</b><span>Cashfree holds the host’s share while the session happens.</span></li>
             <li><b>Session ends</b><span>The dispute window opens (72 hours by default). Refunds that are due come out of the held share.</span></li>
             <li><b>Payout</b><span>Cashfree pays the host’s share to the account the host set up with them.</span></li>
-            <li><b>Fee</b><span>The Club’s platform fee is deducted when the payout is sent.</span></li>
+            <li><b>Fee</b><span>The Club’s fee from both sides is kept back when the
+            payout is sent.</span></li>
           </ol>
         </div>
       </section>

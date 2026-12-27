@@ -51,7 +51,7 @@ export const FEATURES: readonly Feature[] = [
   {
     id: "home",
     name: "Home and posts",
-    lead: "Your Club’s posts, newest first, with close friends kept near the top.",
+    lead: "Your Club’s posts, newer ones usually higher, with close friends kept near the top.",
     points: [
       "Post photos with captions, choose who sees each post, save drafts and share links.",
       "Comment, like and save. A few posts from outside your Club are clearly marked “Suggested”.",
@@ -83,11 +83,11 @@ export const FEATURES: readonly Feature[] = [
   {
     id: "moment",
     name: "Daily Moment",
-    lead: "Once a day, a short window to show your Club what you are doing right now.",
+    lead: "Once a day, a short window to show what you are doing right now.",
     points: [
       "The time is different for each person, and the window lasts a few minutes.",
       "You take one photo with the back camera and one with the front.",
-      "Only your Club sees it, and you see your friends’ Moments after you post yours.",
+      "You choose who sees it: your Club, or everyone on The Club (Public). You see your friends’ Moments after you post yours.",
     ],
   },
   {
@@ -134,7 +134,7 @@ export const FEATURES: readonly Feature[] = [
     name: "One-to-one sessions",
     lead: "Book a paid chat, voice or video session with an approved host.",
     points: [
-      "Hosts teach, coach or help in ten categories, from careers and study help to music and cooking.",
+      "Hosts teach, coach or help, from careers, study and exams to languages, music and cooking. Registered professionals can host after a registration check.",
       "Every session happens inside the app. There are no in-person meetings.",
       "Booking is built. Payments switch on at public launch, so no one can pay for a session yet.",
     ],
@@ -143,16 +143,21 @@ export const FEATURES: readonly Feature[] = [
 
 /** GP §2, app repo hosts/config.ts DEFAULT_CATEGORIES. */
 export const CATEGORIES = [
-  "Careers",
-  "Study help",
-  "Languages",
-  "Fitness",
-  "Cooking",
-  "Music lessons",
-  "Tech help",
-  "Creator tips",
-  "Astrology",
+  "Career Mentor",
+  "Tutor",
+  "Language Tutor",
+  "Exam Mentor",
+  "College Senior",
+  "Life Mentor",
+  "Fashion Industry Mentor",
+  "Fitness Coach",
+  "Home Chef",
+  "Music Teacher",
+  "Tech Guide",
+  "Content Creator",
+  "Astrologer",
   "Talk and listen (non-clinical)",
+  "Registered professionals",
 ] as const;
 
 /** GP §2, app repo hosts/config.ts. */
@@ -194,7 +199,7 @@ export const BOOKING_STEPS = [
   },
   {
     title: "Pay one all-in price",
-    body: "Once the host accepts, you pay within the time shown on Cashfree’s payment page (a licensed payment company). The Club never sees your card or UPI details. Payments switch on at public launch.",
+    body: "Once the host accepts, you pay one total, the host’s price plus The Club’s fee, within the time shown, on Cashfree’s payment page (a licensed payment company). The Club never sees your card or UPI details. Payments switch on at public launch.",
   },
   {
     title: "Meet in the app",
@@ -220,11 +225,11 @@ export const CANCELLATION = [
 export const HOST_STEPS = [
   {
     title: "Apply in the app",
-    body: "Any member of The Club can apply. Choose up to three categories, the languages you speak, and your prices for chat, voice and video.",
+    body: "Any member of The Club can apply. Choose up to three things to host, write your vibe and a message, pick the languages you speak, and set your prices for chat, voice and video.",
   },
   {
     title: "Verify who you are",
-    body: "Give your real legal name, a photo of one government ID (PAN, driving licence, passport, voter ID or a masked Aadhaar) and a live selfie. A person on our team checks them. The ID photo and selfie are deleted 30 days after the decision.",
+    body: "Give your real legal name, a photo of your masked Aadhaar and a live selfie. A person on our team checks them. Registered professionals also give their registration details and certificates, which are checked too. The ID photo and selfie are deleted 30 days after the decision.",
   },
   {
     title: "Get approved",
@@ -257,7 +262,7 @@ export const FAQS: readonly Faq[] = [
   },
   {
     q: "Is The Club free?",
-    a: "Yes. Making an account, posting, messaging, calls and The Floor are free. The only thing you pay for is a one-to-one session you book with a host, at the price the host sets.",
+    a: "Yes. Making an account, posting, messaging, calls and The Floor are free. The only thing you pay for is a one-to-one session you book with a host: the price the host sets, plus The Club’s fee.",
   },
   {
     q: "Who can use The Club?",
@@ -265,7 +270,7 @@ export const FAQS: readonly Faq[] = [
   },
   {
     q: "Who are the hosts?",
-    a: "Hosts are adults who applied in the app and were approved by a person on our team after an ID and selfie check. They offer sessions in ten categories: careers, study help, languages, fitness, cooking, music lessons, tech help, creator tips, astrology, and talk and listen. The check confirms who a host is; it is not a check of their qualifications.",
+    a: "Hosts are adults who applied in the app and were approved by a person on our team after an ID and selfie check. They offer career, study, language and exam help, college and life mentoring, fitness, cooking, music, tech help, creator tips, astrology, talk and listen, and more. Registered professionals can host after we check their registration. For everyone else the check confirms who they are, not their qualifications.",
   },
   {
     q: "Do sessions ever happen in person?",
@@ -281,7 +286,7 @@ export const FAQS: readonly Faq[] = [
   },
   {
     q: "Are my messages private?",
-    a: "Messages are encrypted in transit but are not end-to-end encrypted. Our team opens a private message only when it is reported or the law requires it, and every such read is logged.",
+    a: "Messages are encrypted in transit but are not end-to-end encrypted. Our team opens private messages only when one is reported, when a paid booking is disputed, when an automatic child-safety check flags something, or when the law requires it, and every such read is logged.",
   },
   {
     q: "Are sessions recorded?",
@@ -289,7 +294,7 @@ export const FAQS: readonly Faq[] = [
   },
   {
     q: "How does The Club make money?",
-    a: "From a platform fee on paid sessions, taken from the host’s earnings. There are no ads and we do not sell data. The fee is shown in the app before a host applies and before each booking.",
+    a: "From a platform fee on paid sessions, on both sides: it is added to the host’s price for the person booking, and taken from the host’s payout. There are no ads and we do not sell data. The fee is shown in the app before a host applies and before each booking.",
   },
   {
     q: "Where is my data stored?",
@@ -301,6 +306,6 @@ export const FAQS: readonly Faq[] = [
   },
   {
     q: "How do I delete my account?",
-    a: "In the app, go to Settings, then Account, then Delete account. If you cannot open the app, the Delete your account page explains how to ask us by email.",
+    a: "In the app, open your profile, tap ⋮, then Settings, and tap Delete account at the bottom. If you cannot open the app, the Delete your account page explains how to ask us by email.",
   },
 ];

@@ -77,8 +77,8 @@ export default function Home() {
               <p>
                 Most social apps are built to keep you scrolling through
                 strangers. The Club starts from the people you actually know:
-                your Club. Home shows their posts first, newest first, with your
-                close friends near the top, and marks the few posts from outside
+                your Club. Home shows their posts first, with your close friends
+                near the top, and marks the few posts from outside
                 your Club as “Suggested”.
               </p>
               <p>
@@ -160,14 +160,15 @@ export default function Home() {
             <h2 className="h2" id="hosts-title">Teach what you know. Set your own prices.</h2>
             <div className="prose">
               <p>
-                Any member of The Club can apply to host in up to three of ten
-                categories: careers, study help, languages, fitness, cooking,
-                music lessons, tech help, creator tips, astrology, and talk and
-                listen (non-clinical).
+                Any member of The Club can apply to host up to three things: career,
+                study, language and exam help, college and life mentoring, fitness,
+                cooking, music, tech help, creator tips, astrology, talk and listen
+                (non-clinical), and more. Registered professionals can host after we
+                check their registration.
               </p>
               <p>
-                You give your legal name, a photo of one government ID and a
-                live selfie, and a person on our team checks them before your
+                You give your legal name, a photo of your masked Aadhaar and a live
+                selfie, and a person on our team checks them before your
                 host page goes live. You choose your prices for chat, voice and
                 video. Your earnings are paid out by the payment company after
                 each session and its dispute window.
@@ -192,8 +193,12 @@ export default function Home() {
           </div>
           <div className="grid g3">
             <div className="card"><Icon name="users" /><h3 className="h3">Free for everyone</h3><p>Signing up, My Club, posts, Minis, Stories, messages, calls, The Floor and Nearby cost nothing. There is no subscription.</p></div>
-            <div className="card"><Icon name="calendar" /><h3 className="h3">Paid sessions</h3><p>A person books a one-to-one session with a host and pays the host’s all-in price, through Cashfree, a licensed payment company.</p></div>
-            <div className="card"><Icon name="rupee" /><h3 className="h3">One platform fee</h3><p>The Club keeps a platform fee from the host’s earnings when the payout is sent. There are no ads, and we do not sell data.</p></div>
+            <div className="card"><Icon name="calendar" /><h3 className="h3">Paid sessions</h3><p>A
+            person books a one-to-one session with a host and pays the host’s price
+            plus The Club’s fee, through Cashfree, a licensed payment company.</p></div>
+            <div className="card"><Icon name="rupee" /><h3 className="h3">One platform fee</h3><p>The
+            Club keeps a platform fee on each paid session, from both sides. There
+            are no ads, and we do not sell data.</p></div>
           </div>
           <p className="muted small" style={{ marginTop: 20 }}>
             The Club is in closed testing and has no revenue yet: payments switch on at public launch.{" "}

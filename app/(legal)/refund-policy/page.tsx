@@ -40,7 +40,7 @@ export default function RefundPolicy() {
           </div>
           <div className="legal-meta mono">
             <span>
-              Last updated <time dateTime="2026-11-28">28 November 2026</time>
+              Last updated <time dateTime="2026-12-28">28 December 2026</time>
             </span>
             <span>India · English</span>
           </div>
@@ -92,8 +92,9 @@ export default function RefundPolicy() {
                 </div>
               </dl>
               <p>
-                Sessions are 30, 60 or 90 minutes and cannot be extended; more
-                time is a new booking.
+                A part refund also gives you back the same share of The Club’s fee.
+                Sessions are 30, 60 or 90 minutes and cannot be extended; more time
+                is a new booking.
               </p>
             </section>
 

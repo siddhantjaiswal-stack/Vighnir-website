@@ -109,10 +109,10 @@ export default function PrivacyPolicy() {
                   on. Every item is listed in <a href="#collect">§3</a>.
                 </li>
                 <li>
-                  <strong>Three things are off unless you turn them on:</strong>{" "}
-                  the personalised feed, usage analytics and crash reports. You
-                  choose at sign-up, and you can change each one later in
-                  Settings (<a href="#collect">§3</a>).
+                  <strong>Your personalised feed is on when you join.</strong> Usage
+                  analytics and crash reports are off unless you turn them on. You
+                  can change each of the three in Settings
+                  (<a href="#collect">§3</a>).
                 </li>
                 <li>
                   <strong>We do not run ads, and we do not sell your data.</strong>{" "}
@@ -121,22 +121,27 @@ export default function PrivacyPolicy() {
                 </li>
                 <li>
                   <strong>Messages are not end-to-end encrypted.</strong> They are
-                  stored on our servers so they can reach the other person. A
-                  person on our team opens a message only when it is reported to
-                  us or the law requires it. Every such read is logged.
+                  stored on our servers so they can reach the other person. A person
+                  on our team opens messages only when one is reported to us (they
+                  may also see a few messages around it), when a paid booking is
+                  disputed (the chat from that session), when our automated check
+                  flags a chat photo or video as a possible risk to a child, or when
+                  the law requires it. Every such read is logged.
+                  </li>
+                <li>
+                  <strong>Calls.</strong> A call between people in each other’s Club
+                  goes from phone to phone where possible, so{" "}
+                  <strong>the other phone can see your internet (IP)
+                  address</strong>. These calls are not recorded. Voice and video
+                  sessions with a host pass through Cloudflare’s servers
+                  and <strong>are recorded</strong> for safety
+                  (<a href="#collect">§3</a>).
                 </li>
                 <li>
-                  <strong>Calls.</strong> A call goes from phone to phone where
-                  possible, so{" "}
-                  <strong>the other phone can see your internet (IP) address</strong>.
-                  Calls between people in each other’s Club are not recorded.
-                  Paid sessions with a host <strong>are recorded</strong> for
-                  safety (<a href="#collect">§3</a>).
-                </li>
-                <li>
-                  <strong>Payments.</strong> Cashfree, a licensed payment company,
-                  takes the payment. We never see your card number, UPI PIN or
-                  bank password.
+                  <strong>Payments.</strong> Not switched on yet
+                  (<a href="#not-yet">§17</a>). When they are, Cashfree, a licensed
+                  payment company, takes the payment. We never see your card number,
+                  UPI PIN or bank password.
                 </li>
                 <li>
                   Your account database is in <strong>India (Mumbai)</strong>.
@@ -239,17 +244,17 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Gender</dt>
                   <dd>
-                    One of male, female or other, as you select it during
-                    signup. Kept with your profile.
+                    One of male, female or other, as you select it during signup.
+                    Kept with your profile. You can change it later in Edit profile.
                   </dd>
                 </div>
                 <div>
-                  <dt>Profile photo and bio</dt>
+                  <dt>Profile photo, cover, bio and link</dt>
                   <dd>
-                    Optional. Chosen from your photo library or taken with your
-                    camera. A new photo is checked by an automated system for
-                    content that breaks our rules. The image is stored in
-                    Cloudflare R2.
+                    Optional. A photo and a cover picture, chosen from your photo
+                    library or taken with your camera, and a short bio and a link. A
+                    new photo or cover is checked by an automated system for content
+                    that breaks our rules. The images are stored in Cloudflare R2.
                   </dd>
                 </div>
                 <div>
@@ -264,8 +269,8 @@ export default function PrivacyPolicy() {
                     <strong>city and the country</strong>, and the latitude and
                     longitude <strong>rounded to two decimal places</strong>{" "}
                     (about a kilometre). We never store your phone’s exact
-                    position here. Your city is used to suggest people near you.
-                    You can skip this step.
+                    position here. Your city is used to suggest people near you. You
+                    can skip this step, and change your city later in Edit profile.
                   </dd>
                 </div>
               </dl>
@@ -319,9 +324,11 @@ export default function PrivacyPolicy() {
                     If you turn on contact sync, the app reads the phone numbers
                     in your address book. It scrambles each one on your phone
                     before anything is sent. A scrambled number can be turned back
-                    into the number by anyone who holds the key. So we treat what
-                    is sent as phone numbers, not as anonymous data.
-                  </dd>
+                    into the number by anyone who holds the key. So we treat what is
+                    sent as phone numbers, not as anonymous data. While contact sync
+                    stays on, the app repeats this from time to time, also in the
+                    background.
+                    </dd>
                 </div>
                 <div>
                   <dt>Why, and what we keep</dt>
@@ -346,12 +353,14 @@ export default function PrivacyPolicy() {
               <h3>What you post</h3>
               <dl className="legal-dl">
                 <div>
-                  <dt>Posts, Minis, stories and comments</dt>
+                  <dt>Posts, Minis, stories, Moments and comments</dt>
                   <dd>
                     The photos, short videos (Minis), captions and comments you
                     post, and what you add to them, such as a place tag or a label
                     that a Mini was made or changed with AI. They are shown to the
-                    audience you choose. Location and device details inside a
+                    audience you choose. A Daily Moment is a photo from each camera,
+                    shown to your Club or, if you choose Public, to anyone on The
+                    Club. Location and device details inside a
                     Mini’s video are removed on your phone before upload. If a
                     video carries content credentials (a record of how it was
                     made), we keep that record with it.
@@ -373,15 +382,28 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Known abuse images</dt>
                   <dd>
-                    For each image you upload, we make a fingerprint (a hash) on
-                    our own servers. We send only that fingerprint, never the
-                    image, to an industry child-safety hash-matching service in
-                    the United States. It tells us whether the fingerprint
-                    matches known child sexual abuse material. If that service
-                    cannot be reached, we send the same fingerprint, and nothing
-                    else, to a second child-safety hash-matching service run by
-                    a child-protection organisation instead. We do this to meet
-                    our legal duty to keep that material off The Club.
+                    For the photos and videos you post (posts, Minis, stories,
+                    Moments, your profile photo and cover), and those sent in the
+                    chat of a paid booking, we make a fingerprint (a hash) on our
+                    own servers; for a video, of its cover and some still frames. We
+                    send only the fingerprint, never the picture, to an industry
+                    child-safety hash-matching service in the United States. It
+                    tells us whether the fingerprint matches known child sexual
+                    abuse material. If that service cannot be reached, we send a
+                    second kind of fingerprint of the same picture, and nothing
+                    else, to a second child-safety hash-matching service run by a
+                    child-protection organisation instead. A photo or video in a
+                    personal chat is sent to these services only if someone reports
+                    it; when it is sent, we do no more than compare it with our own
+                    list of blocked files. We do this to meet our legal duty to keep
+              that material off The Club.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Words spoken in Minis</dt>
+                  <dd>
+                    We may turn the speech in a Mini into text and keep it, to
+                    understand what the Mini is about and to help people find it.
                   </dd>
                 </div>
               </dl>
@@ -410,21 +432,31 @@ export default function PrivacyPolicy() {
                   </dd>
                 </div>
                 <div>
-                  <dt>Photos and voice notes in chats</dt>
+                  <dt>Photos, videos and voice notes in chats</dt>
                   <dd>
-                    Kept in private storage. The app reaches them only through
-                    links that expire. In the chat of a paid booking, every photo
+                    Kept in private storage. The app reaches them only through links
+                    that expire. In the chat of a paid booking, every photo, video
                     and voice note is checked by an automated system when it is
-                    sent. In other chats, a photo or voice note is checked only
-                    if someone reports it.
+                    sent. In other chats, one is checked by that system only if
+                    someone reports it.
                   </dd>
                 </div>
                 <div>
                   <dt>When we read a message</dt>
                   <dd>
-                    Only when it has been reported to us, or when the law requires
+                    When it has been reported to us (we may also see a few messages
+                    before and after it); when a paid booking is disputed (the chat
+                    from that session); when our automated check flags a chat photo
+                    or video as a possible risk to a child; or when the law requires
                     it. Every time a person on our team opens a message, that is
-                    written to a log that cannot be changed or deleted.
+              written to a log that cannot be changed or deleted.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Safety words in some booking chats</dt>
+                  <dd>
+                    In a “Talk and listen” booking chat, words about self-harm or
+                    crisis show both people a helpline and alert our safety team.
                   </dd>
                 </div>
               </dl>
@@ -463,21 +495,26 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Who can call you</dt>
                   <dd>
-                    Only people who are in your Club while you are in theirs, and
-                    never someone who has blocked you or whom you have blocked.
+                    People who are in your Club while you are in theirs, and the
+                    other person in a paid session you have booked or are hosting,
+                    during that session. Never someone who has blocked you or whom
+                    you have blocked.
                   </dd>
                 </div>
                 <div>
                   <dt>How a call travels</dt>
                   <dd>
-                    A voice or video call goes{" "}
-                    <strong>directly from phone to phone</strong> where possible.{" "}
+                    A voice or video call between people in each other’s Club
+                    goes{" "}
+                    <strong>directly from phone to phone</strong> where
+                    possible.{" "}
                     <strong>
                       The other person’s phone can then see your internet (IP)
                       address.
                     </strong>{" "}
-                    Only when a direct connection fails is the call relayed
-                    through Cloudflare. The sound and picture are encrypted in
+                    Only when a direct connection fails is the call relayed through
+                    Cloudflare. A voice or video session with a host passes through
+                    Cloudflare’s servers. The sound and picture are encrypted in
                     transit either way.
                   </dd>
                 </div>
@@ -598,11 +635,14 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>If you apply to host</dt>
                   <dd>
-                    A photo of an identity document and a live selfie, so a
-                    person on our team can check that you are who you say you are.
-                    Your application also carries your legal name and the date of
-                    birth you gave at signup. The images are kept in private
-                    storage and used only for that check.
+                    A photo of an identity document (the app asks for a masked
+                    Aadhaar) and a live selfie, so a person on our team can check
+                    that you are who you say you are. Your application also carries
+                    your legal name and the date of birth you gave at signup. If you
+                    apply as a registered professional, also your name as
+                    registered, degree, registration number, council, year and
+                    practice, and photos of your licence and degree certificate. The
+                    images are kept in private storage and used only for that check.
                   </dd>
                 </div>
                 <div>
@@ -620,7 +660,8 @@ export default function PrivacyPolicy() {
                   <dt>What it uses</dt>
                   <dd>
                     <strong>Off until you switch it on.</strong> While it is on,
-                    your phone sends its location when you open Nearby. Our server
+                    your phone sends its location when you open The Club or Nearby,
+                    with the app in front. Our server
                     turns it into an area about a kilometre across and{" "}
                     <strong>throws the exact point away</strong>. No coordinate is
                     stored for Nearby. Your area is shown to other Nearby users
@@ -636,18 +677,31 @@ export default function PrivacyPolicy() {
 
               <h3>How your feeds are ordered</h3>
               <p>
-                <strong>Personalised feed is off unless you turn it on.</strong>{" "}
-                You choose at sign-up, and you can change it later in Settings.
-                Until you turn it on, your Home feed and your Minis show a plain
-                order and nothing is learned from how you use them. If you turn
-                it on, your Home feed and your Minis are personalised from how
-                you use them. We use what you watch, for how long, and whether you finish
-                or skip a Mini. We use what you like, comment on, save or hide,
-                whose profiles you open, and whom you follow. We keep a short
-                memory built from this. In Settings you can turn{" "}
-                <strong>Personalised feed</strong> off again, which deletes what
-                was learned and shows a plain order, or choose{" "}
+                <strong>Your personalised feed is on when you join.</strong> While
+                it is on, your Home feed and your Minis are personalised from how
+                you use them and from the interests you picked. We use what you
+                watch, for how long, and whether you finish or skip a Mini. We use
+                what you like, comment on, save or hide, whose profiles and posts
+                you open, whom you follow and, if you synced your contacts, who is
+                in them. We keep a short memory built from this. In Settings you can
+                turn{" "}
+                <strong>Personalised feed</strong> off, which deletes what was
+                learned and shows a plain order, or choose{" "}
                 <strong>Reset my feed</strong>.
+              </p>
+
+              <h3>How you use the app</h3>
+              <p>
+                We record this whether or not the personalised feed or usage
+                analytics is on: what was shown to you, what you watched and for how
+                long, what you opened or shared, and some technical results (such as
+                a call or a connection failing), with your account id, app version
+                and phone type. We use it to run feeds, give creators their counts
+                and keep the app working. It is kept for 180 days. Creators and
+                hosts also see totals about their viewers by age group and city,
+                which name nobody. The person who posted a story can see who viewed
+                it. If you take a screenshot of a story, a Moment or a view-once
+                photo, we may record it and tell the person who posted or sent it.
               </p>
 
               <h3>Usage analytics (PostHog)</h3>
@@ -655,9 +709,8 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Off unless you turn it on</dt>
                   <dd>
-                    Usage analytics are off unless you turn them on. You choose
-                    at sign-up, and you can change it later in Settings. Until
-                    you turn them on, the app sends nothing to PostHog.
+                    Usage analytics are off unless you turn them on in Settings.
+                    Until you turn them on, the app sends nothing to PostHog.
                   </dd>
                 </div>
                 <div>
@@ -695,17 +748,18 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Session records</dt>
                   <dd>
-                    A hashed refresh token per signed-in device, with issue and
-                    expiry times, so you stay signed in and so a stolen token can
-                    be revoked.
+                    A hashed refresh token per signed-in device, with issue, expiry
+                    and last-used times, and your phone’s model, system, app version
+                    and an install identifier (shown to you in Settings), so you
+                    stay signed in and so a stolen token can be revoked.
                   </dd>
                 </div>
                 <div>
                   <dt>Rate-limit counters</dt>
                   <dd>
-                    Short-lived counts keyed to your phone number, email address
-                    or account id, so nobody can spend our SMS budget or brute
-                    force a code.
+                    Short-lived counts keyed to your phone number, email address,
+                    account id or IP address, so nobody can spend our SMS budget or
+                    brute force a code.
                   </dd>
                 </div>
                 <div>
@@ -717,16 +771,15 @@ export default function PrivacyPolicy() {
                       the response code, the device’s user-agent string, the
                       country and network it came from, and a request identifier
                     </strong>
-                    . We keep them for 180 days in India, because a direction of
-                    CERT-In requires it. They are used for security and to answer
+                    . We keep them for one year in India. A direction of CERT-In
+                    requires at least 180 days. They are used for security and to answer
                     a lawful request.
                   </dd>
                 </div>
                 <div>
                   <dt>Crash and error reports</dt>
                   <dd>
-                    Crash reports from the app are off unless you turn them on.
-                    You choose at sign-up, and you can change it later in
+                    Crash reports from the app are off unless you turn them on in
                     Settings. If you turn them on, then when the app hits an
                     error, a report goes first to our own relay, and from there
                     to Sentry. When our own servers hit an error, a report goes
@@ -747,9 +800,9 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Your consent choices</dt>
                   <dd>
-                    For optional features, such as contact sync, Nearby and the
-                    face check, we keep a dated record of what you agreed to or
-                    withdrew.
+                    For the face check at sign-up, and for optional features such as
+                    contact sync and Nearby, we keep a dated record of what you
+                    agreed to or withdrew.
                   </dd>
                 </div>
               </dl>
@@ -761,10 +814,11 @@ export default function PrivacyPolicy() {
                 voice note, the face check, or taking a photo or video. It asks
                 for your <strong>contacts</strong> only for contact sync. It asks
                 for your <strong>photos</strong> so you can choose an image. It
-                asks for your <strong>location while the app is open</strong>,
-                only when you use the location step or Nearby. On iPhone it uses
-                motion data only to improve location accuracy when you share where
-                you are, and Face ID only to unlock the sign-in on your device.
+                asks for your <strong>location while the app is open</strong>, only
+                when you use the location step, Nearby, or choose to see Minis from
+                near you; for those Minis we keep only a rough area and city, never
+                the exact point. On iPhone it uses Face ID only to unlock the
+                sign-in on your device.
                 The app never reads your location in the background. It does not
                 read your calendar or your SMS inbox.
               </p>
@@ -785,8 +839,9 @@ export default function PrivacyPolicy() {
                   data brokers or list buyers.
                 </li>
                 <li>
-                  <strong>No analytics in the app except PostHog</strong>, and
-                  only if you turn usage analytics on. What it collects is in{" "}
+                  <strong>No outside analytics in the app except PostHog</strong>,
+                  and only if you turn usage analytics on. What it collects, and our
+                  own record of how you use the app, are in{" "}
                   <a href="#collect">§3</a>. The only other outside services the
                   app reports to are Sentry, for crash reports (also only if you
                   turn them on), and Expo, for update checks.
@@ -797,8 +852,9 @@ export default function PrivacyPolicy() {
                 </li>
                 <li>
                   <strong>
-                    No person on our team opens your messages unless one is
-                    reported to us or the law requires it
+                    No person on our team opens your messages except in the cases in
+                    §3: a report, a disputed paid booking, an automatic child-safety
+                    flag, or the law
                   </strong>
                   , and every such read is logged.
                 </li>
@@ -822,10 +878,10 @@ export default function PrivacyPolicy() {
               <ul>
                 <li>
                   <strong>Your consent.</strong> You give it when you create an
-                  account, after being shown this notice. You give it again when
-                  you switch on an optional feature: contact sync, Nearby, the
-                  face check, location at signup, or a call recording on a paid
-                  session you book.
+                  account, after being shown this notice. You give it again at the
+                  face check (needed to finish signing up), when you book a paid
+                  voice or video session (which is recorded), and when you switch on
+                  an optional feature: contact sync, Nearby or location at signup.
                 </li>
                 <li>
                   <strong>A legal duty.</strong> Some data we must keep because
@@ -956,9 +1012,11 @@ export default function PrivacyPolicy() {
                   <dt>Cloudflare</dt>
                   <dd>
                     Runs our API and stores the photos, videos and voice notes you
-                    upload (R2). Runs the servers that carry live messages, typing,
+                    upload, the recordings of paid sessions and host application
+                    images (R2). Runs the servers that carry live messages, typing,
                     being online and call set-up, and the rooms of The Floor.
-                    Relays a call when a direct connection fails. Runs the AI
+                    Carries paid-session calls, and relays other calls when a direct
+                    connection fails. Runs the AI
                     models behind the automated safety checks in{" "}
                     <a href="#collect">§3</a>. Sees requests to our API and the
                     media you upload. When you ask for a sign-in code, runs an
@@ -1047,9 +1105,9 @@ export default function PrivacyPolicy() {
                   <dt>Child-safety hash-matching service (United States)</dt>
                   <dd>
                     An industry child-safety hash-matching service is our main
-                    check against known child sexual abuse material. It receives
-                    the fingerprint (hash) of every image you upload, never the
-                    image. See <a href="#collect">§3</a>.
+                    check against known child sexual abuse material. It receives the
+                    fingerprint (hash) of the pictures described
+                    in <a href="#collect">§3</a>, never the picture.
                   </dd>
                 </div>
                 <div>
@@ -1120,11 +1178,12 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Request logs</dt>
                   <dd>
-                    <strong>India: Mumbai</strong> (AWS), for 180 days.
+                    <strong>India: Mumbai</strong> (AWS), for one year.
                   </dd>
                 </div>
                 <div>
-                  <dt>Photos, videos, voice notes and recordings</dt>
+                  <dt>Photos, videos, voice notes, recordings and app-use
+                  records</dt>
                   <dd>
                     Cloudflare R2, on Cloudflare’s global network. We ask for
                     storage in the Asia-Pacific region, but Cloudflare does not
@@ -1153,16 +1212,19 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Calls</dt>
                   <dd>
-                    Go directly between the two phones where possible. A relayed
-                    call passes through Cloudflare’s relay and nothing of it is
-                    stored.
+                    Calls between people in each other’s Club go directly between
+                    the two phones where possible; a relayed one passes through
+                    Cloudflare’s relay and nothing of it is stored. Voice and video
+                    sessions with a host pass through Cloudflare’s servers and are
+                    recorded (<a href="#retention">§10</a>).
                   </dd>
                 </div>
                 <div>
                   <dt>API and safety-check models</dt>
                   <dd>
-                    Run on Cloudflare at the location nearest to you. Cloudflare
-                    does not say where its AI models run.
+                    Your request reaches Cloudflare near you. Our main server code
+                    then runs close to our database in Mumbai. Cloudflare does not
+                    say where its AI models run.
                   </dd>
                 </div>
                 <div>
@@ -1188,8 +1250,8 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Codes, notifications, payments</dt>
                   <dd>
-                    MSG91, Zoho, Cashfree and Meta each process them in their own
-                    systems. Apple and Google deliver notifications through their
+                    MSG91, Zoho and Cashfree each process them in their own systems
+                    (Meta too, once WhatsApp codes are switched on). Apple and Google deliver notifications through their
                     own networks, which may be outside India.
                   </dd>
                 </div>
@@ -1229,9 +1291,11 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Messages, and photos and voice notes in chats</dt>
                   <dd>
-                    Until they are unsent, or your account is deleted. Deleting a
-                    chat removes it from your side only. The other person keeps
-                    their copy.
+                    Until they are unsent, or your account is deleted. A view-once
+                    photo is removed about a day after it is opened, or after 14
+                    days if it is never opened; a reported one is kept longer for
+                    review. Deleting a chat removes it from your side only. The
+                    other person keeps their copy.
                   </dd>
                 </div>
                 <div>
@@ -1295,9 +1359,16 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Feed memory</dt>
                   <dd>
-                    Only if you turn Personalised feed on. While your account is
-                    active. It is deleted if it is not
-                    used for 180 days, or when you turn Personalised feed off.
+                    While Personalised feed is on (it is when you join) and your
+                    account is active. It is deleted if it is not used for 180 days,
+                    or when you turn Personalised feed off.
+                  </dd>
+                </div>
+                <div>
+                  <dt>How you use the app</dt>
+                  <dd>
+                    180 days. These records are not removed early when you delete
+                    your account.
                   </dd>
                 </div>
                 <div>
@@ -1350,8 +1421,9 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Request logs</dt>
                   <dd>
-                    180 days, then deleted, as CERT-In’s direction of 28 April
-                    2022 requires. They survive the deletion of your account.
+                    One year, then deleted. CERT-In’s direction of 28 April 2022
+                    requires at least 180 days. They survive the deletion of your
+                    account.
                   </dd>
                 </div>
                 <div>
@@ -1415,7 +1487,9 @@ export default function PrivacyPolicy() {
                 </li>
                 <li>
                   Refresh tokens are stored hashed and rotate on every use. If an
-                  old one is replayed, the whole family is revoked.
+                  old one is used again, that sign-in is ended. The one exception:
+                  the same phone may retry within 10 minutes if it missed our
+                  answer, at most three times a day.
                 </li>
                 <li>
                   The app never connects to the database. Every request goes
@@ -1461,9 +1535,11 @@ export default function PrivacyPolicy() {
                     A summary of the personal data we hold about you, what we are
                     doing with it, and who we have shared it with. You can ask for
                     a copy in the app. A person on our team prepares it as an
-                    encrypted file and you collect it in the app. The copy
-                    currently leaves out the messages you sent and the media you
-                    uploaded. You can already see those in the app.
+                    encrypted file and you collect it in the app. The copy includes
+                    the text of messages you sent and the photos and videos of your
+                    posts, Minis and stories. It leaves out what other people sent
+                    you, your Daily Moments, and the photos, videos and voice notes
+                    you sent in chats.
                   </dd>
                 </div>
                 <div>
@@ -1539,7 +1615,8 @@ export default function PrivacyPolicy() {
                 </p>
                 <p>
                   We acknowledge a grievance <strong>within 24 hours</strong> and
-                  resolve it <strong>within 36 hours</strong>. Some complaints
+                  resolve a complaint about your personal data <strong>within 7
+                  days</strong>. Some complaints
                   about content on The Club have shorter deadlines. All of them
                   are set out in the{" "}
                   <Link href="/terms#grievance">Terms of Service</Link>.
@@ -1573,24 +1650,20 @@ export default function PrivacyPolicy() {
                 It does not estimate your age.
               </p>
               <p>
-                The order matters to you. Signup verifies your phone number or
-                email address first, and that step already creates an account
-                record holding that number or address. Only afterwards does the
-                app ask for your date of birth. So{" "}
-                <strong>
-                  the constraint refuses the profile, not the record that already
-                  exists
-                </strong>
-                . Someone under 18 gets no name, no username, no date of birth
-                stored and no working account. Signup cannot be completed and The
-                Club cannot be used. The phone number or email address they
-                verified a moment earlier stays on our servers until the
-                clean-up that removes unfinished sign-ups (after 30 days). We
+                The order matters to you. The app asks for your date of birth before
+                it makes an account. If the date shows you are under 18,{" "}
+                <strong>no account is made</strong>: no name, username or date of
+                birth is stored and The Club cannot be used. If you had already
+                verified a phone number or email address, only the record of that
+                check remains, and our daily clean-up removes it after 30 days. We
                 delete it sooner on request.
               </p>
               <p>
-                If you are turned away, the app keeps a 30-day wait on your own
-                phone. Nothing about it is sent to our servers. You can also
+                If the date you pick is under 18, the app first asks whether it is
+                right. Even after you say yes, you can change it up to three times.
+                If the date is still under 18 after that, your phone waits 24 hours
+                before you can try again. The wait is kept on your own phone and
+                nothing about it is sent to our servers. You can also
                 tick a box to be emailed when you can join. If you do, we keep
                 only your email address and that date, send one email, then
                 delete both.
@@ -1682,16 +1755,22 @@ export default function PrivacyPolicy() {
                     to prove who you are with a government ID document (PAN,
                     driving licence, voter ID, passport or Aadhaar) through
                     DigiLocker, run for us by Cashfree. We would not match your
-                    face to the ID photo. The app says this step “isn’t open
-                    yet” and lets you skip it. When it is on, we will keep only a
+                    face to the ID photo. For now the app shows this step with only
+                    a “Skip for now” button. When it is on, we will keep only a
                     keyed hash of the document number, to spot the same document
                     on two accounts, and a record of the check. We will not keep
                     an Aadhaar number, its last four digits, a hash of it, or the
-                    photo, address, mobile number or name from DigiLocker. Until
-                    it is on, a host application needs a photo of an ID and a
-                    selfie, as in <a href="#collect">§3</a>. Once it is on, a host
+                    photo, address, mobile number or name from DigiLocker. Until it
+                    is on, a host application needs a photo of a masked Aadhaar and
+                    a selfie, as in <a href="#collect">§3</a>. Once it is on, a host
                     whose face was already checked will only need to submit an ID
                     through DigiLocker.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Payments</dt>
+                  <dd>
+                    Not switched on yet. No one can pay for a session today.
                   </dd>
                 </div>
                 <div>

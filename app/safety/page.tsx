@@ -39,7 +39,9 @@ export default function Safety() {
             <div className="card">
               <Icon name="shield" />
               <h3 className="h3">Verified hosts</h3>
-              <p>Every host gives their legal name, a photo of one government ID and a live selfie. A person on our team checks them before the host page goes live, and the photos are deleted 30 days after the decision. Hosts agree to host terms and can be paused or removed.</p>
+              <p>Every host gives their legal name, a photo of their masked Aadhaar
+              and a live selfie. A person on our team checks them, and a
+              professional’s registration, before the host page goes live, and the photos are deleted 30 days after the decision. Hosts agree to host terms and can be paused or removed.</p>
             </div>
           </div>
         </div>
@@ -55,7 +57,12 @@ export default function Safety() {
                 <li><strong>Posts, Minis, Stories and profile photos</strong> pass automated safety checks before other people can see them. Captions are held until they are checked.</li>
                 <li><strong>Comments and edited captions</strong> are checked within seconds of being posted.</li>
                 <li>When a check is unsure, a person on our safety team looks at it.</li>
-                <li>Uploads are matched against databases of known child sexual abuse material run by independent child-protection organisations. Only a digital fingerprint is compared, never the image itself.</li>
+                <li>Photos and videos that are posted, and those in paid booking
+                chats, are matched against databases of known child sexual abuse
+                material run by independent child-protection organisations. In
+                personal chats this happens only if someone reports the photo or
+                video. Only a digital fingerprint is compared, never the picture
+                itself.</li>
                 <li>The checks run on AI models on Cloudflare’s network. What is checked is sent without your name, phone number or location.</li>
                 <li>The Floor’s live rooms have a word filter, and every message can be reported.</li>
               </ul>
@@ -97,7 +104,11 @@ export default function Safety() {
             <table className="rules">
               <thead><tr><th scope="col">What</th><th scope="col">What we do</th></tr></thead>
               <tbody>
-                <tr><td>Private messages</td><td>Encrypted in transit, not end-to-end encrypted. Our team opens one only when it is reported or the law requires it, and every such read is written to a log that cannot be changed.</td></tr>
+                <tr><td>Private messages</td><td>Encrypted in transit, not end-to-end encrypted. Our
+                team opens messages only when one is reported, when a paid booking
+                is disputed, when an automatic child-safety check flags something,
+                or when the law requires it, and every such read is written to a log
+                that cannot be changed.</td></tr>
                 <tr><td>Calls between friends</td><td>Go phone to phone where possible. Not recorded and not listened to.</td></tr>
                 <tr><td>Voice and video sessions with hosts</td><td>Recorded, with both people’s agreement and a marker on screen. Opened only by the safety team after a report or dispute, every opening logged, deleted after 30 days.</td></tr>
                 <tr><td>Booking chats</td><td>Photos, videos and voice notes are safety-scanned when sent; text gets a word check.</td></tr>
@@ -120,8 +131,9 @@ export default function Safety() {
                 complaint to our Grievance Officer is acknowledged within 24
                 hours. Content that shows a person’s private parts or sexual
                 acts, or impersonates them, including morphed images, is removed
-                within 2 hours of their complaint. Other complaints are resolved
-                within 36 hours. You can appeal to the Grievance Appellate
+                within 2 hours of their complaint. A complaint about your personal
+                data is resolved within 7 days, and other complaints within 36
+                hours. You can appeal to the Grievance Appellate
                 Committee within 30 days.
               </p>
             </div>

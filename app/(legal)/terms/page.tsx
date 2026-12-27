@@ -40,9 +40,9 @@ export default function TermsOfService() {
           <div className="legal-meta mono">
             <span>
               Effective{" "}
-              <time dateTime="2026-11-28">28 November 2026</time>
-            </span>
-            <span>Version 1.1</span>
+              <time dateTime="2026-12-28">28 December 2026</time>
+              </span>
+              <span>Version 1.2</span>
             <span>India · English</span>
           </div>
         </div>
@@ -123,16 +123,15 @@ export default function TermsOfService() {
                 may not create an account for someone who is.
               </p>
               <p>
-                We ask for your date of birth at signup and our database refuses
-                to create a profile for anyone under 18, so signup cannot be
-                completed and the account cannot be used. That is enforcement of
-                the date you give us, not verification of your age — we do not
-                check documents. The date of birth is asked for after your phone
-                number or email address has been verified, so a refused signup
-                leaves a record behind; what happens to it is explained in{" "}
-                <Link href="/privacy#children">§14 of the Privacy Policy</Link>.
-                If we find out that an account holder is under 18, we close the
-                account and delete its data.
+                We ask for your date of birth at signup, before an account is made,
+                and our servers refuse anyone under 18. That is enforcement of the
+                date you give us, not verification of your age — at signup we do not
+                check documents. If you apply to host, an officer also checks your
+                age on the ID you upload. What happens when a signup is refused is
+                explained in{" "}
+                <Link href="/privacy#children">§14 of the Privacy Policy</Link>. If
+                we find out that an account holder is under 18, we close the account
+                and delete its data.
               </p>
             </section>
 
@@ -156,7 +155,8 @@ export default function TermsOfService() {
                   must be lowercase letters, numbers and underscores. We may
                   reclaim a username that impersonates someone, infringes a
                   trademark, or is used to abuse other people. If you delete your
-                  account, your username goes back into circulation.
+                  account, your username is held for 30 days and then someone else
+                  can take it.
                 </li>
                 <li>
                   <strong>Keep your account to yourself.</strong> Do not share
@@ -347,7 +347,15 @@ export default function TermsOfService() {
                 <div>
                   <dt>Within 36 hours</dt>
                   <dd>
-                    We resolve every other complaint, and tell you what we did.
+                    We resolve every other complaint, except one about your personal
+                    data, and tell you what we did.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Within 7 days</dt>
+                  <dd>
+                    We resolve a complaint about your personal data, and tell you
+                    what we did.
                   </dd>
                 </div>
               </dl>

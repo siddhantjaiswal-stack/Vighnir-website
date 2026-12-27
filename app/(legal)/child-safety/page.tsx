@@ -41,7 +41,7 @@ export default function ChildSafety() {
           <div className="legal-meta mono">
             <span>
               Effective{" "}
-              <time dateTime="2026-11-28">28 November 2026</time>
+              <time dateTime="2026-12-28">28 December 2026</time>
             </span>
             <span>India · English</span>
           </div>
@@ -249,9 +249,12 @@ export default function ChildSafety() {
                 <div>
                   <dt>Automatic matching against known abuse images</dt>
                   <dd>
-                    For each image you upload, we make a digital fingerprint (a
-                    hash) on our own servers and compare it, never the image,
-                    with databases of known child sexual abuse material. We use
+                    For the photos and videos you post, your profile photo and
+                    cover, and those sent in a paid booking chat, we make a digital
+                    fingerprint (a hash) on our own servers and compare it, never
+                    the picture, with databases of known child sexual abuse
+                    material. A photo or video in a personal chat is compared with
+                    these databases only if someone reports it. We use
                     an industry child-safety hash-matching service for this, with
                     a second service from a child-protection organisation as a
                     backup. A person acts on anything that is reported to us,
@@ -263,8 +266,9 @@ export default function ChildSafety() {
                 <div>
                   <dt>Checking a person’s real age</dt>
                   <dd>
-                    We do not check an ID or a face to confirm age. The date of
-                    birth is self-declared (section 2).
+                    At sign-up we do not check an ID or a face to confirm age. The
+                    date of birth is self-declared (section 2). If you apply to
+                    host, an officer also checks your age on the ID you upload.
                   </dd>
                 </div>
               </dl>

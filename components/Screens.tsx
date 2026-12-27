@@ -239,7 +239,7 @@ function Screen({ kind }: { kind: Kind }) {
               <div className="media" style={{ position: "absolute", top: 10, left: 10, width: 60, height: 84, zIndex: 1, border: "2px solid #000" }} />
             </div>
             <div className="row" style={{ justifyContent: "center", padding: "6px 0" }}>
-              <span className="pill">Only My Club sees this</span>
+              <span className="pill">My Club or Public</span>
             </div>
           </div>
           <div style={{ height: 14 }} />

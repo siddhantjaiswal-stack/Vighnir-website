@@ -222,11 +222,18 @@ export default function AccountDeletion() {
                 <div>
                   <dt>180 days</dt>
                   <dd>
-                    The two things Indian law makes us keep after an account is
-                    gone — your registration details and our server logs — and
-                    the earlier version of any message you edited or unsent,
-                    which our safety team can see for 180 days. See{" "}
+                    Your registration details, which Indian law makes us keep after
+                    an account is gone, the earlier version of any message you
+                    edited or unsent, which our safety team can see for 180 days,
+                    and the records of how you used the app. See{" "}
                     <a href="#kept">§6</a>.
+                  </dd>
+                </div>
+                <div>
+                  <dt>One year</dt>
+                  <dd>
+                    Our server logs, which Indian law makes us keep (at least 180
+                    days).
                   </dd>
                 </div>
                 <div>
@@ -356,16 +363,19 @@ export default function AccountDeletion() {
                 <div>
                   <dt>Pages</dt>
                   <dd>
-                    A Page is its own account, separate from yours. Today a
-                    Page is run on a brand’s behalf by our team until the brand
-                    takes it over. Deleting your personal account does not
-                    delete a Page. To have a Page deleted, email{" "}
+                    A Page is its own account, separate from yours. When you delete
+                    your account in the app, you choose for each Page you own: give
+                    it to someone on its team, or delete it with your account. If no
+                    choice is made, it passes to the heir you named, or else the
+                    longest-serving co-owner. If there is nobody to take it, it is
+                    deleted (after 30 days if our team started your deletion). To
+                    have a Page deleted on its own, email{" "}
                     <a href={`mailto:${LEGAL.deletionEmail}`}>
                       {LEGAL.deletionEmail}
                     </a>{" "}
-                    and we will confirm who is entitled to ask. A Page is
-                    deleted like any other account: its posts, its category and
-                    its contact address go.
+                    and we will confirm who is entitled to ask. A Page is deleted
+                    like any other account: its posts, its category and its contact
+                    address go.
                   </dd>
                 </div>
                 <div>
@@ -401,8 +411,7 @@ export default function AccountDeletion() {
               <h2>6. What is kept, and why</h2>
               <p>
                 These are the things that stay after an account is deleted,
-                each for a stated reason. There is no shadow profile, and your
-                data is not kept “for analytics”.
+                each for a stated reason. There is no shadow profile.
               </p>
               <dl className="legal-dl">
                 <div>
@@ -422,15 +431,14 @@ export default function AccountDeletion() {
                   </dd>
                 </div>
                 <div>
-                  <dt>Server logs — 180 days</dt>
+                  <dt>Server logs — one year</dt>
                   <dd>
                     Request logs held in India: the IP address, the time, the
                     address called, the response code, the device’s user-agent,
                     the country and network, and a request identifier. They
-                    carry no name or phone number. CERT-In’s direction of 28
-                    April 2022 requires 180 days. They survive
-                    the deletion of your account and are deleted when they are
-                    180 days old. They are used only for security and to answer
+                    carry no name or phone number. CERT-In’s direction of 28 April
+                    2022 requires at least 180 days. They survive the deletion of
+                    your account and are deleted when they are one year old. They are used only for security and to answer
                     a lawful request (
                     <Link href="/privacy#retention">Privacy §10</Link>).
                   </dd>
@@ -443,6 +451,21 @@ export default function AccountDeletion() {
                     safety team, in case someone reports it. Then it is
                     destroyed. Deleting your account does not cut this short
                     or extend it.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Records of how you used the app — up to 180 days</dt>
+                  <dd>
+                    What was shown to you, watched and opened, kept under your
+                    account number. They are not removed early; they are deleted
+                    when they are 180 days old.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Recordings of your paid sessions — 30 days</dt>
+                  <dd>
+                    A recording is deleted 30 days after the session, as for anyone,
+                    unless a dispute, a report or a legal hold keeps it.
                   </dd>
                 </div>
                 <div>
@@ -602,8 +625,8 @@ export default function AccountDeletion() {
               </div>
               <p>
                 If you are unhappy with how we handled a deletion request, write
-                to the address above. We acknowledge a grievance
-                within 24 hours and resolve it within 36 hours. How to escalate
+                to the address above. We acknowledge a grievance within 24 hours and
+                resolve a complaint about your personal data within 7 days. How to escalate
                 further, including to the Data Protection Board of India, is in
                 the <Link href="/privacy#grievance">Privacy Policy</Link>.
               </p>

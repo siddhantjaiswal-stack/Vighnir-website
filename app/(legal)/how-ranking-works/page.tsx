@@ -9,9 +9,9 @@ import Link from "next/link";
  * sentence) and the reach-appeal window of 24 hours to 30 days with a 7-day
  * answer (REACH_APPEAL_* in the app).
  */
-const UPDATED_ISO = "2026-11-06";
-const UPDATED = "6 November 2026";
-const VERSION = "1";
+const UPDATED_ISO = "2026-12-28";
+const UPDATED = "28 December 2026";
+const VERSION = "2";
 
 /** The site's --faint token is 2.58 : 1 on the page ground: too low for the
  *  date a reader relies on. This page lifts only its eyebrow and meta line to
@@ -73,9 +73,10 @@ export default function HowRankingWorks() {
               <h2>What Home shows you</h2>
               <p>
                 Home is a feed of posts. Most of it comes from{" "}
-                <strong>people you club</strong>, and the newest posts from them
-                come first. Your <strong>close friends’</strong> posts stay near
-                the top.
+                <strong>people you club</strong>. Newer posts usually come higher,
+                but the order also depends on who and what you engage with. With
+                Personalised feed off, club posts come newest first.
+                Your <strong>close friends’</strong> posts stay near the top.
               </p>
               <p>
                 Now and then Home also shows a post from someone you don’t club
@@ -91,12 +92,16 @@ export default function HowRankingWorks() {
               <ul>
                 <li>
                   <strong>What you do in The Club:</strong> the posts you like,
-                  comment on and save, the posts you hide, and how long a post
-                  stays on your screen.
+                  comment on and save, the posts and profiles you open, the posts
+                  you hide, and how long a post stays on your screen.
                 </li>
                 <li>
                   <strong>Who you club</strong>, and who you have added to Close
                   Friends.
+                </li>
+                <li>
+                  <strong>The interests you picked</strong> at sign-up and, if you
+                  synced your contacts, who is in them.
                 </li>
                 <li>
                   <strong>How recent a post is</strong>, and how many people are
@@ -104,9 +109,9 @@ export default function HowRankingWorks() {
                 </li>
               </ul>
               <p>
-                It does <strong>not</strong> use your phone number, your
-                messages, or anything from your contacts beyond who you have
-                clubbed. There is no boost button, and nobody on our team can
+                It does <strong>not</strong> use your phone number or your messages.
+                If you have synced your contacts, posts from people in them can rank
+                higher. There is no boost button, and nobody on our team can
                 push a post further for you or for anyone else.
               </p>
             </section>
@@ -148,12 +153,15 @@ export default function HowRankingWorks() {
                   post for a few plain sentences about why it is in your Home.
                 </li>
                 <li>
-                  <strong>Ask about your post’s reach.</strong> On your own
-                  post, under <em>Who can see this</em>. If a post reached fewer
-                  people than you expected, ask. A person looks at the real
-                  numbers and writes back in the app within 7 days. You can ask
-                  once for each post, from 24 hours to 30 days after you posted
-                  it.
+                  <strong>Ask about your post’s reach.</strong> In your own post’s
+                  options, choose <em>Ask about this post’s reach</em>. If a post
+                  reached fewer people than you expected, ask. A person looks at the
+                  real numbers and writes back in the app within 36 hours. You can ask
+                  once for each post, from 24 hours to 30 days after you posted it.
+                </li>
+                <li>
+                  <strong>Turn it off or start again.</strong> In Settings you can
+                  turn Personalised feed off, or Reset my feed.
                 </li>
               </ul>
               <p>

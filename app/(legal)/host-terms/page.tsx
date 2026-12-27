@@ -53,7 +53,7 @@ export default function HostTerms() {
               <strong>
                 Draft: these host terms are being finalised and may change.
               </strong>{" "}
-              Last updated <time dateTime="2026-11-24">24 November 2026</time>.
+              Last updated <time dateTime="2026-12-28">28 December 2026</time>.
               Paid bookings are planned; section 10 of the{" "}
               <Link href="/terms#payments">Terms of Service</Link> says what
               applies until they open, and will be updated before anyone can
@@ -61,7 +61,7 @@ export default function HostTerms() {
             </p>
           </div>
           <div className="legal-meta mono">
-            <span>Draft · <time dateTime="2026-11-24">24 November 2026</time></span>
+            <span>Draft · <time dateTime="2026-12-28">28 December 2026</time></span>
             <span>India · English</span>
           </div>
         </div>
@@ -87,8 +87,9 @@ export default function HostTerms() {
                   on your Club account is yours.
                 </li>
                 <li>
-                  You give your real legal name and one real government ID. An
-                  officer checks it by eye (see section 8).
+                  You give your real legal name and a photo of your masked Aadhaar.
+                  An officer checks it by eye (see section 8). If you apply in a
+                  registered profession, the officer also checks your registration.
                 </li>
                 <li>One host profile per person.</li>
               </ul>
@@ -144,14 +145,15 @@ export default function HostTerms() {
               <h2>4. Your listing must be true</h2>
               <ul>
                 <li>
-                  Everything in your listing (headline, bio, categories,
-                  languages, prices, photo) is accurate and yours to say. Do not
+                  Everything in your listing (what you host, your vibe and message,
+                  languages, prices, photo and any professional details) is accurate
+                  and yours to say. Do not
                   claim qualifications, results or experience you do not have.
                 </li>
                 <li>
-                  The price you set for 30 minutes is the price the client
-                  pays; the client sees one all-in price. Prices stay inside
-                  the limits shown in the app.
+                  You set your price for 30 minutes. The person booking pays your
+                  price plus The Club’s fee and sees one total. We set no price
+                  range of our own; the app accepts ₹1 to ₹1,00,000 for 30 minutes.
                 </li>
                 <li>
                   You keep your hours and time off up to date. A paused,
@@ -172,7 +174,7 @@ export default function HostTerms() {
             <section id="offer">
               <h2>5. What you may offer</h2>
               <p>
-                You choose up to three categories from the list shown in the
+                You choose up to three things to host from the list shown in the
                 app. The list is managed by us and may change.
               </p>
               <p>
@@ -185,8 +187,10 @@ export default function HostTerms() {
                   appearance-led offers;
                 </li>
                 <li>
-                  medical, legal or financial advice, or anything presented as
-                  a regulated profession&rsquo;s service;
+                  medical, legal, tax or financial advice on a person’s own case,
+                  consultations or diagnosis, or presenting yourself as a
+                  professional we have not verified. A registered professional whose
+                  registration we have checked may share from their own experience;
                 </li>
                 <li>
                   anything unlawful, sexual, hateful or threatening, or that
@@ -201,9 +205,9 @@ export default function HostTerms() {
               <ul>
                 <li>
                   You are a friendly listener, <strong>not a therapist or
-                  counsellor</strong>. The Book screen says so. Your headline
-                  and bio may not claim therapy, counselling, diagnosis,
-                  treatment or a clinical title.
+                  counsellor</strong>. The Book screen says so. Nothing in your
+                  listing may claim therapy, counselling, diagnosis, treatment or a
+                  clinical title.
                 </li>
                 <li>
                   No romance or companionship framing. A confirmed report of it
@@ -236,8 +240,9 @@ export default function HostTerms() {
                   account checks apply to your payouts.
                 </li>
                 <li>
-                  The Club&rsquo;s fee is shown to you in the app before you
-                  submit your application and before each booking.
+                  The Club takes a fee on both sides: it is added to your price for
+                  the person booking, and taken from your payout. The app shows it
+                  to you before you submit your application and before each booking.
                 </li>
                 <li>
                   You are responsible for your own taxes on what you earn. The
@@ -261,8 +266,11 @@ export default function HostTerms() {
                   client does not join: nothing back and you keep your share.
                 </li>
                 <li>
-                  <strong>You cancel</strong> at any time: the client gets 100%
-                  back and you get a strike.
+                  <strong>You cancel</strong> at any time: the client gets 100% back
+                  and you get a strike. If you cancel less than 24 hours before the
+                  start, an amount is also taken from your later earnings and paid
+                  to the client: 50% of what they paid between 24 and 2 hours
+                  before, all of it under 2 hours.
                 </li>
                 <li>
                   You do not join within <strong>10 minutes</strong> of the
@@ -293,9 +301,9 @@ export default function HostTerms() {
               <h2>8. Your ID check and your data</h2>
               <ul>
                 <li>
-                  You upload one government ID (PAN, driving licence, passport,
-                  voter ID, or a <strong>masked</strong> Aadhaar) and a live
-                  selfie.
+                  You upload a photo of your <strong>masked</strong> Aadhaar and
+                  take a live selfie. Registered professionals also upload their
+                  registration certificate or licence and their degree certificate.
                 </li>
                 <li>
                   Only an officer sees them, through a short-lived link, and

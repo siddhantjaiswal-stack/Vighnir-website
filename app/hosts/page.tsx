@@ -9,7 +9,7 @@ import { CATEGORIES, HOST_STEPS, LANGUAGES } from "@/lib/club";
 export const metadata: Metadata = {
   title: "For hosts",
   description:
-    "Host paid one-to-one online sessions on The Club: who can host, the ten categories, ID and selfie verification, setting your prices, how earnings are paid out, the platform fee, and the rules hosts agree to.",
+    "Host paid one-to-one online sessions on The Club: who can host, what you can offer, ID and selfie verification, setting your prices, how earnings are paid out, the platform fee, and the rules hosts agree to.",
   alternates: { canonical: "/hosts" },
 };
 
@@ -31,7 +31,8 @@ export default function Hosts() {
         <div className="wrap split">
           <div>
             <p className="eyebrow">What you can offer</p>
-            <h2 className="h2" id="cat-title" style={{ marginTop: 12 }}>Ten categories. Up to three are yours.</h2>
+            <h2 className="h2" id="cat-title" style={{ marginTop: 12 }}>Pick up to
+            three things to host.</h2>
             <ul className="tags" aria-label="Host categories">
               {CATEGORIES.map((c) => (
                 <li key={c}>{c}</li>
@@ -45,9 +46,13 @@ export default function Hosts() {
               </p>
               <p>
                 <strong>Talk and listen</strong> is peer conversation, always
-                labelled “Peer support, not therapy or medical care”. Medical,
-                legal and financial advice are not allowed, and neither are
-                dating, flirting or companionship, in any category.
+                labelled “Peer support, not therapy or medical care”. Registered
+                professionals, such as doctors, psychologists, advocates and
+                chartered accountants, can host after we check their registration;
+                they share from their own experience and offer no consultations or
+                diagnosis. Medical, legal or financial advice on a person’s own case
+                is not allowed, and neither are dating, flirting or companionship,
+                in any category.
               </p>
             </div>
           </div>
@@ -82,8 +87,9 @@ export default function Hosts() {
           <div className="note">
             <b>What verification means</b>
             <p>
-              The ID and selfie check confirms who a host is. It is not a check
-              of qualifications, skills or background. Ratings from people who completed a session help with the
+              The ID and selfie check confirms who a host is. It is not a check of
+              qualifications, skills or background, except that a registered
+              professional’s registration is checked before their page goes live. Ratings from people who completed a session help with the
               rest. One host profile per person.
             </p>
           </div>
@@ -98,12 +104,17 @@ export default function Hosts() {
             <div className="card">
               <Icon name="rupee" />
               <h3 className="h3">Your prices</h3>
-              <p>Set a price for each of chat, voice and video, for each length you offer. By default a price can be from ₹99 to ₹9,999 for 30 minutes.</p>
+              <p>Set a price per 30 minutes for each of chat, voice and video that
+              you offer. We set no price range of our own; the app accepts ₹1 to
+              ₹1,00,000. The person booking pays your price plus The Club’s fee.</p>
             </div>
             <div className="card">
               <Icon name="doc" />
               <h3 className="h3">The platform fee</h3>
-              <p>The Club takes a platform fee from your earnings on each paid session. The app shows you the fee before you submit your application and before each booking.</p>
+              <p>The Club takes a platform fee on each paid session, on both sides:
+              it is added to your price for the person booking and taken from your
+              payout. The app shows you the fee before you submit your application
+              and before each booking.</p>
             </div>
             <div className="card">
               <Icon name="calendar" />
@@ -130,8 +141,13 @@ export default function Hosts() {
           <div className="grid g3" style={{ marginTop: 28 }}>
             <div className="card"><h3 className="h3">Online only</h3><p>Every session happens inside The Club. No meeting in person, and no moving a client to another app, number or platform.</p></div>
             <div className="card"><h3 className="h3">Recorded voice and video</h3><p>Voice and video sessions are recorded for safety and opened only on a report or dispute.</p></div>
-            <div className="card"><h3 className="h3">A true listing</h3><p>Your name, categories and description must be accurate. No payment outside The Club.</p></div>
-            <div className="card"><h3 className="h3">Show up</h3><p>Cancelling, or not joining within 10 minutes, refunds the client in full and gives you a strike. Three strikes in 90 days pause hosting.</p></div>
+            <div className="card"><h3 className="h3">A true listing</h3><p>Your
+            name, what you host and what you write about yourself must be accurate.
+            No payment outside The Club.</p></div>
+            <div className="card"><h3 className="h3">Show up</h3><p>Cancelling, or not joining within 10 minutes, refunds
+            the client in full and gives you a strike. Cancelling less than 24 hours
+            before also costs you money (host terms §7). Three strikes in 90 days
+            pause hosting.</p></div>
             <div className="card"><h3 className="h3">Session lengths</h3><p>30, 60 or 90 minutes. Up to 8 sessions a day by default, with a 10-minute buffer between them.</p></div>
             <div className="card"><h3 className="h3">Reviews</h3><p>Clients can rate once within 14 days. You can reply once. A review can be reported.</p></div>
           </div>

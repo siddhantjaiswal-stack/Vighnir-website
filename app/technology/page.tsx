@@ -135,11 +135,14 @@ export default function Technology() {
             <h2 className="h2" id="rec-title" style={{ marginTop: 12 }}>Your Club first. Suggestions you can question.</h2>
             <div className="prose">
               <ul>
-                <li><strong>Home</strong> shows posts from your Club, newest first, with close friends kept near the top, and a few posts from outside marked “Suggested”.</li>
+                <li><strong>Home</strong> shows posts from your Club, with close
+                friends kept near the top, and a few posts from outside marked “Suggested”.</li>
                 <li>Suggestions learn from what you like, comment on, save and hide, how long a post stays on your screen, and who you club.</li>
                 <li><strong>Minis</strong> are ranked by a learned model that uses what you watch, finish or skip, and finds similar videos with vector embeddings.</li>
                 <li>A new Mini is first shown to a small group of people who share its language, and reaches more people step by step if they enjoy it.</li>
-                <li>Ranking never uses your phone number, your messages, or your contacts beyond the people you clubbed. There is no paid boost.</li>
+                <li>Ranking never uses your phone number or your messages. If you
+                synced your contacts, posts from people in them can rank higher.
+                There is no paid boost.</li>
                 <li>“Why am I seeing this” explains a suggestion, and you can switch the personalised feed on or off, or reset it.</li>
               </ul>
               <p>
@@ -148,8 +151,11 @@ export default function Technology() {
             </div>
           </div>
           <div className="grid" style={{ gap: 12 }}>
-            <div className="card"><h3 className="h3" style={{ marginTop: 0 }}>Signals used</h3><p>Likes, comments, saves, hides, time on screen, finishes and skips on Minis, who you club.</p></div>
-            <div className="card"><h3 className="h3" style={{ marginTop: 0 }}>Never used</h3><p>Your phone number, your messages, your contact list beyond who you clubbed, money.</p></div>
+            <div className="card"><h3 className="h3" style={{ marginTop: 0 }}>Signals used</h3><p>Likes, comments, saves, hides, time on screen, finishes
+            and skips on Minis, who you club, your interests and synced
+            contacts.</p></div>
+            <div className="card"><h3 className="h3" style={{ marginTop: 0 }}>Never used</h3><p>Your
+            phone number, your messages, money.</p></div>
             <div className="card"><h3 className="h3" style={{ marginTop: 0 }}>Your controls</h3><p>Why am I seeing this, personalised feed on or off, reset my feed, hide a post.</p></div>
           </div>
         </div>

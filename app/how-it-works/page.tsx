@@ -65,7 +65,10 @@ export default function HowItWorks() {
           <p className="eyebrow">Payment</p>
           <h2 className="h2" id="payment-title" style={{ marginTop: 12 }}>One price, paid to a licensed payment company.</h2>
           <div className="grid g3" style={{ marginTop: 28 }}>
-            <div className="card"><h3 className="h3">One all-in price</h3><p>The price you see before you pay is the whole price. The Club’s fee is included in it and is taken from the host’s share when the host is paid.</p></div>
+            <div className="card"><h3 className="h3">One all-in price</h3><p>The
+            total you see before you pay is the whole price: the host’s price plus
+            The Club’s fee. A fee is also taken from the host’s share when the host
+            is paid.</p></div>
             <div className="card"><h3 className="h3">Paid through Cashfree</h3><p>You pay on Cashfree’s payment page, with UPI, a card or another method it offers. The Club never sees your card or UPI details.</p></div>
             <div className="card"><h3 className="h3">Held until it is done</h3><p>The host’s share is held until the session has ended and the dispute window has closed, so a refund that is due can be paid.</p></div>
           </div>

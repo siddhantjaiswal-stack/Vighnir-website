@@ -41,9 +41,9 @@ export default function Grievance() {
             <span>
               Last updated{" "}
               {TURNSTILE_SITE_KEY ? (
-                <time dateTime="2026-12-25">25 December 2026</time>
+                <time dateTime="2026-12-28">28 December 2026</time>
               ) : (
-                <time dateTime="2026-11-28">28 November 2026</time>
+                <time dateTime="2026-12-28">28 December 2026</time>
               )}
             </span>
             <span>India · English</span>
@@ -149,7 +149,15 @@ export default function Grievance() {
                 </div>
                 <div>
                   <dt>Within 36 hours</dt>
-                  <dd>We resolve every other complaint, and tell you what we did.</dd>
+                  <dd>
+                    We resolve every other complaint, except one about your personal
+                    data, and tell you what we did.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Within 7 days</dt>
+                  <dd>We resolve a complaint about your personal data, and tell you
+                  what we did.</dd>
                 </div>
                 <div>
                   <dt>Within 3 hours</dt>
