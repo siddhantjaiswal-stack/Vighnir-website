@@ -751,7 +751,10 @@ export default function PrivacyPolicy() {
                     A hashed refresh token per signed-in device, with issue, expiry
                     and last-used times, and your phone’s model, system, app version
                     and an install identifier (shown to you in Settings), so you
-                    stay signed in and so a stolen token can be revoked.
+                    stay signed in and so a stolen token can be revoked. When we
+                    know it, the record also holds the city you signed in from,
+                    estimated from your network and not exact, so we can show you
+                    where you are signed in and warn you of a new sign-in.
                   </dd>
                 </div>
                 <div>
