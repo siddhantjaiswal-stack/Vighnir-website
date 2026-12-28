@@ -1,0 +1,11 @@
+// The story as photographs and words, in the normal flow of the page. Used without WebGL and with "reduce motion".
+import { wide, tall, ALT } from './stills.js';
+const pic = (n) => { const p = document.createElement('picture'), s = document.createElement('source'), i = new Image(); s.media = '(max-aspect-ratio: 85/100)'; s.srcset = tall[n]; i.src = wide[n]; i.alt = ALT[n]; i.decoding = 'async'; p.append(s, i); p.className = 'still'; return p; };
+export function flat() {
+  document.documentElement.classList.remove('stage', 'ready'); document.documentElement.classList.add('flat');
+  for (const s of document.querySelectorAll('[data-s]')) { const k = s.dataset.s; s.style.height = ''; s.querySelectorAll('.words').forEach((e) => { e.style.opacity = ''; }); if (k === 'answers' || s.querySelector('.still')) continue; s.prepend(pic(k === 'host' ? 'check' : k)); if (k === 'host') { const more = document.createElement('div'); more.className = 'more'; more.append(pic('host')); s.append(more); } }
+  // the bar: on solid ground beside the answers, without its button where the form is
+  const root = document.documentElement, wall = document.querySelector('.answers'), last = document.querySelector('[data-s=end]'), bar = () => { const a = wall.getBoundingClientRect(), e = last.getBoundingClientRect(), c = root.classList; c.toggle('onwall', a.top < 40 && a.bottom > 74); c.toggle('moved', scrollY > 12); c.toggle('nobtn', (innerWidth > innerHeight * 0.85 && scrollY < innerHeight * 0.4) || e.top < innerHeight * 0.7); c.toggle('past', e.top < -20); }; bar(); addEventListener('scroll', bar, { passive: true }); addEventListener('resize', bar);
+  const note = document.querySelector('.talk .note'); if (note) { note.className = 's'; note.textContent = 'Voice and video are recorded for safety, and you see “Recording” the whole time.'; document.querySelector('[data-s=pune] .words').append(note); } // all three lines of the call stand there at once, so this one moves on
+  const end = document.querySelector('[data-s=end]'); addEventListener('seat', (e) => { const n = e.detail ? 'taken' : 'end', p = end.querySelector('.still'); p.querySelector('source').srcset = tall[n]; p.querySelector('img').src = wide[n]; p.querySelector('img').alt = ALT[n]; });
+}

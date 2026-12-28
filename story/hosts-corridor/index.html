@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Club: your friends, and hosts who’ve done it</title>
+<meta name="description" content="The Club is a social app for people in India: your friends, and approved hosts you can book for a paid one-to-one session online. In closed testing.">
+<meta name="theme-color" content="#0B0614">
+<!--STYLE-->
+</head>
+<body>
+<a class="skip" href="#waitlist"><!--IF WAITLIST-->Go to the waitlist<!--ELSE-->Skip to the end<!--END--></a>
+<canvas id="world" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="brand" href="#top" aria-label="The Club, to the top">
+    <svg viewBox="0 0 24 26" fill="none" aria-hidden="true"><defs><linearGradient id="cm" gradientUnits="userSpaceOnUse" x1="4" y1="3" x2="20" y2="23"><stop offset="0%" stop-color="#9D7FFA"/><stop offset="50%" stop-color="#7D6EFF"/><stop offset="100%" stop-color="#5B4CD7"/></linearGradient></defs><g stroke="url(#cm)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L16.5 8.5H7.5L12 3Z"/><path d="M12 8.5V16"/><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><circle cx="12" cy="21" r="2.5"/></g></svg>
+    <span>The Club</span>
+  </a>
+  <nav aria-label="Shortcuts"><a class="txt" href="#answers">Answers</a><a class="btn small" href="#waitlist"><span class="long"><!--IF WAITLIST-->Join the waitlist<!--ELSE-->Opens soon<!--END--></span><span class="short"><!--IF WAITLIST-->Waitlist<!--ELSE-->Soon<!--END--></span></a></nav>
+</header>
+<div id="names" aria-hidden="true"><span>Zoya</span><span>Jobin</span><span>Manpreet</span><span class="room">Nandini’s room</span><span class="room">Your room</span></div>
+<main id="top">
+<div id="track"><div id="stage">
+  <section data-scene="hello" class="s hero" data-k="0" data-in="-1,.44">
+    <h1>Your friends are here. So is someone who’s been there.</h1>
+    <p>The Club is a social app for India: message friends, share your day, and book approved hosts for paid <span class="nb">one-to-one</span> sessions online, like a senior who’s had your interview.</p>
+    <a class="btn" href="#waitlist"><!--IF WAITLIST-->Join the waitlist<!--ELSE-->Opens soon<!--END--></a>
+    <p class="small">In closed testing on iPhone and Android.</p>
+  </section>
+  <section data-scene="room-9" class="s one" data-k="1.92" data-in="1.24,2.02">
+    <h2>You know the syllabus. You don’t know Room 9.</h2>
+    <p>That’s where your interview is, tomorrow at ten. What do they ask first? Someone who sat there knows.</p>
+  </section>
+  <section data-scene="host" class="s two" data-k="3.7" data-in="2.92,3.83">
+    <h2>This is a host.</h2>
+    <p>Nandini, two batches above you. Before anyone could book her, a person on our team compared her ID with a live selfie.</p>
+    <p class="small">She and her prices are made up. <span class="nb">The check is not.</span></p>
+  </section>
+  <section data-scene="ask" class="s three" data-k="5.5" data-in="4.6,5.6">
+    <h2>You ask for tonight at nine.</h2>
+    <p>By voice, for half an hour, at her own price: ₹299. Our fee is added, and you see one total before you pay. You pay only after she says yes.</p>
+    <p class="small">Hosts have up to 12 hours. <span class="nb">Nandini took four minutes.</span></p>
+  </section>
+  <section data-scene="session" class="s four" data-k="6.9" data-in="5.88,6.99">
+    <h2>Nine o’clock, the session.</h2>
+    <p class="say her"><span>Nandini, in her room</span>“They’ll ask why your marks fell in third semester.”</p>
+    <p class="say you" data-in="6.24,99"><span>You, in yours</span>“I had dengue.”</p>
+    <p class="say her" data-in="6.6,99"><span>Nandini</span>“Then say dengue. One word. Look at them. Wait.”</p>
+  </section>
+  <section data-scene="online" class="s five" data-k="7.75" data-in="7.22,8.17">
+    <h2>You never meet in person.</h2>
+    <p>Nandini is in Pune and stays in Pune. Every session is online, inside the app. Voice and video are recorded for safety, and “Recording” shows the whole time.</p>
+  </section>
+  <section data-scene="others" class="s six" data-k="9.8" data-in="8.24,10.08">
+    <h2>Hosts aren’t only for interviews.</h2>
+    <p class="three-of"><span>A first dal, with Rukhsana.</span><span data-in="8.68,99">Three chords for a sister’s sangeet, with Joseph.</span><span data-in="8.96,99">Tamil for day one in Chennai, with Selvi.</span></p>
+  </section>
+  <section data-scene="shirt" class="s seven" data-k="10.86" data-in="10.3,10.95">
+    <h2>Now you know what to say. Look at the shirt.</h2>
+    <p>It’s all creases. That’s not a job for a host, but for your friends, in the same app.</p>
+  </section>
+  <section data-scene="mini" class="s eight" data-k="11.34" data-in="10.95,11.82">
+    <h2>No iron? Manpreet has a Mini for that.</h2>
+    <p>Minis are short videos, up to about a minute. In this one, a hot cooking pot does the ironing.</p>
+  </section>
+  <section data-scene="club" class="s nine" data-k="12.95" data-in="11.98,13.1">
+    <h2>Zoya, Jobin, Manpreet: this is your Club.</h2>
+    <p>You add people you know, they add you back. Once a day everyone posts a Moment, a photo of right now. Post yours, and theirs open.</p>
+  </section>
+  <section data-scene="floor" class="s ten" data-k="14.2" data-in="13.28,14.47">
+    <h2>Can’t sleep? Neither can they.</h2>
+    <p>One tap puts you on The Floor: a live chat room for up to fifty people, friends or not. Go in as yourself or under an anonymous name.</p>
+    <p class="small">Rooms have a word filter, and you can report any message.</p>
+  </section>
+</div></div>
+<section data-scene="answers" id="answers">
+  <h2>Now the practical part.</h2>
+  <div class="qa">
+    <div><h3>Who is it for?</h3><p>Adults in India. We’re starting with students and people in their first jobs.</p></div>
+    <div><h3>What does it cost?</h3><p>The app is free and has no ads. You pay only to book a host: the host’s price plus our fee. We haven’t made the fee public yet; in the app you see one total before you pay. Payments switch on at public launch, so nobody can pay today.</p></div>
+    <div><h3>What if somebody cancels?</h3><p>If the host cancels or doesn’t turn up, you get everything back. If you cancel: everything until 24 hours before, half until 2 hours before, then nothing. If a session goes wrong, you can dispute it before the host is paid.</p></div>
+    <div><h3>What happens in a session?</h3><p>One host and you, <a href="/how-it-works">by chat, voice or video</a>, for 30, 60 or 90 minutes. Always inside the app, never in person.</p></div>
+    <div><h3>Who checks the hosts?</h3><p>A person on our team <a href="/safety">compares their ID with a live selfie</a>. That proves who they are, not what they’ve done. For that there are reviews, and only people who booked can write one.</p></div>
+    <div><h3>What do I need to join?</h3><p>Your date of birth, because The Club is for adults, and a short face video, so that one person has one account. We don’t keep the video, only a face code made from it. No ID: only hosts show one.</p></div>
+    <div><h3>Who can see my session?</h3><p>Voice and video: only our safety team, and only after a report or a dispute. The recording is deleted after 30 days. A chat session stays in your messages; we open those only if they are reported or disputed, if a child-safety check flags them, or if the law asks. Calls with friends are never recorded.</p></div>
+    <div><h3>Can I be a host?</h3><p>Anyone on The Club <a href="/hosts">can apply</a>, with up to three things they know. You set your own price.</p></div>
+    <div><h3>Can I have it today?</h3><p>Not yet. It’s built and in a closed test in India, on iPhone and Android.<!--IF WAITLIST--> The waitlist is for the opening, not for the test: we’ll write to you when The Club opens.<!--ELSE--><!--END--> There’s no date yet.</p></div>
+  </div>
+</section>
+<section data-scene="end" id="waitlist" aria-labelledby="wl">
+  <div class="ask">
+    <h2 id="wl">One window is still dark.</h2>
+    <p><!--IF WAITLIST-->It’s waiting for you. The Club isn’t open yet: leave your email and we’ll write when it is.<!--ELSE-->It’s waiting for you. The Club isn’t open yet. It opens soon, on iPhone and Android.<!--END--></p>
+    <form class="waitlist ph-no-capture" method="post" data-waitlist novalidate>
+      <label for="email">Your email</label>
+      <div class="row"><input id="email" name="email" type="email" maxlength="254" required inputmode="email" autocomplete="email" placeholder="name@gmail.com" aria-describedby="err note"><button class="btn" type="submit" disabled><!--IF WAITLIST-->Join the waitlist<!--ELSE-->Opens soon<!--END--></button></div>
+      <p id="err" class="err" role="alert"></p>
+      <div class="waitlist-check"></div>
+<p id="note" class="small">We use it once: to tell you The Club is open. For people 18+. <a href="/privacy#waitlist">Privacy</a></p>
+<noscript><p>Joining the waitlist needs JavaScript.</p></noscript>
+    </form>
+  </div>
+  <div class="done" hidden>
+    <h2 tabindex="-1">The light is on.</h2>
+    <p>You’re on the list. We’ll write to <b class="mail"></b> when <span class="nb">The Club</span> opens.</p>
+    <button type="button" class="plain">Typed it wrong? Add the right one.</button>
+  </div>
+</section>
+</main>
+<footer>
+  <nav aria-label="Pages"><a href="/features">Features</a><a href="/how-it-works">How sessions work</a><a href="/hosts">For hosts</a><a href="/safety">Safety</a><a href="/about">About</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund-policy">Refunds</a><a href="/community-rules">Community rules</a><a href="/child-safety">Child safety</a><a href="/grievance">Grievance</a><a href="/account-deletion">Delete your account</a><a href="/technology">Technology</a><a href="/business-model">Business model</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/how-ranking-works">How ranking works</a><a href="/privacy#website" data-cookie-choice>Cookie choice</a></nav>
+  <p>Everyone in this story is made up, and so are their prices. <span class="nb">The app is not.</span></p>
+  <p>The Club is made by Vighnir (OPC) Private Limited. Registered office: 199-197 Civil Lines, Bareilly 243001, Uttar Pradesh, India. CIN U62099UP2026OPC241657. <a href="mailto:hello@vighnir.com">hello@vighnir.com</a></p>
+  <p class="last">India ka Social</p>
+</footer>
+<!--SCRIPT-->
+</body>
+</html>

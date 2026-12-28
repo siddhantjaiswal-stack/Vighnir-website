@@ -27,11 +27,14 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  * skip: the line that moves the focus into the address field when somebody follows a link to the end. There may be no field
  *   (story/shared/arrive.ts). The two hosts stories leave these links to the browser, which does it right by itself.
  * without: sentences that ask for an address, and what stands there while there is no form.
+ * scenes: a short name for every <section> of <main>, in order; the last two are always "answers" and "end". They become
+ *   data-scene, which is what lib/measure counts. With another number of sections the taking stops: name them anew.
  * plain: styles for a browser without JavaScript, or when the story's code does not arrive. The story's sections are as high
  *   as their pictures need; there are none then, and their empty frame would only tint the first screen.
  */
 export const STORIES = {
   'day-street': {
+    scenes: ['hello', 'nagpur', 'moment', 'back-bench', 'kettle', 'friend', 'power-cut', 'devika', 'answer', 'radio', 'answers', 'end'],
     plain: '#stage{display:none}main{padding-top:96px}.scene{min-height:0;padding-bottom:9vh}.scene-answers{padding-top:4vh}.scene-end{padding-bottom:0}.end-words{min-height:0;padding:4vh 0 12vh}',
     form: ['src/form.js',
       ["f?.addEventListener('submit', (e) => {", "f?.addEventListener('submit', async (e) => {"],
@@ -43,6 +46,7 @@ export const STORIES = {
     ],
   },
   'hosts-table': {
+    scenes: ['hello', 'letter', 'host', 'ask', 'session', 'pune', 'others', 'floor', 'shirt', 'mini', 'club', 'answers', 'end'],
     plain: 'main{padding-top:112px}[data-s]:not(.answers,.end){padding:0 var(--gut) 9vh}.words{max-width:42rem}.words+.words{margin-top:1.6em}.w-first p{max-width:none}.talk .say{font-size:24px;line-height:1.25}.answers{background:#D2C9CE}.answers .inner{padding:9vh var(--gut)}.end{min-height:0;padding:9vh 0}',
     form: ['story/form.js',
       ["f.addEventListener('submit', (e) => {", "f.addEventListener('submit', async (e) => {"],
@@ -53,6 +57,7 @@ export const STORIES = {
     ],
   },
   'day-things': {
+    scenes: ['hello', 'one-day', 'moment', 'back-bench', 'kettle', 'friend', 'power-cut', 'devika', 'answer', 'radio', 'answers', 'end'],
     plain: '#world,.still{display:none}main{padding-top:112px}.scene,.answers,.join{padding:0 var(--edge) 9vh}.scene .words{max-width:42rem}.join .words::before{display:none}[data-ink]{--ink:var(--light);color:var(--light)}',
     form: ['form.js',
       ["f.addEventListener('submit', (e) => {", "f.addEventListener('submit', async (e) => {"],
@@ -65,6 +70,7 @@ export const STORIES = {
     ],
   },
   'hosts-corridor': {
+    scenes: ['hello', 'room-9', 'host', 'ask', 'session', 'online', 'others', 'shirt', 'mini', 'club', 'floor', 'answers', 'end'],
     plain: '#world,#names{display:none}main{padding-top:112px}#track{height:auto}#stage{position:static;height:auto;overflow:visible}#stage .s{position:static;translate:none;width:auto;max-width:42rem;padding:0 var(--edge) 9vh;opacity:1;visibility:visible}.s [data-in],#answers{opacity:1}#answers{margin-top:0;min-height:0;padding:0 var(--edge) 4vh}#waitlist,footer{min-height:0}#waitlist{padding-bottom:9vh}',
     form: ['form.js',
       ["form.addEventListener('submit', (e) => {", "form.addEventListener('submit', async (e) => {"],
@@ -92,6 +98,8 @@ export function editPage(html, id) {
   page = swap(page, />(?:Go|Skip) to the waitlist</g, (t) => `>${either(t.slice(1, -1), 'Skip to the end')}<`, at);
   page = swap(page, />Join the waitlist</g, `>${either('Join the waitlist', 'Opens soon')}<`, at, 'all');
   if (page.includes('>Waitlist<')) page = swap(page, '>Waitlist<', `>${either('Waitlist', 'Soon')}<`, at);
+  const names = [...STORIES[id].scenes];
+  page = swap(page, /<section\b/g, () => `<section data-scene="${names.shift()}"`, at, names.length);
   /* The first address has been sent by then; a second one does not take it back. */
   page = swap(page, 'Change it.', 'Add the right one.', at);
   return swap(page, new RegExp(form, 'g'), (f) => {
@@ -103,11 +111,14 @@ export function editPage(html, id) {
   }, at);
 }
 
-/** The foot: every link of FOOT that is not there yet goes to the end of its first list; the mail address stands after the CIN. */
+/**
+ * The foot: every link of FOOT that is not there yet goes to the end of its first list, then "Cookie choice" (instrumentation-client.ts
+ * opens the question again; without its code the link leads to the words about it); the mail address stands after the CIN.
+ */
 export function editFoot(html, id) {
   return swap(html, /<footer\b[\s\S]*?<\/footer>/g, (foot) => {
     const more = FOOT.filter(([href]) => !foot.includes(`href="${href}"`)).map(([href, name]) => `<a href="${href}">${name}</a>`).join('');
     const mail = foot.includes('mailto:') ? foot : swap(foot, /CIN [A-Z0-9]{21}\./g, (c) => `${c} <a href="mailto:hello@vighnir.com">hello@vighnir.com</a>`, `${id}/index.html`);
-    return mail.replace('</nav>', () => `${more}</nav>`);
+    return mail.replace('</nav>', () => `${more}<a href="/privacy#website" data-cookie-choice>Cookie choice</a></nav>`);
   }, `${id}/index.html`);
 }

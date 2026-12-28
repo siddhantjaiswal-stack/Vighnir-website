@@ -56,8 +56,8 @@ const moved = new Map(files.map((f) => [f, place(f)]).filter(([, to]) => to));
 
 /* 2. Their text, with the paths as they are here and without remarks that only concern the workshop. */
 const INTERNAL = /\bowner(?:’s|'s)? (?:order|takes|asked|said|wants)\b|\bIn (?:this|the) mock\b/i;
-/* A whole-line remark that names a tool or a note of the workshop goes too: none of those files is here. */
-const WORKSHOP = /\.(?:py|md)\b|\bsound\/(?:tools\/|pack\.mjs)|\bmake\/|\bnode mocks\//;
+/* So does a remark that names a tool or a note of the workshop: none of those files is here. */
+const WORKSHOP = /\.(?:py|md|sh)\b|\bsound\/(?:tools\/|pack\.mjs)|\bmake\/|\bnode mocks\//;
 const text = (file) => {
   const to = moved.get(file);
   return wired(file)
@@ -67,7 +67,7 @@ const text = (file) => {
       const rel = relative(dirname(to), target);
       return open + (rel.startsWith('.') ? rel : `./${rel}`);
     })
-    .replace(/\/\*(?:(?!\*\/)[\s\S])*\*\//g, (c) => (INTERNAL.test(c) ? '' : c))
+    .replace(/\/\*(?:(?!\*\/)[\s\S])*\*\//g, (c) => (INTERNAL.test(c) || WORKSHOP.test(c) ? '' : c))
     .replace(/^\/\/.*\n/gm, (c) => (INTERNAL.test(c) || WORKSHOP.test(c) ? '' : c))
     .replaceAll('mocks/', 'story/');
 };
@@ -133,5 +133,7 @@ for (const shared of ['sound', 'fonts', 'assets']) for (const f of readdirSync(j
   if (f.isFile() && !f.name.startsWith('LICENSE') && !used.has(relative(root, file))) rmSync(file);
 }
 
-if (here.length > 1) console.log(`Also here: ${here.filter((d) => d !== id).join(', ')}. A story that is no longer shown: git rm -r story/<id>, then run this again.`);
-if (!readFileSync(join(story, 'which.mjs'), 'utf8').includes(`"${id}"`)) console.log(`The home page still shows another story: write "${id}" into story/which.mjs.`);
+const { default: shown } = await import('../story/which.mjs');
+if (!shown.includes(id)) console.log(`Nobody sees it yet: write "${id}" into story/which.mjs.`);
+const extra = here.filter((d) => !shown.includes(d) && d !== id);
+if (extra.length) console.log(`No longer shown: ${extra.join(', ')}. git rm -r story/<id>, then run this again.`);
