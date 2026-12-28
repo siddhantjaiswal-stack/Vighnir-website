@@ -4,7 +4,6 @@ import { patchShadows, shared } from '../gfx/materials.js';
 import { Pipeline } from '../gfx/pipeline.js';
 import { Baker } from '../gfx/bake.js';
 import { World } from '../world/index.js';
-import { takeMoments } from '../world/places.js';
 import { Play } from './play.js';
 import { S, LEN, ORDER, WORDS } from './stops.js';
 import { loadPics } from '../phone/screens.js';
@@ -57,7 +56,7 @@ export function start() {
     if (moved && dt < 200) { const b = Math.max(16.7, beat); slow += (dt - slow) * 0.06; good = slow < b * 1.06 ? good + dt : 0;
       if (slow > b * 1.18 && show.ease < EASE.length - 1 && now - since > 2500) { if (now - stepped < 8000 && good === 0) hold = Math.min(60000, hold * 2); show.easeTo(show.ease + 1); slow = b; stepped = now; }
       else if (good > hold && show.ease > show.least) { show.easeTo(show.ease - 1); good = 0; slow = b; stepped = now; } }
-    if (moved) { play.cam = play.at(P, stage.w / stage.h); grade(pipe.look, P, stage.end, stage.tall, play.claimed); if (pipe.sense(show.world.scene)) show.world.touch(); if (play.screen.key.startsWith('mini')) for (const l of show.world.L) l.shadow.needsUpdate = true; play.filmFrame(show.r); stage.title(P); if (stills && query.has('boxes')) tell(NAMES[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (NAMES.length - 1))], stage.words); }
+    if (moved) { play.cam = play.at(P, stage.w / stage.h); grade(pipe.look, P, stage.end, stage.tall, play.claimed); if (pipe.sense(show.world.scene)) show.world.touch(); stage.title(P); if (stills && query.has('boxes')) tell(NAMES[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (NAMES.length - 1))], stage.words); }
     if (moved || pipe.busy) pipe.frame(show.world.scene, play.cam, moved, show.lens, dt); last = P; if (show.dirty) { show.dirty = false; if (!root.classList.contains('ready')) { root.classList.add('ready'); stage.box.style.background = ''; } }
   };
   requestAnimationFrame(tick);
@@ -89,13 +88,9 @@ async function build(gl, canvas, stage, small) {
   // compiled for the kind of picture it is drawn into (not for the screen itself), or everything would be compiled a second time, one after the other, by the first picture
   pipe.size(64, 40, 1); r.setRenderTarget(pipe.mv); { const all = r.compileAsync(world.scene, new THREE.PerspectiveCamera()); r.setRenderTarget(null); await all; } await warm(r, world.scene, [pipe.one, pipe.mv], rest); await pipe.warm(rest); play.at(0, 1.6); world.touch(); await rest();
   const plain = (P) => () => { play.at(P, 1.6); world.scene.environmentIntensity = 1; world.phone.visible = false; }; world.envNight = await world.photographRoom(plain(S.nine - 0.3), rest); world.envDay = await world.photographRoom(plain(S.club + 0.4), rest);
-  { // the friends' Moments and yours: photographed in this world, before the page shows it
-    const shoot = (cam, w, h) => { pipe.size(w, h, 1); Object.assign(pipe.look, { exposure: 1.15, vignette: 0.25, warmth: 0, bloom: 0.05, lift: 0 }); for (const k of ['L', 'R', 'T']) pipe.look[k].set(0.3, 0, 1); pipe.instant = true; pipe.frame(world.scene, cam, true); while (pipe.frame(world.scene, cam, false)); pipe.instant = false; const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(canvas, 0, 0, w, h); return c; };
-    const tall = play.tall; play.layout(false); play.at(S.club + 0.4, 1.6); world.phone.visible = world.pile.visible = false; world.touch(); await breathe(); const pics = await takeMoments(world, shoot, rest); play.at(S.mini + 0.5, 1.6); world.phone.visible = world.pot.visible = world.pile.visible = false; world.shirt.userData.u.uIron.value = 1; world.touch(); pics.push(shoot({ ...play.cam, pos: new THREE.Vector3(0, 2.1, 0.03), fov: 36, shift: [0, 0], focus: 1.35, ap: 0.001 }, 360, 528)); play.pics = pics; play.layout(tall);
-  }
-  pipe.size(320, 200, 1); for (const P of [0.2, S.letter + 0.3, S.host + 0.3, S.host + 0.7, S.nine + 0.2, S.nine + 0.7, S.pune + 0.1, S.pune + 0.4, S.others + 0.2, S.others + 0.45, S.others + 0.7, S.floor + 0.66, S.shirt + 0.3, S.shirt + 0.52, S.mini + 0.4, S.mini + 0.7, S.club + 0.1, S.club + 0.4, S.answers + 0.2, stage.end - 0.3, stage.end]) { play.cam = play.at(P, 1.6); world.touch(); play.filmFrame(r); pipe.frame(world.scene, play.cam, true); await rest(); } // everything seen once, so that nothing stutters later
-  // from here on: shadows only when something that casts them has moved (the film on the phone draws its own, without the phone and its books)
-  pipe.lamps = world.L; pipe.sign = () => (play.screen.key.startsWith('mini') ? NaN : world.shirt.userData.u.uLay.value * 13.7);
+  pipe.size(320, 200, 1); for (const P of [0.2, S.letter + 0.3, S.host + 0.3, S.host + 0.7, S.nine + 0.2, S.nine + 0.7, S.pune + 0.1, S.pune + 0.4, S.others + 0.2, S.others + 0.45, S.others + 0.7, S.floor + 0.66, S.shirt + 0.3, S.shirt + 0.52, S.mini + 0.4, S.mini + 0.7, S.club + 0.1, S.club + 0.4, S.answers + 0.2, stage.end - 0.3, stage.end]) { play.cam = play.at(P, 1.6); world.touch(); pipe.frame(world.scene, play.cam, true); await rest(); } // everything seen once, so that nothing stutters later
+  // from here on: shadows only when something that casts them has moved
+  pipe.lamps = world.L; pipe.sign = () => world.shirt.userData.u.uLay.value * 13.7;
   const show = { r, world, pipe, play, dirty: true, ease: small ? 1 : 0, least: small ? 1 : 0, lens: (x, y) => play.lens(x, y) };
   show.fit = () => { stage.measure(); play.end = stage.end; play.layout(stage.tall); const dpr = Math.min(devicePixelRatio, 2), px = stage.w * stage.h * dpr * dpr; show.base = Math.min(1, Math.max(Math.min(0.8, Math.sqrt(7e6 / px)), Math.sqrt((small ? 2.2e6 : 6e6) / px))); show.px = dpr; show.easeTo(show.ease); };
   show.easeTo = (k) => { const e = EASE[k]; show.ease = k; pipe.taps = e.taps; shared.uFine.value = e.fine; pipe.scale = Math.max(Math.min(show.base, 0.8), show.base * e.size); pipe.size(stage.w, stage.h, show.px); show.dirty = true; }; show.fit(); return show;

@@ -1,4 +1,3 @@
-// Levels in dB against levels.js, null = silent; two points at one place are a step.
 /** The quiet thread of music between the scenes. false = the page without it; nothing else depends on it. */
 export const MUSIC = true;
 const HIGH = [0.66, 0.98, 1.12, 0.8, 0.86, 0.76, 0.88, 0.84, 0.88, 0.84, 2.2, 1]; // heights of the sections in screens

@@ -1,4 +1,3 @@
-// Levels in dB against levels.js, null = silent; two points at one place are a step.
 /** The quiet thread of music between the scenes. false = the page without it; nothing else depends on it. */
 export const MUSIC = true;
 import { S } from '../hosts-table/story/stops.js';

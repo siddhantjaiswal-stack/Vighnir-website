@@ -23,10 +23,10 @@ export class Lens {
        for(int i=0;i<14;i++){float k=(float(i)+.5)/14.;float an=float(i)*2.39996+a;vec2 uv=vUv+vec2(cos(an)/asp,sin(an))*sr*k*k;vec3 q=vp(uv)-p;float d2=dot(q,q);float c=max(dot(q,n)-.012,0.)/(sqrt(d2)+1e-3);o+=c*smoothstep(R*R*1.6,0.,d2)*(.6+.8*k);}
        gl_FragColor=vec4(vec3(clamp(1.-o/14.*1.9,0.,1.)),1.);}`, { ...u({ tD: null, px: new T.Vector2(), tanV: 1, asp: 1, near: 1, far: 1 }) });
     this.mAOb = P(lin + `uniform sampler2D tA,tD;uniform vec2 px;void main(){float z=linz(textureLod(tD,vUv,0.).r),s=0.,w=0.;for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){vec2 uv=vUv+vec2(x,y)*px;float q=linz(textureLod(tD,uv,0.).r);float k=exp(-abs(q-z)*14./max(1.,z*.2));s+=k*texture2D(tA,uv).r;w+=k;}gl_FragColor=vec4(vec3(s/w),1.);}`, u({ tA: null, tD: null, px: new T.Vector2(), near: 1, far: 1 }));
-    const coc = lin + `uniform float focus,aper,maxC;float cocAt(float d){float z=linz(d);return clamp(aper*(1./focus-1./z),-maxC,maxC);}\n`;
+    const coc = lin + `uniform float focus,aper,maxC,hold;float cocAt(float d){float z=linz(d),q=aper*(1./focus-1./z);return clamp(sign(q)*max(0.,abs(q)-hold),-maxC,maxC);}\n`;
     this.mHalf = P(coc + `uniform sampler2D tC,tD,tA;uniform vec2 px;uniform float useA;
       void main(){vec3 c=vec3(0.);float w=0.,m=0.;float c0=cocAt(textureLod(tD,vUv,0.).r);m=c0;for(int i=0;i<4;i++){vec2 o=(vec2(float(i&1),float(i>>1))-.5)*px;vec3 s=min(texture2D(tC,vUv+o).rgb,vec3(24.));float k=1./(1.+max(s.r,max(s.g,s.b)));float q=cocAt(textureLod(tD,vUv+o,0.).r);m=min(m,q);k*=q<c0-.8?.3:1.;c+=s*k;w+=k;}
-      c/=w;c*=mix(1.,texture2D(tA,vUv).r,useA);gl_FragColor=vec4(c,m);}`, u({ tC: null, tD: null, tA: null, px: new T.Vector2(), focus: 5, aper: 0, maxC: 20, near: 1, far: 1, useA: 1 }));
+      c/=w;c*=mix(1.,texture2D(tA,vUv).r,useA);gl_FragColor=vec4(c,m);}`, u({ tC: null, tD: null, tA: null, px: new T.Vector2(), focus: 5, aper: 0, hold: 0, maxC: 20, near: 1, far: 1, useA: 1 }));
     this.mBlur = P(`uniform sampler2D tH;uniform vec2 px;uniform float maxC;
       float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
       void main(){vec4 c0=texture2D(tH,vUv);float cs=abs(c0.a);vec3 col=c0.rgb;float tot=1.,nearC=0.,nn=0.;float a=ign(gl_FragCoord.xy)*6.2831853;
@@ -48,7 +48,7 @@ export class Lens {
        c=mix(c,scrimC,sc);c=mix(c,capC,cap*smoothstep(.845,.95,vUv.y));
        c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));
        float g=h(gl_FragCoord.xy+fract(time*7.13)*vec2(311.,173.))+h(gl_FragCoord.xy*1.7+fract(time*3.71)*vec2(97.,211.))-1.;c+=g*(.007+.011*(1.-l));
-       gl_FragColor=vec4(c,1.);}`, u({ tC: null, tD: null, tB: null, tA: null, tG: null, expo: 1, glow: .06, useA: 1, time: 0, vig: .3, sat: 1, lift: 0, smear: 0, cap: 0, capC: new T.Vector3(), scrim: new T.Vector4(0, .6, 0, 0), scrimC: new T.Vector3(), tint: new T.Vector3(1, 1, 1), res: new T.Vector2(), focus: 5, aper: 0, maxC: 20, near: 1, far: 1 }));
+       gl_FragColor=vec4(c,1.);}`, u({ tC: null, tD: null, tB: null, tA: null, tG: null, expo: 1, glow: .06, useA: 1, time: 0, vig: .3, sat: 1, lift: 0, smear: 0, cap: 0, capC: new T.Vector3(), scrim: new T.Vector4(0, .6, 0, 0), scrimC: new T.Vector3(), tint: new T.Vector3(1, 1, 1), res: new T.Vector2(), focus: 5, aper: 0, hold: 0, maxC: 20, near: 1, far: 1 }));
   }
   setSize(w, h, samples = 4) {
     this.size.set(w, h); for (const k of ['rt', 'aoA', 'aoB', 'half', 'blur', 'fill']) this[k]?.dispose(); this.mips?.forEach((m) => { m.a.dispose(); m.b.dispose(); });
@@ -60,20 +60,20 @@ export class Lens {
     this.mips = []; let a = hw, b = hh; for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.mips.push({ w: a, h: b, a: new T.WebGLRenderTarget(a, b, HF), b: new T.WebGLRenderTarget(a, b, HF) }); }
   }
   pass(mat, to) { this.fsq.material = mat; this.r.setRenderTarget(to); this.fsq.render(this.r); }
-  /** look: {focus, blur, expo, glow, vig, sat, lift, scrim:[strength,from,to,vertical], scrimC, tint, smear} */
+  /** look: {focus, blur, hold (1 = a phone is what one looks at: all of its glass stays sharp, also its far corner), expo, glow, vig, sat, lift, scrim:[strength,from,to,vertical], scrimC, tint, smear} */
   render(scene, cam, k, time) {
     const { x: w, y: h } = this.size, r = this.r, hw = this.half.width, hh = this.half.height;
     r.setRenderTarget(this.rt); r.clear(); r.render(scene, cam);
     const D = this.rt.depthTexture, C = this.rt.texture, nf = (m) => { m.uniforms.near.value = cam.near; m.uniforms.far.value = cam.far; };
     if (this.ao) { const a = this.mAO.uniforms; nf(this.mAO); a.tD.value = D; a.px.value.set(1 / hw, 1 / hh); a.tanV.value = Math.tan(cam.fov * Math.PI / 360); a.asp.value = w / h; this.pass(this.mAO, this.aoA);
       const b = this.mAOb.uniforms; nf(this.mAOb); b.tA.value = this.aoA.texture; b.tD.value = D; b.px.value.set(1 / hw, 1 / hh); this.pass(this.mAOb, this.aoB); }
-    const maxC = h * .021, aper = k.blur * h * .5 * .16; // in half-size pixels
-    const H = this.mHalf.uniforms; nf(this.mHalf); H.tC.value = C; H.tD.value = D; H.tA.value = this.aoB.texture; H.useA.value = this.ao ? 1 : 0; H.px.value.set(1 / w, 1 / h); H.focus.value = k.focus; H.aper.value = aper; H.maxC.value = maxC; this.pass(this.mHalf, this.half);
+    const maxC = h * .021, aper = k.blur * h * .5 * .16, hold = h * .0016 * (k.hold ?? 0); // in half-size pixels
+    const H = this.mHalf.uniforms; nf(this.mHalf); H.tC.value = C; H.tD.value = D; H.tA.value = this.aoB.texture; H.useA.value = this.ao ? 1 : 0; H.px.value.set(1 / w, 1 / h); H.focus.value = k.focus; H.aper.value = aper; H.hold.value = hold; H.maxC.value = maxC; this.pass(this.mHalf, this.half);
     const B = this.mBlur.uniforms; B.tH.value = this.half.texture; B.px.value.set(1 / hw, 1 / hh); B.maxC.value = maxC; this.pass(this.mBlur, this.blur);
     const F = this.mFill.uniforms; F.tH.value = this.blur.texture; F.px.value.set(1 / hw, 1 / hh); this.pass(this.mFill, this.fill);
     let src = this.fill, sw = hw, sh = hh; for (const m of this.mips) { const d = this.mDown.uniforms; d.t.value = src.texture; d.px.value.set(1 / sw, 1 / sh); this.pass(this.mDown, m.a); src = m.a; sw = m.w; sh = m.h; }
     let up = this.mips.at(-1).a; for (let i = this.mips.length - 2; i >= 0; i--) { const m = this.mips[i], q = this.mUp.uniforms; q.t.value = up.texture; q.b.value = m.a.texture; q.px.value.set(1 / this.mips[i + 1].w, 1 / this.mips[i + 1].h); this.pass(this.mUp, m.b); up = m.b; }
-    const o = this.mOut.uniforms; nf(this.mOut); o.tC.value = C; o.tD.value = D; o.tB.value = this.fill.texture; o.tA.value = this.aoB.texture; o.useA.value = this.ao ? 1 : 0; o.tG.value = up.texture; o.focus.value = k.focus; o.aper.value = aper; o.maxC.value = maxC;
+    const o = this.mOut.uniforms; nf(this.mOut); o.tC.value = C; o.tD.value = D; o.tB.value = this.fill.texture; o.tA.value = this.aoB.texture; o.useA.value = this.ao ? 1 : 0; o.tG.value = up.texture; o.focus.value = k.focus; o.aper.value = aper; o.hold.value = hold; o.maxC.value = maxC;
     o.expo.value = k.expo; o.glow.value = k.glow; o.vig.value = k.vig; o.sat.value = k.sat; o.lift.value = k.lift; o.time.value = time; o.scrim.value.set(...k.scrim); o.scrimC.value.set(...k.scrimC); o.cap.value = k.cap ?? 0; o.capC.value.set(...(k.capC ?? k.scrimC)); o.tint.value.set(...k.tint); o.res.value.set(w, h); o.smear.value = k.smear ?? 0;
     this.pass(this.mOut, null);
   }

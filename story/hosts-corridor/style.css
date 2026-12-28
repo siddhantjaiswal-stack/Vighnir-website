@@ -76,3 +76,6 @@ header.bar nav > .club-sound > span { font-size: 0; } header.bar nav > .club-sou
   .btn.small .long { display: none; } .btn.small .short { display: inline; } header.bar .btn.small { padding: 0 14px; }
 }
 @media (max-width: 374px) { header.bar nav:has(> .club-sound) { gap: 9px; } header.bar .btn.small { padding: 0 11px; } header.bar .brand { font-size: 18.5px; } }
+
+/* the last line of stop 3 stands over the lightest part of the dusk */
+.s.three .small { color: var(--text); }

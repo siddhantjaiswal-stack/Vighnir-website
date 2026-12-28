@@ -1,183 +1,103 @@
-import { hand, ink, canvas } from './paper.js';
-import { rng } from '../gfx/util.js';
-export const SW = 340, SH = 738;
+import { PIC } from './real.js';
+export const SW = 340, SH = 738; // the canvas; it is 2.6 times as sharp
+const K = 2.6, A = 1206 / 340 / K, PT = 402 / SW; // K canvas points, A capture points to one canvas point, PT points of the iPhone
+const at = (v) => Math.round(v / A); // a place in a capture (1206 wide) → in our picture (884 wide)
+
+// ── real pictures ──
+const ready = (...n) => n.every((k) => PIC[k]);
+/** A strip of a picture, from its line a to its line b, set down at line y. Whole points only, so it stays as sharp as it is. */
+const strip = (c, k, a = 0, b = PIC[k].height, y = a, x = 0) => c.drawImage(PIC[k], 0, a, PIC[k].width, b - a, x / K, y / K, PIC[k].width / K, (b - a) / K);
+const cover = (c, a, b) => { c.fillStyle = '#000'; c.fillRect(0, a / K, SW, (b - a) / K); };
+const black = (c) => { c.fillStyle = '#000'; c.fillRect(0, 0, SW, SH); };
+/** Lines of a chat as they come in: the newest always stands just above the field, the others move up. l: [picture, from, to, space above it]. foot: where the last one ends. */
+function lines(c, l, foot, from) { cover(c, from, at(2330)); let y = foot - l.reduce((s, [, a, b, g], i) => s + b - a + (i ? g : 0), 0); l.forEach(([k, a, b, g], i) => { if (i) y += g; strip(c, k, a - 6, b + 6, y - 6); y += b - a; }); }
+const L = (k, a, b, g) => [k, at(a), at(b), at(g ?? 30)];
+const CHAT = { stamp: L('chat', 1363, 1398), one: L('chat', 1443, 1612, 45), two: L('chat', 1642, 1811), three: L('chat', 1841, 1950), sent: L('chat', 1976, 2004, 26), four: L('chat', 2044, 2153, 40), voice: L('chat', 2165, 2309, 12) };
+const NIGHT = { stamp: L('late', 1939, 1974, 54), one: L('late', 2019, 2128, 45), two: L('late', 2140, 2309, 12) };
+const ROOM = { in: L('floor', 1238, 1326), me: L('floor', 1392, 1617, 66), a: L('floor', 1655, 1834, 38), b: L('floor', 1864, 2043), c: L('floor', 2073, 2315) };
+const END = at(2309), SENT = at(2312);
+/** Messages, before Shirin has written: her row is not there yet, the two others stand one place higher. */
+function before(c) { strip(c, 'list'); const row = at(1750) - at(1504); cover(c, at(1494), at(2164)); strip(c, 'list', at(1740), at(1916), at(1740) - row); strip(c, 'list', at(1986), at(2164), at(1986) - row); strip(c, 'tab', 0, 74, 1686, 400); }
+
+// ── what is drawn: in the app's own points (402 wide) ──
 const F = (w, s) => `${w} ${s}px "Inter Variable", Inter, system-ui, sans-serif`;
 const I = {
-  pin: 'M12 21.500c-4.200-4.300-7-7.700-7-11.300a7 7 0 0 1 14 0c0 3.600-2.800 7-7 11.300M12 7.700a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5', check: 'M20 6 9 17l-5-5',
-  home: 'M3 10.6 12 3l9 7.6V20a1 1 0 0 1-1 1h-5v-6.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1V21H4a1 1 0 0 1-1-1z', chat: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z', search: 'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16M21 21l-4.3-4.3',
-  edit: 'M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z', cal: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2', user: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M19 8v6M22 11h-6',
-  back: 'M19 12H5M12 19l-7-7 7-7', plus: 'M12 5v14M5 12h14', camera: 'M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6', mic: 'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3M19 10v2a7 7 0 0 1-14 0v-2M12 19v3',
-  vol: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14', phone: 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z',
-  heart: 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z', again: 'm17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3', mark: 'm19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
-  club: 'M12 2.4 16.5 7.9h-9zM12 7.9v7.5M6 13.9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M18 13.9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M12 17.9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5', star: 'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.800 21 7 14.200 2 9.300l6.900-1z', down: 'M5 12h14', send: 'M22 2 11 13M22 2l-7 20-4-9-9-4z',
+  back: 'M19 12H5M12 19l-7-7 7-7', more: 'M12 5h.01M12 12h.01M12 19h.01', cal: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2', right: 'm9 18 6-6-6-6', down: 'm6 9 6 6 6-6', x: 'M18 6 6 18M6 6l12 12', clock: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 6v6l4 2',
+  mic: 'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3M19 10v2a7 7 0 0 1-14 0v-2M12 19v3', vol: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14', flag: 'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
+  phone: 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z',
+  club: 'M12 2.4 16.5 7.9h-9zM12 7.9v7.5M6 13.9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M18 13.9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M12 17.9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
+  star: 'M12 2.6l2.9 5.9 6.500.9-4.700 4.600 1.100 6.500-5.800-3.100-5.800 3.100 1.100-6.500L2.600 9.400l6.500-.900z',
 };
-const lilac = (c, x, y, h) => { const g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#c9bcff'); g.addColorStop(1, '#7d5cf0'); return g; };
-function icon(c, k, x, y, s, { col = '#fff', w = 1.9, fill } = {}) { const p = new Path2D(I[k]); c.save(); c.translate(x - s / 2, y - s / 2); c.scale(s / 24, s / 24); c.lineCap = c.lineJoin = 'round'; c.lineWidth = w; if (fill) { c.fillStyle = fill; c.fill(p); } if (col) { c.strokeStyle = col; c.stroke(p); } c.restore(); }
-function minis(c, x, y, s, col) { c.save(); c.strokeStyle = c.fillStyle = col; c.lineWidth = s * .085; c.lineJoin = 'round'; c.beginPath(); c.roundRect(x - s * .4, y - s * .4, s * .8, s * .8, s * .2); c.stroke(); c.beginPath(); c.moveTo(x - s * .11, y - s * .17); c.lineTo(x + s * .18, y); c.lineTo(x - s * .11, y + s * .17); c.closePath(); c.fill(); c.restore(); }
+const GOLD = '#E9C46A', DIM = '#A6A5AF';
+const inPoints = (f) => (c, ...a) => { c.save(); c.scale(1 / PT, 1 / PT); f(c, ...a); c.restore(); };
+function icon(c, k, x, y, s, { col = '#fff', w = 2, turn = 0 } = {}) { c.save(); c.translate(x, y); c.rotate(turn); c.scale(s / 24, s / 24); c.translate(-12, -12); c.lineCap = c.lineJoin = 'round'; c.lineWidth = w; c.strokeStyle = col; c.stroke(new Path2D(I[k])); c.restore(); }
 function text(c, s, x, y, w, z, col = '#fff', al = 'left', sp = 0) { c.font = F(w, z); c.fillStyle = col; c.textAlign = al; c.letterSpacing = sp + 'px'; c.fillText(s, x, y); c.letterSpacing = '0px'; }
-function lines(c, s, w, z, max) { c.font = F(w, z); const out = []; let l = ''; for (const t of s.split(' ')) { const n = l ? l + ' ' + t : t; if (c.measureText(n).width > max && l) { out.push(l); l = t; } else l = n; } out.push(l); return out; }
-/** The app’s clear glass: light falls in at the top edge, a little violet gathers at the foot. */
-function pane(c, x, y, w, h, r, { rim = .55, top = .34, foot = '122,98,200', footA = .34, base = 'rgba(12,11,16,.82)', edge } = {}) {
-  c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.clip(); c.fillStyle = base; c.fillRect(x, y, w, h);
-  let g = c.createLinearGradient(0, y, 0, y + h * .52); g.addColorStop(0, `rgba(255,255,255,${top})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x, y, w, h);
-  g = c.createLinearGradient(0, y + h * .5, 0, y + h); g.addColorStop(0, `rgba(${foot},0)`); g.addColorStop(1, `rgba(${foot},${footA})`); c.fillStyle = g; c.fillRect(x, y, w, h); c.restore();
-  g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, `rgba(255,255,255,${rim})`); g.addColorStop(.5, 'rgba(150,140,180,.22)'); g.addColorStop(1, edge ?? 'rgba(160,140,220,.34)'); c.strokeStyle = g; c.lineWidth = 1; c.beginPath(); c.roundRect(x + .5, y + .5, w - 1, h - 1, r - .5); c.stroke();
+const down = (c, y, h, ...st) => { const g = c.createLinearGradient(0, y, 0, y + h); st.forEach(([o, k]) => g.addColorStop(o, k)); return g; };
+const shape = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+/** The app's clear glass: light falls in at the top left, a little violet gathers at the foot, a fine white rim that fades downwards. */
+function glass(c, x, y, w, h, r, { rim = [.78, .22, .1], top = .16, foot = .22, base } = {}) {
+  c.save(); shape(c, x, y, w, h, r); c.clip(); if (base) { c.fillStyle = base; c.fillRect(x, y, w, h); } c.fillStyle = 'rgba(255,255,255,.035)'; c.fillRect(x, y, w, h);
+  const oval = (cx, cy, rx, ry, col, a) => { c.save(); c.translate(cx, cy); c.scale(rx, ry); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore(); };
+  oval(x + w * .18, y, w * .64, h * .5, '255,255,255', top); oval(x + w * .78, y + h * 1.12, w * .5, h * .45, '185,166,255', foot); c.fillStyle = down(c, y, h * .4, [0, 'rgba(255,255,255,.14)'], [1, 'rgba(255,255,255,0)']); c.fillRect(x, y, w, h * .4); c.fillStyle = down(c, y + h * .66, h * .34, [0, 'rgba(185,166,255,0)'], [1, 'rgba(185,166,255,.22)']); c.fillRect(x, y + h * .66, w, h * .34); c.restore();
+  c.strokeStyle = down(c, y, h, [0, `rgba(255,255,255,${rim[0]})`], [.28, `rgba(255,255,255,${rim[1]})`], [1, `rgba(255,255,255,${rim[2]})`]); c.lineWidth = 1; shape(c, x + .5, y + .5, w - 1, h - 1, r - .5); c.stroke();
 }
-function ring(c, l, x, y, r, { col, w = 2.8, z = r * .72, off } = {}) {
-  c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = '#121117'; c.fill(); if (!off) { const g = c.createLinearGradient(x - r, y + r, x + r, y - r); g.addColorStop(0, '#7f63f2'); g.addColorStop(1, '#e2d9ff'); c.strokeStyle = col ?? g; c.lineWidth = w; c.shadowColor = 'rgba(139,92,246,.7)'; c.shadowBlur = col ? 0 : 14; c.stroke(); } else { c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1; c.stroke(); } c.restore(); text(c, l, x, y + z * .36, 600, z, '#fff', 'center');
-}
-function status(c, t) { text(c, t, 45, 31, 600, 15.5, '#fff', 'left', -.2); const x = SW - 88; c.fillStyle = '#fff'; [4, 6, 8.5, 11].forEach((h, i) => { c.globalAlpha = i === 3 ? .4 : 1; c.beginPath(); c.roundRect(x + i * 4.6, 31 - h, 3.1, h, 1); c.fill(); }); c.globalAlpha = 1;
-  c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x + 31, 31, 2.2 + i * 4, -Math.PI * .75, -Math.PI * .25); c.stroke(); } c.lineWidth = 1; c.globalAlpha = .45; c.beginPath(); c.roundRect(x + 45, 20.500, 22, 11, 3.4); c.stroke(); c.globalAlpha = 1; c.beginPath(); c.roundRect(x + 46.800, 22.300, 15, 7.400, 2); c.fill(); }
-function island(c) { c.fillStyle = '#000'; c.beginPath(); c.roundRect(SW / 2 - 50, 11, 100, 29, 15); c.fill(); }
-function momentBar(c, badge) { // inside Moments the bar opens: pin, home and the Moment ring on the left, the rest smaller
-  const y = SH - 76, h = 52, x = 11, w = SW - 22, Y = y + h / 2, L = lilac(c, 0, Y - 11, 22); c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 20; c.fillStyle = '#000'; c.beginPath(); c.roundRect(x, y, w, h, 26); c.fill(); c.restore(); pane(c, x, y, w, h, 26, { top: .26, footA: .12, base: 'rgba(15,14,20,.9)' });
-  c.fillStyle = 'rgba(255,255,255,.10)'; c.beginPath(); c.roundRect(x + 7, y + 6, 113, 40, 20); c.fill(); icon(c, 'pin', 37, Y, 20, { col: L }); icon(c, 'home', 74, Y, 20, { col: L }); c.lineWidth = 3; c.strokeStyle = L; c.lineCap = 'round'; c.beginPath(); c.arc(111, Y, 9, -1.1, 4.4); c.stroke(); c.beginPath(); c.arc(111, Y, 4, 0, 7); c.fillStyle = '#e8e1ff'; c.fill();
-  minis(c, 160, Y, 18, L); icon(c, 'chat', 206, Y, 17, { col: L }); icon(c, 'search', 252, Y, 16, { col: L }); c.beginPath(); c.arc(298, Y, 9.500, 0, 7); c.fillStyle = '#1b1630'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1; c.stroke(); text(c, 'M', 298, Y + 3.500, 600, 9, '#d9cfff', 'center');
-  if (badge) { c.fillStyle = '#ff3b30'; c.beginPath(); c.arc(215, Y - 9, 6.500, 0, 7); c.fill(); text(c, String(badge), 215, Y - 5.700, 700, 9, '#fff', 'center'); }
-}
-function bar(c, on, badge) { // the floating bar
-  const y = SH - 76, h = 52, x = 11, w = SW - 22; c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 20; c.fillStyle = '#000'; c.beginPath(); c.roundRect(x, y, w, h, 26); c.fill(); c.restore(); pane(c, x, y, w, h, 26, { top: .26, footA: .12, base: 'rgba(15,14,20,.9)' });
-  const X = [49, 110, 170, 230, 291], Y = y + h / 2; const col = (i) => (on === i ? '#e8e1ff' : lilac(c, 0, Y - 11, 22));
-  icon(c, 'home', X[0], Y, 21, { col: col(0), fill: on === 0 ? lilac(c, 0, 0, 24) : null }); minis(c, X[1], Y, 23, on === 1 ? '#e8e1ff' : lilac(c, 0, Y - 11, 22)); icon(c, 'chat', X[2], Y, 21, { col: col(2), fill: on === 2 ? lilac(c, 0, 0, 24) : null }); icon(c, 'search', X[3], Y, 20, { col: col(3) });
-  c.beginPath(); c.arc(X[4], Y, 12.5, 0, 7); c.fillStyle = '#1b1630'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.stroke(); text(c, 'M', X[4], Y + 4, 600, 11, '#d9cfff', 'center');
-  if (badge) { c.fillStyle = '#ff3b30'; c.beginPath(); c.arc(X[2] + 12, Y - 12, 7.5, 0, 7); c.fill(); text(c, String(badge), X[2] + 12, Y - 8.300, 700, 10, '#fff', 'center'); }
-}
-const glow = (c, x, y, r, col) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
-const black = (c) => { c.fillStyle = '#000'; c.fillRect(0, 0, SW, SH); };
-function round(c, k, x, y, r = 17, o = {}) { pane(c, x - r, y - r, r * 2, r * 2, r, { top: .2, footA: .2, ...o }); if (k === 'dots') { c.fillStyle = '#fff'; for (const d of [-5.5, 0, 5.5]) { c.beginPath(); c.arc(x + d, y, 1.7, 0, 7); c.fill(); } } else icon(c, k, x, y, r * 1.02, { w: 2 }); }
+const TIMES = ['7:40', '8:12', '9:00', '9:06'];
+function status(c, t) { const i = TIMES.indexOf(t); if (PIC.status) c.drawImage(PIC.status, 0, i * 41, 884, 41, 0, 70 / 3, 402, 41 / 884 * 402); }
+const island = (c) => { c.fillStyle = '#000'; shape(c, 138.4, 13.7, 125.2, 37, 18.5); c.fill(); };
 
-// ── messages list ──
-function list(c, { time, rows, badge = 1 }) {
-  black(c); status(c, time); island(c); text(c, 'mansi_214', SW / 2, 78, 700, 19, '#fff', 'center', -.2); icon(c, 'edit', SW - 27, 71, 21, { w: 1.8 });
-  pane(c, 13, 95, SW - 26, 38, 19, { rim: .2 }); icon(c, 'search', 34, 114, 16, { col: '#cfcdd8' }); text(c, 'Search', 51, 119.5, 400, 15, '#cfcdd8');
-  [['S', 'Shirin'], ['A', 'Anirban'], ['T', 'Tejas']].forEach(([l, n], i) => { const x = 42 + i * 70; ring(c, l, x, 170, 25); text(c, n, x, 212, 500, 12.500, '#fff', 'center'); });
-  c.save(); c.beginPath(); c.roundRect(13, 228, SW - 26, 84, 19); c.clip(); c.fillStyle = '#09080d'; c.fillRect(13, 228, SW, 84); glow(c, 190, 312, 130, 'rgba(110,86,190,.75)'); const R = rng(4); for (let l = 0; l < 2; l++) for (let i = 0; i < 11; i++) { const x = 20 + i * 30 + R() * 12 + l * 9, y = (l ? 298 : 290) + R() * 5; c.fillStyle = l ? '#08060e' : 'rgba(33,24,66,.95)'; c.beginPath(); c.arc(x, y, 6.6, 0, 7); c.fill(); c.beginPath(); c.roundRect(x - 13, y + 8, 26, 30, 9); c.fill(); } c.restore();
-  c.save(); const g = c.createLinearGradient(0, 228, 0, 312); g.addColorStop(0, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(160,140,220,.25)'); c.strokeStyle = g; c.lineWidth = 1; c.beginPath(); c.roundRect(13.500, 228.500, SW - 27, 83, 19); c.stroke(); c.restore();
-  text(c, 'The Floor', 27, 255, 700, 17); text(c, 'Rooms of up to 50 people', 27, 274, 400, 12.500, '#cbc8d6'); pane(c, SW - 95, 240, 72, 30, 15, { rim: .3 }); text(c, 'Step in', SW - 59, 259.500, 600, 13, '#fff', 'center');
-  // the three doors of this page: messages, requests, bookings (open, in gold)
-  pane(c, 13, 327, 58, 38, 19, { rim: .3 }); icon(c, 'chat', 33, 346, 16, { col: '#cfcdd8' }); text(c, String(rows[0] ? 1 : 0), 52, 351, 600, 14); pane(c, 81, 327, 46, 38, 19, { rim: .3 }); icon(c, 'user', 104, 346, 16, { col: '#cfcdd8' });
-  c.save(); c.shadowColor = 'rgba(233,196,106,.35)'; c.shadowBlur = 16; pane(c, 137, 325, SW - 150, 42, 21, { foot: '200,150,60', footA: .3, edge: 'rgba(240,205,120,.95)' }); c.restore(); icon(c, 'cal', 178, 346, 17, { col: '#f0d28c' }); text(c, 'Bookings', 197, 351.500, 600, 16.500, '#f0d28c'); c.beginPath(); c.arc(289, 346, 11, 0, 7); c.fillStyle = 'rgba(233,196,106,.24)'; c.fill(); text(c, '1', 289, 351, 600, 13.500, '#f0d28c', 'center');
-  // the next session is a ticket of gold glass (app: features/messages/look/BookingTicket.tsx)
-  const y = 382, h = 146; c.save(); c.shadowColor = 'rgba(233,196,106,.22)'; c.shadowBlur = 22; pane(c, 13, y, SW - 26, h, 20, { rim: .8, top: .15, foot: '190,140,50', footA: .34, base: 'rgba(24,18,9,.96)', edge: 'rgba(233,196,106,.7)' }); c.restore();
-  icon(c, 'phone', 37, y + 33, 20, { col: '#f0d28c', w: 1.900 }); text(c, 'Voice call, 30 min', 60, y + 31, 600, 18, '#fff', 'left', -.2); text(c, 'Today, 9:00 to 9:30 pm', 60, y + 51, 400, 14.500, '#d8d2c4'); c.save(); c.strokeStyle = 'rgba(233,196,106,.55)'; c.lineWidth = 1.200; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(27, y + 69); c.lineTo(SW - 27, y + 69); c.stroke(); c.restore();
-  ring(c, 'D', 45, y + 107, 19, { w: 2.200, z: 16 }); text(c, 'With Devika', 75, y + 102, 600, 17, '#fff', 'left', -.2); text(c, 'Starts in 13 h', 75, y + 122, 400, 14.500, '#d8d2c4'); c.font = F(600, 12.500); const vw = c.measureText('Verified host').width; c.fillStyle = 'rgba(37,120,72,.55)'; c.beginPath(); c.roundRect(SW - 27 - vw - 28, y + 94, vw + 28, 25, 12.500); c.fill(); icon(c, 'check', SW - 27 - vw - 15, y + 106.500, 12, { col: '#8ff0b4', w: 2.600 }); text(c, 'Verified host', SW - 34, y + 111, 600, 12.500, '#a6f3c3', 'right');
-  ring(c, 'D', 38, 562, 21, { off: true, z: 16 }); text(c, 'Devika', 72, 557, 500, 15.500); text(c, 'Mock interview, 9 pm. Yes. · 10h', 72, 576, 400, 13.500, '#a5a2b0');
-  bar(c, 2, badge);
-  // Shirin, from the bed four steps away: her line comes in over everything
-  if (rows[0]) { const [l, n, q] = rows[0]; c.save(); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 26; c.fillStyle = '#17132a'; c.beginPath(); c.roundRect(9, 50, SW - 18, 80, 24); c.fill(); c.restore(); pane(c, 9, 50, SW - 18, 80, 24, { base: 'rgba(33,28,54,.97)', top: .20, footA: .16, rim: .6 }); ring(c, l, 43, 90, 21, { w: 2.200, z: 17 }); text(c, n, 77, 78, 700, 16.500); text(c, 'now', SW - 25, 77, 400, 12, '#b9b4ca', 'right'); lines(c, q, 400, 14.800, 226).forEach((o, k) => text(c, o, 77, 97 + k * 18.500, 400, 14.800, '#efecf8')); }
-}
-// ── chat ──
-function chat(c, { time, who, letter, msgs, top = 0, bookingBar, foot = true, aside }) {
-  // the newest message sits just above the field, older ones move up and out under the bar
-  const high = (m) => { if (m.gap) return m.gap; if (m.stamp) return 28; const z = m.big ?? 16; return m.voice ? 42 + (m.tail ? 15 : 5) : m.story ? 128 : lines(c, m.t, 400, z, 214).length * z * 1.32 + 15 + (m.tail ? 15 : 5); };
-  black(c); let y = SH - 82 + top - msgs.reduce((a, m) => a + high(m), 0);
-  for (const m of msgs) {
-    if (m.gap) { y += m.gap; continue; } if (m.stamp) { text(c, m.stamp, SW / 2, y + 12, 400, 12, '#9b98a6', 'center'); y += 28; continue; }
-    const z = m.big ?? 16, lh = z * 1.32, max = 214; const ls = m.voice || m.story ? [''] : lines(c, m.t, 400, z, max); c.font = F(400, z); const w = m.voice ? 172 : m.story ? 92 : Math.max(...ls.map((s) => c.measureText(s).width)) + 27, h = m.voice ? 42 : m.story ? 122 : ls.length * lh + 15, x = m.me ? SW - 16 - w : 16;
-    if (m.story) { m.story(c, x, y, w, h); y += h + 6; continue; }
-    pane(c, x, y, w, h, Math.min(20, h / 2), m.me ? { rim: .42, top: .16, foot: '124,92,240', footA: .62, base: '#0e0a1c', edge: 'rgba(160,130,255,.75)' } : { rim: .28, top: .19, footA: .12, base: '#0b0a0f', edge: 'rgba(140,130,170,.32)' });
-    if (m.voice) { c.beginPath(); c.arc(x + 23, y + 21, 12, 0, 7); c.fillStyle = '#b7abff'; c.fill(); c.fillStyle = '#0c0818'; c.beginPath(); c.moveTo(x + 19.500, y + 15); c.lineTo(x + 29, y + 21); c.lineTo(x + 19.500, y + 27); c.fill(); const R = rng(6); for (let i = 0; i < 24; i++) { const a = 3 + 15 * Math.abs(Math.sin(i * .55) * R()) + 2; c.fillStyle = i < 0 ? '#fff' : '#b9b3cf'; c.beginPath(); c.roundRect(x + 43 + i * 3.6, y + 21 - a / 2, 2, a, 1); c.fill(); } text(c, m.voice, x + w - 12, y + 26, 500, 12, '#d6d1e6', 'right'); }
-    else ls.forEach((s, i) => text(c, s, x + 13.500, y + 8 + lh * (i + .74), 400, z, m.me ? '#e3dbff' : '#fff'));
-    y += h + (m.tail ? 15 : 5);
-  }
-  c.fillStyle = '#000'; c.fillRect(0, 0, SW, bookingBar ? 168 : 100); { const g = c.createLinearGradient(0, bookingBar ? 168 : 100, 0, bookingBar ? 186 : 118); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, bookingBar ? 168 : 100, SW, 18); } status(c, time); island(c);
-  round(c, 'back', 28, 74); const nw = (c.font = F(600, 15.500), c.measureText(who).width); pane(c, 53, 57, nw + 53, 34, 17, { top: .2, footA: .24 }); ring(c, letter, 71, 74, 12.500, { w: 2, z: 10.500 }); text(c, who, 91, 79.500, 600, 15.500); round(c, 'dots', SW - 28, 74);
-  if (aside) aside(c);
-  if (bookingBar) { pane(c, 12, 104, SW - 24, 60, 18, { top: .2, footA: .3 }); icon(c, 'cal', 34, 134, 18, { col: '#d9cfff' }); text(c, bookingBar[0], 53, 130, 600, 13.200); text(c, bookingBar[1], 53, 149, 400, 12.500, '#b9b5c6'); }
-  if (foot) { const Y = SH - 47; c.fillStyle = 'rgba(0,0,0,.92)'; c.fillRect(0, Y - 30, SW, 80); round(c, 'plus', 28, Y); pane(c, 53, Y - 17, SW - 146, 34, 17, { top: .2, footA: .26 }); text(c, 'Message…', 67, Y + 5, 400, 14.500, '#9b98a6'); round(c, 'camera', SW - 70, Y); c.beginPath(); c.arc(SW - 28, Y, 17, 0, 7); c.fillStyle = lilac(c, 0, Y - 17, 40); c.fill(); icon(c, 'mic', SW - 28, Y, 17, { col: '#fff' }); }
-}
-// ── a host's page (after assets/app/host-profile.png and the new glass look) ──
-function host(c, { time }) {
-  black(c); glow(c, 60, 120, 260, 'rgba(98,74,190,.40)'); glow(c, 320, 330, 240, 'rgba(120,40,92,.30)'); status(c, time); island(c); round(c, 'back', 28, 74); text(c, 'devika_hyd', 54, 80, 700, 18, '#fff', 'left', -.2); round(c, 'dots', SW - 28, 74);
-  ring(c, 'D', 54, 146, 31, { w: 3, z: 25 }); text(c, 'Devika', 98, 143, 700, 24, '#fff', 'left', -.4); c.font = F(600, 13); const w = c.measureText('Verified host').width; c.fillStyle = 'rgba(37,120,72,.55)'; c.beginPath(); c.roundRect(98, 153, w + 36, 25, 12.500); c.fill(); icon(c, 'check', 113, 165.500, 13, { col: '#8ff0b4', w: 2.600 }); text(c, 'Verified host', 124, 170, 600, 13, '#a6f3c3');
-  pane(c, 13, 200, SW - 26, 184, 22, { top: .16, footA: .16 }); lines(c, 'Mock interviews and career talks', 700, 20.500, SW - 60).forEach((s, i) => text(c, s, 29, 232 + i * 25, 700, 20.500, '#fff', 'left', -.3)); let x = 29; ['Careers', 'English', 'Telugu'].forEach((s) => { c.font = F(500, 13.500); const q = c.measureText(s).width + 22; c.fillStyle = 'rgba(255,255,255,.10)'; c.beginPath(); c.roundRect(x, 274, q, 28, 14); c.fill(); text(c, s, x + 11, 293, 500, 13.500, '#e9e5f6'); x += q + 7; });
-  lines(c, 'I interview people at work. Come with one answer, leave with a better one.', 400, 15, SW - 62).forEach((s, i) => text(c, s, 29, 328 + i * 20.500, 400, 15, '#d3cfde'));
-  pane(c, 13, 396, SW - 26, 104, 22, { top: .16, footA: .16 }); text(c, '30 minutes', 29, 433, 600, 18); text(c, '₹299', SW - 29, 435, 700, 26, '#fff', 'right', -.4); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(29, 452, SW - 58, 1); text(c, 'Chat, voice or video. Online sessions only.', 29, 479, 400, 14, '#b9b5c6');
-  pane(c, 13, 512, SW - 26, 82, 22, { top: .16, footA: .2 }); icon(c, 'cal', 40, 553, 21, { col: '#d9cfff' }); text(c, 'Today, 9:00 pm', 63, 547, 600, 16.500); text(c, 'Voice call, online only', 63, 569, 400, 14, '#b9b5c6'); bar(c, 3, 0);
-}
-// ── lock screen with the Moment call ──
-function lock(c, { time, title, line, pic, dim = .62 }) {
-  c.fillStyle = '#100c0a'; c.fillRect(0, 0, SW, SH); if (pic) { const s = Math.max(SW / pic.width, SH / pic.height); c.drawImage(pic, SW / 2 - pic.width * s / 2, SH / 2 - pic.height * s / 2, pic.width * s, pic.height * s); const g = c.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, `rgba(8,6,8,${dim})`); g.addColorStop(.5, `rgba(8,6,8,${dim * .8})`); g.addColorStop(1, `rgba(8,6,8,${dim * .3})`); c.fillStyle = g; c.fillRect(0, 0, SW, SH); } island(c); status(c, ''); text(c, time, SW / 2, 172, 600, 84, 'rgba(255,255,255,.95)', 'center', -3);
-  if (title) { pane(c, 11, 232, SW - 22, 78, 23, { base: 'rgba(30,26,48,.92)', top: .16, footA: .1 }); c.beginPath(); c.roundRect(24, 251, 40, 40, 10); c.fillStyle = '#0b0614'; c.fill(); icon(c, 'club', 44, 271, 27, { col: lilac(c, 0, 0, 24), w: 2 }); text(c, title, 75, 266, 600, 15); lines(c, line, 400, 13.300, 210).forEach((s, i) => text(c, s, 75, 284 + i * 16, 400, 13.300, '#d8d4e6')); text(c, 'now', SW - 24, 265, 400, 11.500, '#a9a5ba', 'right'); }
-  c.fillStyle = '#fff'; c.beginPath(); c.roundRect(SW / 2 - 58, SH - 13, 116, 4.500, 2.200); c.fill();
-}
-// ── Moment camera: the middle is left clear for the living picture ──
-function cam(c, { time, title, line }) { black(c); c.clearRect(12, 104, SW - 24, 480); const cut = (x, y, sx, sy) => { c.fillStyle = '#000'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 24 * sx, y); c.arc(x + 24 * sx, y + 24 * sy, 24, -Math.PI / 2 * sy, sx > 0 ? Math.PI : 0, sx * sy > 0); c.closePath(); c.fill(); }; cut(12, 104, 1, 1); cut(SW - 12, 104, -1, 1); cut(12, 584, 1, -1); cut(SW - 12, 584, -1, -1);
-  status(c, time); island(c); round(c, 'back', 28, 74); text(c, title, SW / 2, 80, 700, 17.500, '#fff', 'center'); c.beginPath(); c.arc(SW / 2, 644, 34, 0, 7); c.lineWidth = 4; c.strokeStyle = '#fff'; c.stroke(); c.beginPath(); c.arc(SW / 2, 644, 27, 0, 7); c.fillStyle = '#fff'; c.fill(); round(c, 'again', SW - 62, 644, 20); if (line) text(c, line, SW / 2, 712, 500, 13, '#b9b5c6', 'center'); }
-// ── Moments of the Club: four windows, drawn over the pictures ──
-export const TILES = [[14, 112], [174, 112], [14, 384], [174, 384]].map(([x, y]) => ({ x, y, w: 152, h: 262 }));
-function moments(c, { time, tiles }) {
-  black(c); status(c, time); island(c); icon(c, 'club', 27, 82, 21, { col: lilac(c, 0, 0, 24), w: 2 }); text(c, 'Moments', 45, 90, 700, 24, '#fff', 'left', -.4);
-  tiles.forEach((t, i) => { const q = TILES[i]; c.save(); c.beginPath(); c.roundRect(q.x, q.y, q.w, q.h, 20); c.clip(); if (t.pic) { c.filter = t.blur ? `blur(${t.blur}px) brightness(.8)` : 'none'; const s = Math.max(q.w / t.pic.width, q.h / t.pic.height) * (t.blur ? 1.25 : 1); c.drawImage(t.pic, q.x + q.w / 2 - t.pic.width * s / 2, q.y + q.h / 2 - t.pic.height * s / 2, t.pic.width * s, t.pic.height * s); c.filter = 'none'; } else { c.fillStyle = '#16131f'; c.fillRect(q.x, q.y, q.w, q.h); } c.restore();
-    if (t.inset) { c.save(); c.beginPath(); c.roundRect(q.x + 9, q.y + 9, 50, 67, 10); c.clip(); c.drawImage(t.inset, q.x + 9, q.y + 9, 50, 67); c.restore(); c.strokeStyle = '#000'; c.lineWidth = 2.500; c.beginPath(); c.roundRect(q.x + 9, q.y + 9, 50, 67, 10); c.stroke(); }
-    c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1; c.beginPath(); c.roundRect(q.x + .5, q.y + .5, q.w - 1, q.h - 1, 20); c.stroke(); pane(c, q.x + 7, q.y + q.h - 53, q.w - 14, 46, 14, { base: 'rgba(16,14,24,.80)', top: .2, footA: .2 }); c.beginPath(); c.arc(q.x + 25, q.y + q.h - 30, 11.500, 0, 7); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(); text(c, t.n[0], q.x + 25, q.y + q.h - 25.800, 600, 12, '#fff', 'center'); text(c, t.n, q.x + 43, q.y + q.h - 33, 600, 13.500); text(c, 'On time · ' + t.t, q.x + 43, q.y + q.h - 17, 400, 10.800, '#d6d2e2'); });
-  c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, SH - 84, SW, 84); momentBar(c, 1);
-}
-// ── Home ──
-export function coolerPicture() { // Shirin’s photo: the hostel water cooler with a note on it
-  const [c, x] = canvas(1020, 930), R = rng(17), W = 1020, H = 930; let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#c9cabf'); g.addColorStop(.36, '#b9bcb1'); g.addColorStop(.37, '#4f7f78'); g.addColorStop(1, '#3c665f'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 60; x.shadowOffsetX = 30; g = x.createLinearGradient(120, 0, 900, 0); [[0, '#7f8486'], [.07, '#d9dcdd'], [.2, '#aeb3b5'], [.48, '#c8cccd'], [.7, '#9ba0a2'], [.9, '#d3d6d7'], [1, '#6f7476']].forEach(([a, b]) => g.addColorStop(a, b)); x.fillStyle = g; x.beginPath(); x.roundRect(120, 70, 780, 1000, 16); x.fill(); x.restore();
-  for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(${R() > .5 ? '255,255,255' : '40,44,48'},${.05 * R()})`; x.fillRect(120, 72 + R() * 860, 780, 1 + R() * 2); } x.fillStyle = 'rgba(40,44,46,.5)'; x.fillRect(120, 610, 780, 4); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(120, 614, 780, 3);
-  [[300], [720]].forEach(([X]) => { x.save(); x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 18; x.shadowOffsetX = 14; x.shadowOffsetY = 12; const q = x.createLinearGradient(X - 30, 0, X + 30, 0); q.addColorStop(0, '#565b5e'); q.addColorStop(.35, '#f1f3f4'); q.addColorStop(1, '#6b7073'); x.fillStyle = q; x.beginPath(); x.roundRect(X - 28, 690, 56, 66, 12); x.fill(); x.beginPath(); x.roundRect(X - 17, 740, 34, 78, 8); x.fill(); x.fillStyle = X < 500 ? '#1f56a8' : '#1f56a8'; x.beginPath(); x.roundRect(X - 46, 672, 92, 24, 10); x.fill(); x.restore(); });
-  x.fillStyle = '#23292b'; x.fillRect(150, 872, 720, 58); for (let i = 0; i < 22; i++) { x.fillStyle = 'rgba(200,206,208,.5)'; x.fillRect(160 + i * 32, 876, 12, 50); }
-  return { c, x };
-}
-function home(c, { time, pic, card }) { // scrolled a little: the foot of the post before is still there
-  black(c); let y = 100; [['heart', 25], ['chat', 57], ['again', 89], ['mark', SW - 25]].forEach(([k, x]) => icon(c, k, x, y + 6, 21, { w: 1.800 })); y += 24; const who = (h, t, y, x = 14) => { text(c, h, x, y, 600, 14.200); c.font = F(600, 14.200); const n = c.measureText(h + ' ').width; const ls = lines(c, t, 400, 14.200, SW - 28 - n - 4); text(c, ls[0], x + n + 2, y, 400, 14.200, '#e9e7f0'); if (ls[1]) text(c, ls.slice(1).join(' '), x, y + 18, 400, 14.200, '#e9e7f0'); return ls[1] ? 18 : 0; };
-  who('anirban.d', 'Tram late. Rain. Good morning.', y + 12); y += 44; c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(0, y, SW, 1); y += 8;
-  ring(c, 'S', 31, y + 18, 16, { w: 2.200, z: 13 }); text(c, 'shirin.sleeps', 56, y + 15, 600, 15); text(c, '2h', 56, y + 31, 400, 12, '#aaa7b5'); c.fillStyle = '#9b98a6'; for (const d of [-5.500, 0, 5.500]) { c.beginPath(); c.arc(SW - 24 + d, y + 18, 1.700, 0, 7); c.fill(); }
-  y += 42; c.drawImage(pic, 0, y, SW, SW * .912); y += SW * .912; [['heart', 25], ['chat', 57], ['again', 89], ['mark', SW - 25]].forEach(([k, x]) => icon(c, k, x, y + 21, 21, { w: 1.800 })); y += 42;
-  y += who('shirin.sleeps', 'She said five minutes. It took five minutes.', y + 10) + 22; who('tejas.k', 'my fan. please.', y + 10); y += 27; c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(0, y, SW, 1); y += 8;
-  c.beginPath(); c.arc(31, y + 19, 16, 0, 7); c.fillStyle = '#ffd43b'; c.fill(); text(c, 'A', 31, y + 23.500, 700, 13, '#a11c4a', 'center'); text(c, 'attendanceshorthai', 56, y + 16, 600, 15); text(c, 'Suggested', 56, y + 32, 400, 12, '#cfcbdc'); y += 43; if (card) c.drawImage(card, 0, y, SW, SW * card.height / card.width);
-  c.fillStyle = 'rgba(0,0,0,.94)'; c.fillRect(0, 0, SW, 97); status(c, time); island(c); round(c, 'plus', 30, 73, 18, { rim: .3 }); text(c, 'The Club', SW / 2, 80, 700, 19.500, '#fff', 'center', -.3); round(c, 'club', SW - 30, 73, 18, { rim: .3 }); bar(c, 0, 0);
-}
-// ── Mini: the picture is the living kettle ──
-function mini(c, { time, comments }) {
-  c.clearRect(0, 0, SW, SH); let g = c.createLinearGradient(0, 0, 0, 130); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, SW, 130); g = c.createLinearGradient(0, SH - 320, 0, SH); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.6, 'rgba(0,0,0,.72)'); g.addColorStop(1, 'rgba(0,0,0,.9)'); c.fillStyle = g; c.fillRect(0, SH - 320, SW, 320);
-  status(c, time); island(c); text(c, 'Minis', SW / 2 - 28, 77, 700, 15.500, '#fff', 'center'); text(c, 'Friends', SW / 2 + 36, 77, 500, 15.500, 'rgba(255,255,255,.72)', 'center'); c.fillStyle = '#fff'; c.fillRect(SW / 2 - 36, 84, 16, 2);
-  const X = SW - 25; [['heart', 372], ['chat', 416], ['again', 460], ['mark', 504]].forEach(([k, y]) => icon(c, k, X, y - (comments ? 70 : 0), 24, { w: 1.800 }));
-  if (!comments) { ring(c, 'M', 29, SH - 168, 15, { w: 2, z: 12.500 }); text(c, 'mansi_214', 51, SH - 163, 700, 16.500); lines(c, 'Time of death: Tuesday. Time of chai: now.', 500, 18, 262).forEach((s, i) => text(c, s, 15, SH - 130 + i * 23, 500, 18)); }
-  else { const ph = comments > 1 ? 232 : 150; pane(c, 10, SH - 86 - ph, SW - 20, ph, 24, { base: 'rgba(13,11,19,.90)', top: .16, footA: .2 }); text(c, 'Comments', SW / 2, SH - 58 - ph, 600, 14.500, '#fff', 'center'); [['3', 'third_floor_east', 'didi the geyser. please. we are cold'], ['T', 'tejas.k', 'I was here first']].slice(0, comments).forEach(([l, n, t], i) => { const y = SH - 22 - ph + i * 84; ring(c, l, 39, y, 17, { off: true, z: 14 }); text(c, n, 66, y - 4, 600, 14.500, '#c9c4da'); lines(c, t, 500, 19, 246).forEach((s, j) => text(c, s, 66, y + 18 + j * 23, 500, 19)); }); }
-  bar(c, 1, 0);
-}
-// ── The Floor, an anonymous room ──
-const MASK = ['#b8a04a', '#6a9a5b', '#5f7fd6', '#a8794f', '#7a6cf0', '#c98a4b', '#4f9c8d', '#b05f7e'];
-const ROOM = [['Half Ticket', 'who else is sitting in the dark', 0], ['Slow Fan', 'me. watching it stop', 0], ['Night Bus', 'lights gone in our lane too', 0], ['Paper Plane', 'same. phone at 31', 0], ['Loose Wire', 'first interview tomorrow. what do you people say to “tell me about yourself”', 1], ['Midnight Idli', 'my full name. twice', 0], ['Spare Button', 'I said “myself Suresh”. I am not Suresh', 0], ['Window Seat', 'say one thing you did this week. not your marks', 0]];
-function floor(c, { time, n }) { // a live room: the newest line sits just above the field, older ones move up and out
-  const z = 17, lh = 22, G = 15, set = ROOM.slice(0, n + 4).map(([who, t, me], i) => { const ls = lines(c, t, 400, z, me ? 226 : 222); c.font = F(400, z); return { who, me, i, ls, w: Math.max(...ls.map((s) => c.measureText(s).width)) + 27, h: ls.length * lh + 15 }; });
-  black(c); glow(c, 170, 760, 330, 'rgba(96,74,176,.30)'); let y = SH - 84 - set.reduce((a, m) => a + m.h + 18 + G, -G);
-  for (const { who, me, i, ls, w, h } of set) { text(c, who, me ? SW - 18 : 56, y + 11, 600, 13, me ? '#b7abff' : '#c6c2d4', me ? 'right' : 'left'); y += 18; const x = me ? SW - 16 - w : 50; pane(c, x, y, w, h, 19, me ? { rim: .42, top: .16, foot: '124,92,240', footA: .62, base: '#0e0a1c', edge: 'rgba(160,130,255,.75)' } : { rim: .28, top: .19, footA: .12, base: '#0b0a0f', edge: 'rgba(140,130,170,.32)' });
-    if (!me) { c.beginPath(); c.arc(28, y + 15, 14, 0, 7); c.fillStyle = MASK[i]; c.fill(); c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.roundRect(18.500, y + 9.500, 19, 8, 4); c.fill(); c.fillStyle = '#fff'; for (const d of [-4.500, 4.500]) { c.beginPath(); c.arc(28 + d, y + 13.500, 1.700, 0, 7); c.fill(); } }
-    ls.forEach((s, j) => text(c, s, x + 13.500, y + 7 + lh * (j + .74), 400, z, me ? '#e3dbff' : '#fff')); y += h + G; }
-  const g = c.createLinearGradient(0, 92, 0, 122); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = '#000'; c.fillRect(0, 0, SW, 93); c.fillStyle = g; c.fillRect(0, 92, SW, 30); status(c, time); island(c); round(c, 'back', 28, 74); text(c, 'The Floor', SW / 2, 72, 700, 16.500, '#fff', 'center'); text(c, 'Anon', SW / 2, 89, 500, 12, '#b7abff', 'center'); round(c, 'dots', SW - 28, 74);
-  const Y = SH - 47; pane(c, 14, Y - 19, SW - 76, 38, 19, { top: .2, footA: .26 }); text(c, 'Message…', 31, Y + 5, 400, 15, '#9b98a6'); c.beginPath(); c.arc(SW - 32, Y, 19, 0, 7); c.fillStyle = lilac(c, 0, Y - 19, 42); c.fill(); icon(c, 'send', SW - 33, Y, 16, { col: '#fff' });
-}
-// ── the call with a host ──
-function call(c, { time, left, on, speak }) {
-  black(c); glow(c, SW / 2, 270, 290, 'rgba(108,92,231,.42)'); status(c, time); island(c); if (on) { c.beginPath(); c.roundRect(14, 58, 102, 31, 15.500); c.fillStyle = '#e5352b'; c.fill(); c.beginPath(); c.arc(29, 73.500, 4.200, 0, 7); c.fillStyle = '#fff'; c.fill(); text(c, 'Recording', 39, 78.500, 600, 14); pane(c, SW - 106, 58, 92, 31, 15.500, { top: .2, footA: .2 }); text(c, left + ' left', SW - 60, 78.500, 600, 14, '#fff', 'center'); }
-  for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(SW / 2, 270, 74 + i * (on ? 17 : 8) * (speak ?? 1), 0, 7); c.strokeStyle = `rgba(183,171,255,${.34 - i * .1})`; c.lineWidth = 1.400; c.stroke(); } ring(c, 'D', SW / 2, 270, 62, { w: 4, z: 52 }); text(c, 'Devika', SW / 2, 390, 700, 27, '#fff', 'center', -.4); text(c, on ? 'Voice call' : 'Calling…', SW / 2, 415, 400, 15.500, '#b9b5c6', 'center');
-  const Y = 610; [['mic', 'Mute', 72], ['vol', 'Speaker', 170]].forEach(([k, l, x]) => { pane(c, x - 32, Y - 32, 64, 64, 32, { top: .24, footA: .3 }); icon(c, k, x, Y, 27, { w: 1.900 }); text(c, l, x, Y + 53, 500, 13.500, '#d6d2e2', 'center'); }); c.beginPath(); c.arc(268, Y, 32, 0, 7); c.fillStyle = '#ff3b30'; c.fill(); c.save(); c.translate(268, Y + 3); c.rotate(2.356); icon(c, 'phone', 0, 0, 27, { col: null, fill: '#fff' }); c.restore(); text(c, 'End', 268, Y + 53, 500, 13.500, '#d6d2e2', 'center');
-}
-// ── her Story: the dial ──
-function story(c, { time }) { c.clearRect(0, 0, SW, SH); let g = c.createLinearGradient(0, 0, 0, 150); g.addColorStop(0, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, SW, 150); status(c, time); island(c); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.roundRect(12, 50, SW - 24, 2.600, 1.300); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(12, 50, 150, 2.600, 1.300); c.fill(); ring(c, 'M', 31, 80, 15, { col: '#2fc45f', w: 2.200, z: 13 }); text(c, 'mansi_214', 54, 85, 600, 15); c.beginPath(); c.roundRect(SW - 133, 67, 119, 27, 13.500); c.fillStyle = '#1f9d49'; c.fill(); icon(c, 'star', SW - 118, 80.500, 12, { col: null, fill: '#fff' }); text(c, 'Close Friends', SW - 106, 85, 600, 12.500);
-  c.font = F(700, 27); const s = 'Nana, listen', w = c.measureText(s).width; c.fillStyle = 'rgba(0,0,0,.62)'; c.beginPath(); c.roundRect(SW / 2 - w / 2 - 16, 536, w + 32, 48, 14); c.fill(); text(c, s, SW / 2, 569, 700, 27, '#fff', 'center', -.3); const Y = SH - 47; pane(c, 14, Y - 19, SW - 28, 38, 19, { top: .2, footA: .2, base: 'rgba(16,14,22,.7)' }); text(c, 'Seen by My Close Friends', 0, -100, 400, 1); icon(c, 'user', 38, Y, 17, { col: '#fff' }); text(c, 'Activity', 54, Y + 5, 500, 14.500, '#fff'); }
+// Devika's page, a little scrolled (features/profile/ui/ProfileTopBar.tsx, host/ui/HostCard.tsx, ReviewsSection.tsx; the look after the capture of another host's page)
+const host = inPoints((c) => {
+  c.fillStyle = '#000'; c.fillRect(0, 0, 402, 874); const pill = (x, w, s, col) => { shape(c, x, 138, w, 48, 24); c.fillStyle = '#0d0d0f'; c.fill(); const g = c.createLinearGradient(x, 138, x + w, 186); g.addColorStop(0, 'rgba(183,171,255,.85)'); g.addColorStop(.35, 'rgba(150,140,200,.45)'); g.addColorStop(1, 'rgba(255,255,255,.16)'); c.strokeStyle = g; c.lineWidth = 1.2; c.stroke(); text(c, s, x + w / 2, 167.5, 600, 15, col, 'center'); };
+  pill(12.500, 170, 'Club', '#B7A6FF'); pill(191, 199, 'Message', '#fff');
+  const gold = (x, y, w, h, r, a, b, halo = 1) => { c.save(); c.shadowColor = `rgba(233,196,106,${.26 * halo})`; c.shadowBlur = 28 * K / PT; c.shadowOffsetY = 10 * K / PT; shape(c, x, y, w, h, r); c.fillStyle = '#120e06'; c.fill(); c.restore(); shape(c, x, y, w, h, r); c.fillStyle = down(c, y, h, [0, a], [1, b]); c.fill(); shape(c, x + .5, y + .5, w - 1, h - 1, r - .5); c.strokeStyle = 'rgba(233,196,106,.55)'; c.lineWidth = 1; c.stroke(); };
+  gold(12, 218, 378, 57, 16, '#241d10', '#120e07'); icon(c, 'cal', 36, 246.500, 18, { col: GOLD, w: 1.900 }); text(c, 'Book a session', 53, 243, 600, 15, GOLD); text(c, 'from ₹299 / 30 min · New host', 53, 262, 400, 13, DIM); icon(c, 'right', 370, 246.500, 18, { col: GOLD, w: 1.900 });
+  const y = 315; gold(12, y, 378, 255, 22, '#2f2714', '#1a150a'); text(c, 'Sessions with Devika', 28, y + 35, 700, 20, '#fff', 'left', -.3);
+  c.font = F(500, 13); const w = c.measureText('Career Mentor').width + 24; glass(c, 28, y + 52, w, 32, 16, { base: '#1b1710', foot: .1 }); text(c, 'Career Mentor', 40, y + 72.500, 500, 13);
+  text(c, '₹299', 28, y + 124, 700, 25, GOLD, 'left', -.5); c.font = F(700, 25); text(c, '/ 30 min', 28 + c.measureText('₹299').width + 6, y + 124, 400, 13, DIM); text(c, 'New host', 28, y + 144.500, 600, 13); text(c, 'Online sessions only', 28, y + 170.500, 400, 13, DIM);
+  gold(28, y + 191, 346, 48, 24, 'rgba(20,16,7,.9)', 'rgba(20,16,7,.9)', .4); text(c, 'Book a session', 201, y + 220.500, 600, 15, GOLD, 'center');
+  text(c, 'Reviews', 16, 631, 700, 20, '#fff', 'left', -.3); shape(c, 12.500, 658.500, 377, 76, 20); c.fillStyle = '#0c0c0f'; c.fill(); c.strokeStyle = 'rgba(157,127,250,.42)'; c.lineWidth = 1; c.stroke(); glass(c, 28, 674.500, 44, 44, 14, { rim: [.4, .16, .1], foot: .1 }); icon(c, 'star', 50, 696.500, 20, { col: GOLD, w: 1.800 });
+  text(c, 'Reviews show here after', 88, 692.500, 400, 13, DIM); text(c, 'Devika’s first sessions.', 88, 710.500, 400, 13, DIM);
+  c.fillStyle = '#000'; c.fillRect(0, 0, 402, 114); status(c, '7:40'); icon(c, 'back', 26, 88, 22); text(c, 'devika_hyd', 52, 95, 700, 20, '#fff', 'left', -.3); icon(c, 'more', 376, 88, 22, { w: 3 });
+});
+// Moment camera (features/moment/capture/MomentCameraView.tsx): the camera fills the phone; a bare X, the time that is left, the words, the glass shutter
+const cam = inPoints((c, { words, left, busy }) => {
+  c.clearRect(0, 0, 402, 874); c.fillStyle = down(c, 0, 140, [0, 'rgba(0,0,0,.4)'], [1, 'rgba(0,0,0,0)']); c.fillRect(0, 0, 402, 140); c.fillStyle = down(c, 614, 260, [0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.5)']); c.fillRect(0, 614, 402, 260); island(c); status(c, '8:12');
+  icon(c, 'x', 28, 90, 22, { col: 'rgba(0,0,0,.6)', w: 5 }); icon(c, 'x', 28, 90, 22); c.font = F(600, 14); const w = c.measureText(left).width + 44; glass(c, 386 - w, 74, w, 32, 16, { base: 'rgba(10,9,14,.55)' }); icon(c, 'clock', 404 - w, 90, 16, { col: '#D9CEFF', w: 1.900 }); text(c, left, 418 - w, 95, 600, 14, '#D9CEFF');
+  c.save(); c.shadowColor = 'rgba(0,0,0,.75)'; c.shadowBlur = 6; c.shadowOffsetY = 2; text(c, words, 201, 720, 500, 15, '#fff', 'center'); c.restore(); glass(c, 161, 742, 80, 80, 40, { base: 'rgba(14,12,20,.34)' });
+  c.save(); if (!busy) { c.shadowColor = 'rgba(255,255,255,.35)'; c.shadowBlur = 18 * K / PT; } c.beginPath(); c.arc(201, 782, 30, 0, 7); c.fillStyle = busy ? 'rgba(255,255,255,.42)' : '#fff'; c.fill(); c.restore();
+  if (busy) { c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.arc(201, 782, 42, 0, 7); c.strokeStyle = 'rgba(185,166,255,.18)'; c.stroke(); c.beginPath(); c.arc(201, 782, 42, -1.300, .370); c.strokeStyle = '#B9A6FF'; c.stroke(); }
+});
+// The call with a host (features/calls/ui/BookingCallFace.tsx, model/bookingCallLook.ts)
+const call = inPoints((c, { time, left }) => {
+  c.fillStyle = '#070605'; c.fillRect(0, 0, 402, 874); c.save(); c.translate(201, 350); c.scale(281, 402); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#2B2622'); g.addColorStop(.6, '#15120F'); g.addColorStop(1, '#070605'); c.fillStyle = g; c.fillRect(-1, -2, 2, 4); c.restore(); island(c); status(c, time);
+  c.beginPath(); c.arc(30, 86, 22, 0, 7); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill(); icon(c, 'down', 30, 86, 26);
+  if (left) { c.font = F(600, 13); const w = c.measureText('Recording').width + 39; glass(c, 60, 72, w, 30, 15); c.save(); c.shadowColor = 'rgba(255,107,107,.75)'; c.shadowBlur = 8 * K / PT; c.beginPath(); c.arc(76, 87, 4, 0, 7); c.fillStyle = '#FF7B7B'; c.fill(); c.restore(); text(c, 'Recording', 87, 91.700, 600, 13); const s = left + ' left', v = c.measureText(s).width + 24; glass(c, 386 - v, 72, v, 30, 15); text(c, s, 398 - v, 91.700, 600, 13); }
+  c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 60 * K / PT; c.shadowOffsetY = 24 * K / PT; c.beginPath(); c.arc(201, 292, 56, 0, 7); c.fillStyle = '#141419'; c.fill(); c.restore(); c.beginPath(); c.arc(201, 292, 55.500, 0, 7); c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; c.stroke(); text(c, 'D', 201, 306.500, 600, 40, '#fff', 'center');
+  text(c, 'Devika', 201, 382, 600, 20, '#fff', 'center', -.3); text(c, left ? 'Voice · 9:00 – 9:30 pm' : 'Starting recorded call…', 201, 402.500, 400, 13, DIM, 'center');
+  const X = 201 - 130, Y = 760; glass(c, X, Y, 188, 64, 32); ['mic', 'vol', 'flag'].forEach((k, i) => icon(c, k, X + 36 + i * 58, Y + 32, 22, { w: 1.800 }));
+  const ex = X + 232; c.beginPath(); c.arc(ex, Y + 32, 32, 0, 7); c.fillStyle = down(c, Y, 64, [0, '#4a3034'], [.5, '#43191d'], [1, '#7c3034']); c.fill(); c.beginPath(); c.arc(ex, Y + 32, 31.500, 0, 7); c.strokeStyle = down(c, Y, 64, [0, 'rgba(255,190,190,.85)'], [.4, 'rgba(255,120,120,.4)'], [1, 'rgba(255,107,107,.5)']); c.lineWidth = 1; c.stroke(); c.save(); c.shadowColor = 'rgba(255,107,107,.5)'; c.shadowBlur = 10; icon(c, 'phone', ex, Y + 32, 24, { w: 1.800, turn: Math.PI * .75 }); c.restore();
+});
+// The lock screen: her own picture behind it. 8:12 carries the letters of the real one, 9:20 is ours (nothing of the app is on it but the answer to the reader)
+function ground(c, pic, dim) { c.fillStyle = '#100c0a'; c.fillRect(0, 0, SW, SH); if (pic) { const s = Math.max(SW / pic.width, SH / pic.height); c.drawImage(pic, SW / 2 - pic.width * s / 2, SH / 2 - pic.height * s / 2, pic.width * s, pic.height * s); c.fillStyle = down(c, 0, SH, [0, `rgba(8,6,8,${dim})`], [.5, `rgba(8,6,8,${dim * .8})`], [1, `rgba(8,6,8,${dim * .5})`]); c.fillRect(0, 0, SW, SH); } }
+const pane = inPoints((c, y, h) => { c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 40; shape(c, 20, y, 362, h, 25); c.fillStyle = 'rgba(28,24,34,.86)'; c.fill(); c.restore(); glass(c, 20, y, 362, h, 25, { rim: [.5, .2, .24], top: .1, foot: .08 }); }), hole = inPoints(island), foot = inPoints((c) => { c.fillStyle = '#fff'; shape(c, 132, 860, 138, 5, 2.500); c.fill(); });
+function morning(c, pic, called) { ground(c, pic, .62); hole(c); if (ready('lockTime', 'lockNote')) { c.globalAlpha = .95; strip(c, 'lockTime', 0, 230, 260, 190); c.globalAlpha = 1; if (called) { pane(c, 661.5, 75.5); strip(c, 'lockNote', 0, 200, 1440); } } foot(c); }
+const clock920 = inPoints((c) => text(c, '9:20', 201, 203, 600, 99, 'rgba(255,255,255,.95)', 'center', -3.5)), note920 = inPoints((c, title, line) => { shape(c, 34, 293, 44, 44, 11); c.fillStyle = '#000'; c.fill(); icon(c, 'club', 56, 315, 30, { col: '#8a74f6', w: 2.200 }); text(c, title, 91, 311, 600, 16); text(c, 'now', 366, 310, 400, 13, '#a9a5ba', 'right'); text(c, line, 91, 332, 400, 15, '#e4e0ee'); });
+function leaving(c, pic, title, line) { ground(c, pic, .5); hole(c); clock920(c); if (title) { pane(c, 274, 82); note920(c, title, line); } foot(c); }
 
 export function screens(P) { // P: pictures made by the world itself, filled in as they are taken
-  
-  const OLD = [{ stamp: 'Yesterday 11:52 pm' }, { t: 'why is there a motor in my bucket', tail: 1 }, { me: 1, t: 'it is drying', tail: 1 }, { t: 'it is a bucket mansi', tail: 1 }];
-  const S1 = [{ stamp: 'Today 4:45 pm' }, { me: 1, t: 'describe me in one line. for the interview', tail: 1 }, { t: 'you opened my laptop without asking and now it works', tail: 1 }, { me: 1, t: 'serious answer', tail: 1 }, { t: 'that was the serious answer' }, { voice: '0:11' }];
-  const friends = (b) => [{ n: 'Mansi', t: '8:14 am', pic: P.plate, inset: P.face }, { n: 'Shirin', t: '7:55 am', pic: P.shirin, blur: b }, { n: 'Anirban', t: '8:04 am', pic: P.anirban, blur: b }, { n: 'Tejas', t: '7:31 am', pic: P.tejas, blur: b }];
-  const late = (n) => [...S1.slice(-4), { gap: 10 }, { stamp: 'Today 10:41 pm' }, { me: 1, story: (c, x, y, w, h) => { c.save(); c.beginPath(); c.roundRect(x, y, w, h, 14); c.clip(); c.fillStyle = '#20100a'; c.fillRect(x, y, w, h); if (P.dial) { const s = Math.max(w / P.dial.width, h / P.dial.height); c.drawImage(P.dial, x + w / 2 - P.dial.width * s / 2, y + h / 2 - P.dial.height * s / 2, P.dial.width * s, P.dial.height * s); } c.restore(); c.strokeStyle = '#2fc45f'; c.lineWidth = 1.500; c.beginPath(); c.roundRect(x, y, w, h, 14); c.stroke(); } }, { gap: 6 }, ...[{ t: 'WHAT', big: 25 }, { t: 'coming to your side of the room', big: 19 }].slice(0, n)];
-  const aside = (c) => { pane(c, SW - 158, 57, 108, 34, 17, { top: .2, footA: .24 }); ring(c, 'A', SW - 140, 74, 11.500, { w: 1.800, z: 10 }); text(c, 'Anirban', SW - 123, 79, 600, 13.500); c.beginPath(); c.arc(SW - 54, 60, 8, 0, 7); c.fillStyle = '#ff3b30'; c.fill(); text(c, '1', SW - 54, 64, 700, 11, '#fff', 'center'); };
-  return {
-    list0: (c) => list(c, { time: '7:36', rows: [], badge: 0 }), list1: (c) => list(c, { time: '7:36', rows: [['S', 'Shirin', 'is that the screwdriver again. it is 7:30']] }),
-    host: (c) => host(c, { time: '7:40' }), book: (c) => chat(c, { time: '7:40', who: 'Devika', letter: 'D', bookingBar: ['Session today at 9:00 pm · in 13 h', 'Voice · With @devika_hyd'], msgs: [{ stamp: 'Yesterday 9:15 pm' }, { me: 1, t: 'can you do a mock interview? it is my first', tail: 1 }, { t: 'Mock interview, 9 pm. Yes.', tail: 1 }, { stamp: 'Today 7:38 am' }, { t: 'Bring one question you can’t answer.', tail: 1 }, { me: 1, t: 'have it already' }] }),
-    call0: (c) => lock(c, { time: '8:12', pic: P.wall }), moment: (c) => lock(c, { time: '8:12', pic: P.wall, title: 'Time for your Moment', line: 'Show My Club what you’re up to.' }), cam1: (c) => cam(c, { time: '8:12', title: 'Take your Moment' }), cam2: (c) => cam(c, { time: '8:13', title: 'Now smile' }),
-    grid0: (c) => moments(c, { time: '8:14', tiles: friends(9) }), grid1: (c) => moments(c, { time: '8:14', tiles: friends(0) }),
-    home: (c) => home(c, { time: '11:20', pic: P.cooler, card: P.card }), mini0: (c) => mini(c, { time: '1:30' }), mini1: (c) => mini(c, { time: '1:31', comments: 1 }), mini2: (c) => mini(c, { time: '1:32', comments: 2 }),
-    ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => ['ask' + n, (c) => chat(c, { time: '4:45', who: 'Shirin', letter: 'S', msgs: [...OLD, ...S1.slice(0, n + 1)] })])), ...Object.fromEntries([0, 1, 2, 3, 4].map((n) => ['floor' + n, (c) => floor(c, { time: '6:50', n })])),
-    ring: (c) => call(c, { time: '9:00', left: '30:00', on: 0 }), call: (c) => call(c, { time: '9:00', left: '29:41', on: 1 }), call2: (c) => call(c, { time: '9:06', left: '23:40', on: 1, speak: 1.15 }),
-    story: (c) => story(c, { time: '10:40' }), late0: (c) => chat(c, { time: '10:41', who: 'Shirin', letter: 'S', msgs: late(0), aside }), late1: (c) => chat(c, { time: '10:41', who: 'Shirin', letter: 'S', msgs: late(1), aside }), late2: (c) => chat(c, { time: '10:41', who: 'Shirin', letter: 'S', msgs: late(2), aside }),
-    dawn: (c) => lock(c, { time: '9:20', pic: P.dial, dim: .5 }), joined: (c) => lock(c, { time: '9:20', pic: P.dial, dim: .5, title: 'The Club', line: 'Got it. You’re on the list.' }), off: (c) => black(c),
+  const real = (need, f) => (c) => (ready(...need) ? f(c) : black(c)); const S = {
+    list0: real(['list', 'tab'], before), list1: real(['list'], (c) => strip(c, 'list')), host, // 7:36, 7:40
+    // P.lift: on a phone whose foot is below the picture the lines of the chat stand that much higher, at the foot of what can be seen
+    book0: real(['book'], (c) => { strip(c, 'book'); lines(c, [L('book', 1903, 1929), L('book', 1969, 2138, 40)], END - (P.lift ?? 0), at(1880)); }), book1: real(['book'], (c) => { strip(c, 'book'); if (P.lift) { cover(c, at(1880), at(2340)); strip(c, 'book', at(1890), at(2338), at(1890) - P.lift); } }),
+    call0: (c) => morning(c, P.wall), moment: (c) => morning(c, P.wall, 1), cam1: (c) => cam(c, { words: 'Take your Moment', left: '4:36' }), cam2: (c) => cam(c, { words: 'Now smile', left: '4:33', busy: 1 }),
+    grid0: real(['moments', 'closed'], (c) => { strip(c, 'moments'); strip(c, 'closed', 0, PIC.closed.height, 513); }), grid1: real(['moments'], (c) => strip(c, 'moments')),
+    home0: real(['home'], (c) => strip(c, 'home')), home1: real(['home2'], (c) => strip(c, 'home2')),
+    mini0: (c) => { c.clearRect(0, 0, SW, SH); if (PIC.mini) strip(c, 'mini'); }, mini1: real(['comments'], (c) => { c.clearRect(0, 0, SW, SH); strip(c, 'comments'); }),
+    ring: (c) => call(c, { time: '9:00' }), call: (c) => call(c, { time: '9:00', left: '29:41' }), call2: (c) => call(c, { time: '9:06', left: '23:40' }), story: real(['story'], (c) => strip(c, 'story')),
+    persona: real(['persona'], (c) => strip(c, 'persona')), dawn: (c) => leaving(c, P.dial), joined: (c) => leaving(c, P.dial, 'The Club', 'Got it. You’re on the list.'), off: black,
   };
+  const { stamp, one, two, three, sent, four, voice } = CHAT; [[stamp, one, sent], [stamp, one, sent, [...two.slice(0, 3), at(40)]], [stamp, one, two, three, sent], [stamp, one, two, three, sent, four], [stamp, one, two, three, sent, four, voice]].forEach((l, i) => (S['ask' + (i + 1)] = real(['chat'], (c) => { strip(c, 'chat'); lines(c, l, l.at(-1) === sent ? SENT : END, at(1340)); })));
+  [[], [NIGHT.stamp, NIGHT.one], [NIGHT.stamp, NIGHT.one, NIGHT.two]].forEach((n, i) => (S['late' + i] = real(['chat', 'late'], (c) => { strip(c, 'late'); lines(c, [stamp, one, two, three, sent, four, voice, ...n], END, at(700)); })));
+  [[ROOM.in, ROOM.me], [ROOM.in, ROOM.me, ROOM.a], [ROOM.in, ROOM.me, ROOM.a, ROOM.b], [ROOM.in, ROOM.me, ROOM.a, ROOM.b, ROOM.c]].forEach((l, i) => (S['floor' + (i + 1)] = real(['floor'], (c) => { strip(c, 'floor'); lines(c, l, at(2315), at(1220)); })));
+  return S;
 }

@@ -11,10 +11,10 @@ import { KEYS } from './story/keys.js';
 import { R, STEP } from './sets/table.js';
 import * as S from './sets/sets.js';
 import { idCard } from './things/house.js';
-import { screens, SW, SH, coolerPicture } from './phone/screens.js';
-import { drawNote, canvas } from './phone/paper.js';
-import { blanket, rain } from './phone/pictures.js';
-import cardUrl from '../assets/cards/attendanceshorthai-1.jpg';
+import { screens, SW, SH } from './phone/screens.js';
+import { bring } from './phone/real.js';
+import { canvas } from './phone/paper.js';
+import { PW, PH, PD } from './phone/model.js';
 
 const CUT = 7.51, BACK = 8.50; // the power goes; the power is back
 const V = (a) => new T.Vector3(...a), C = (h) => new T.Color(h);
@@ -61,6 +61,16 @@ export async function makeWorld(cv, { small }) {
     let i = KEYS.findIndex((k) => t < k.t[1]); if (i < 0) i = KEYS.length - 1; const b = KEYS[i], a = t < b.t[0] ? KEYS[i - 1] ?? b : b; const e = a === b ? 0 : b.hard ? (t < b.hard ? 0 : 1) : b.flow ? (tall ? span(t, a.t[1], b.t[0]) : smoother(t, 11.45, b.t[0])) : smoother(t, a.t[1], b.t[0]);
     return { a, b, e, inside: a === b ? span(t, b.t[0], b.t[1]) : 0 };
   }
+  const probe = new T.PerspectiveCamera(30, 1, .25, 130); const fits = new Map();
+  /** A phone's camera for a stop where the words are long: the handset begins under their last line, and is as small as it must be to show enough of its glass. */
+  function fit(k) {
+    const w = st.words?.[k.fit]; if (!tall || !w) return k.m; if (fits.has(k)) return fits.get(k); const [pos, at, fov, sx, sy] = k.m, own = H < 780 ? .035 : 0, o = phones[order[k.set % 5]].obj;
+    stage.updateMatrixWorld(true); o.updateWorldMatrix(true, false); const rest = new T.Matrix4().makeRotationY(-k.set * STEP).setPosition(stage.position).multiply(stage.matrixWorld.clone().invert()).multiply(o.matrixWorld); // where the handset is when its piece of the table is in front
+    aim(probe, pos, at, fov, 0, 0); const line = (y) => [-1, 1].map((x) => (.5 - new T.Vector3(x * PW / 2, y, PD / 2).applyMatrix4(rest).project(probe).y / 2) * H - H * (.5 + own)), top = Math.min(...line(PH / 2)), foot = Math.min(...line(-PH / 2)), from = w.foot + 16;
+    const r = clamp((w.seen - from) / ((k.part ?? .68) * (foot - top)), .45, 1), f = 2 * Math.atan(Math.tan(fov * D2R / 2) / r) / D2R, y = Math.max(sy, (from - H / 2 - r * top) / H - own), m = [pos, at, f, sx, y]; fits.set(k, m);
+    const begin = H * (.5 + own + y) + r * top, part = (w.seen - 22 - begin) / (r * (foot - top)), lift = Math.max(0, Math.round((.892 - (part * PH - .0245) / (PH - .049)) * SH * 2.6)); /* .892: where the last line of the chat ends on the glass */ if (k.t[0] > 1.5 && lift !== (P.lift ?? 0)) { P.lift = lift; const d = phones.desk; if (d.name.startsWith('book')) d.redraw(); }
+    return m;
+  }
   const phoneAt = (set) => { const o = phones[order[set % 5]].obj; o.updateWorldMatrix(true, false); return new T.Vector3(0, .1, .05).applyMatrix4(o.matrixWorld); };
 
   /** Everything that happens, as a function of story time. */
@@ -80,12 +90,12 @@ export async function makeWorld(cv, { small }) {
     const L = st.look; for (const k of ['expo', 'glow', 'vig', 'sat', 'lift']) L[k] = lerp(A[k], B[k], le); L.tint = mixA(A.tint, B.tint, le); kit.expo.value = L.expo;
 
     // the lens
-    const ca = tall ? a.m : a.c, cb = tall ? b.m : b.c; let pos = mixA(ca[0], cb[0], e), at = mixA(ca[1], cb[1], e); let fov = lerp(ca[2], cb[2], e), sx = lerp(ca[3], cb[3], e), sy = lerp(ca[4], cb[4], e);
+    const ca = tall ? fit(a) : a.c, cb = tall ? fit(b) : b.c; let pos = mixA(ca[0], cb[0], e), at = mixA(ca[1], cb[1], e); let fov = lerp(ca[2], cb[2], e), sx = lerp(ca[3], cb[3], e), sy = lerp(ca[4], cb[4], e);
     if (turning) { const back = Math.sin(Math.PI * e); pos = [lerp(pos[0], 0, back * .8), pos[1] + back * 1.5, pos[2] + back * 3.6]; at = [lerp(at[0], 0, back * .8), at[1] - back * .2, at[2] - back * 1.2]; }
     const drift = (tall ? .05 : .10); if (a === b) { pos[0] += (inside - .5) * drift * 2; pos[1] += (inside - .5) * .06; } else { pos[0] += lerp(.5, -.5, e) * drift * 2; pos[1] += lerp(.5, -.5, e) * .06; }
     aim(cam, pos, at, fov, sx, sy);
     stage.updateMatrixWorld(true);
-    const fp = (k) => { const f = (tall && k.fm) || k.f; return f === 'phone' ? phoneAt(k.set) : V(f); }; const dist = (p) => Math.max(.6, -p.clone().applyMatrix4(cam.matrixWorldInverse).z); L.focus = lerp(dist(fp(a)), dist(fp(b)), turning ? e : smoother(e, .1, .9)); if (turning) L.focus = lerp(L.focus, dist(V([0, .2, 1.0])), Math.pow(Math.sin(Math.PI * e), 3) * .85); L.blur = lerp(a.b, b.b, e) * (tall ? .8 : 1); L.smear = 0 ;
+    const fp = (k) => { const f = (tall && k.fm) || k.f; return f === 'phone' ? phoneAt(k.set) : V(f); }; const dist = (p) => Math.max(.6, -p.clone().applyMatrix4(cam.matrixWorldInverse).z); L.focus = lerp(dist(fp(a)), dist(fp(b)), turning ? e : smoother(e, .1, .9)); if (turning) L.focus = lerp(L.focus, dist(V([0, .2, 1.0])), Math.pow(Math.sin(Math.PI * e), 3) * .85); const held = (k) => (((tall && k.fm) || k.f) === 'phone' ? 1 : 0); L.hold = lerp(held(a), held(b), turning ? e : smoother(e, .1, .9)); L.blur = lerp(a.b, b.b, e) * (tall ? .8 : 1); L.smear = 0 ;
 
     // ── the desk, morning and night
     if (dk.g.visible) {
@@ -111,9 +121,9 @@ export async function makeWorld(cv, { small }) {
     if (co?.g.visible) kettleAt(t, time);
     // ── phones
     const show = (p, n, now) => { if (!quiet && phones[p]) phones[p].show(n, now); };
-    show('desk', t < .10 && time - (st.born ??= time) < 1.7 ? 'list0' : t < .47 ? 'list1' : t < 1.42 ? 'host' : t < 7 ? 'book' : t < 7.80 ? 'floor1' : t < 7.98 ? 'floor2' : t < 8.16 ? 'floor3' : t < BACK ? 'floor4' : t < 8.74 ? 'ring' : t < 9.44 ? 'call' : t < 10.24 ? 'call2' : t < 11.0 ? 'story' : t < 11.05 ? 'late0' : t < 11.13 ? 'late1' : t < 13.2 ? 'late2' : st.joined ? 'joined' : 'dawn');
+    show('desk', t < .10 && time - (st.born ??= time) < 1.7 ? 'list0' : t < .47 ? 'list1' : t < 1.42 ? 'host' : t < 1.66 ? 'book0' : t < 7 ? 'book1' : t < 7.485 ? 'persona' : t < 7.80 ? 'floor1' : t < 7.98 ? 'floor2' : t < 8.16 ? 'floor3' : t < BACK ? 'floor4' : t < 8.74 ? 'ring' : t < 9.44 ? 'call' : t < 10.24 ? 'call2' : t < 11.0 ? 'story' : t < 11.05 ? 'late0' : t < 11.13 ? 'late1' : t < 13.2 ? 'late2' : st.joined ? 'joined' : 'dawn');
     phones.desk.u.sOn.value = t > 10.22 && t < 11.2 ? Math.max(1 - smooth(t, 10.22, 10.26), smooth(t, 10.60, 10.66)) : t > 11.2 && t < 13.2 ? 1 - (tall ? smooth(t, 11.5, 11.66) : smooth(t, 11.30, 11.40)) : t > 13.2 ? (st.joined ? 1 : .62) : 1;
-    show('counter', t < 2.24 ? 'call0' : t < 2.52 ? 'moment' : t < 2.72 ? 'cam1' : t < 2.90 ? 'cam2' : t < 3.02 ? 'grid0' : 'grid1'); show('bench', 'home'); show('corridor', t < 5.865 ? 'mini0' : 'mini1'); show('stairs', 'ask' + (t < 6.46 ? 1 : t < 6.60 ? 2 : t < 6.72 ? 3 : t < 6.84 ? 4 : 5));
+    show('counter', t < 2.24 ? 'call0' : t < 2.52 ? 'moment' : t < 2.72 ? 'cam1' : t < 2.90 ? 'cam2' : t < 3.02 ? 'grid0' : 'grid1'); show('bench', t < 4.40 ? 'home0' : 'home1'); show('corridor', t < 5.865 ? 'mini0' : 'mini1'); show('stairs', 'ask' + (t < 6.46 ? 1 : t < 6.60 ? 2 : t < 6.72 ? 3 : t < 6.84 ? 4 : 5));
     // the light a phone throws on what is near it
     const cur = phones[order[Math.round(turn) % 5]]; cur.obj.updateWorldMatrix(true, false); glow.position.set(0, .1, .1).applyMatrix4(cur.obj.matrixWorld); glow.target.position.set(0, -.3, 2).applyMatrix4(cur.obj.matrixWorld); glow.target.updateMatrixWorld(); const dark = b.look === 'cut' && t > CUT ? 4.2 : ['lamp', 'dial', 'evening'].includes(b.look) ? .4 : 0; glow.intensity = 5.5 * dark * cur.u.sOn.value * (tall ? 1 - smooth(t, 11.24, 11.36) : 1); glow.color.set('#b9b4ff');
     // two shutters and three cuts: the light is gone for a blink of the clock, so nobody who stops there is left in the dark
@@ -125,7 +135,7 @@ export async function makeWorld(cv, { small }) {
     if (tall && H < 780) sy += .035; c.fov = fov; c.aspect = W / H; if (!tall && c.aspect < 1.5) c.fov = 2 * Math.atan(Math.tan(fov * D2R / 2) * Math.min(1.35, 1.6 / c.aspect)) / D2R; if (tall && c.aspect > .5) c.fov *= lerp(1, .96, clamp((c.aspect - .5) * 5));
     c.position.set(...pos); c.up.set(0, 1, 0); c.lookAt(...at); c.setViewOffset(W, H, -sx * W, -sy * H, W, H); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
   }
-  const probe = new T.PerspectiveCamera(30, 1, .25, 130); let picked = [], pickedFor = ''; /** Four windows of the block opposite that the lens really sees while the power is gone, and the one that is lit at nine. */
+  let picked = [], pickedFor = ''; /** Four windows of the block opposite that the lens really sees while the power is gone, and the one that is lit at nine. */
   function farWindows() {
     const id = W + 'x' + H; if (pickedFor === id) return picked; pickedFor = id; // the desk stands in front of the lens (the table has turned once): its own places are the world's places
     const at = (key) => { aim(probe, ...(tall ? key.m : key.c)); return dk.wins.map((w, i) => { const v = w.position.clone().project(probe); return { i, x: v.x, y: v.y }; }); }, near = (l, x, y) => l.map((v) => ({ ...v, d: Math.hypot(v.x - x, v.y - y) })).sort((a, b) => a.d - b.d)[0].i;
@@ -147,38 +157,34 @@ export async function makeWorld(cv, { small }) {
     k.updateWorldMatrix(true, true); if (tip) { const p = tip.s.getWorldPosition(new T.Vector3()); co.g.worldToLocal(p); co.sd.position.set(p.x, p.y + .02 + (1 - tip.come) * .5 + 1.93, p.z); co.sd.rotation.set(Math.PI, -tip.q * 18, 0, 'YXZ'); } else { co.sd.rotation.set(0, .55, Math.PI / 2, 'YXZ'); co.sd.position.set(.35, .15, 2.15); }
   }
 
-  const holes = { cam: [12 / SW, (SH - 584) / SH, (SW - 24) / SW, 480 / SH], full: [0, 0, 1, 1] };
+  const holes = { full: [0, 0, 1, 1], small: [393 / 1206, 1 - 918 / 2622, 420 / 1206, 918 / 2622] }; // where the living picture shows: the whole phone, or the small film over the comments
   function livePictures(t) {
-    if (t > 2.45 && t < 2.94 && ct?.g.visible) { const two = t > 2.705; if (two) { ct.self.visible = true; look(1, [.05, 60.02, 3.3], [.0, 59.98, 0], 45, 316 / 480); } else look(1, [.15, 2.2, 2.5], [.66, .1, .62], 52, 316 / 480); through([phones.counter.obj]); ct.self.visible = false; const q = phones.counter.u; q.sVid.value = live.texture; q.sCam.value.set(...holes.cam); q.sVidGain.value = LOOKS.white.expo * 1.05; }
-    if (t > 4.5 && t < 6.36 && co?.g.visible) { const w = smoother(t, 5.50, 5.62); const v = smoother(t, 5.795, 5.875); look(3, mixA(mixA([-.75, 3.3, 3.6], [.55, 2.35, 5.0], w), [.62, 1.62, 3.0], v), mixA(mixA([-.10, .75, .35], [.42, .92, .55], w), [.98, .62, 1.25], v), lerp(lerp(40, 38, w), 40, v), SW / SH); through([phones.corridor.obj]); const q = phones.corridor.u; q.sVid.value = live.texture; q.sCam.value.set(...holes.full); q.sVidGain.value = LOOKS.noon.expo; }
+    if (t > 2.45 && t < 2.94 && ct?.g.visible) { const two = t > 2.705; if (two) { ct.self.visible = true; look(1, [.05, 60.02, 3.3], [.0, 59.98, 0], 45, SW / SH); } else look(1, [.15, 2.2, 2.5], [.62, .1, .47], 52, SW / SH); through([phones.counter.obj]); ct.self.visible = false; const q = phones.counter.u; q.sVid.value = live.texture; q.sCam.value.set(...holes.full); q.sVidGain.value = LOOKS.white.expo * 1.05; }
+    if (t > 4.5 && t < 6.36 && co?.g.visible) { const w = smoother(t, 5.50, 5.62); const v = smoother(t, 5.795, 5.875); look(3, mixA(mixA([-.75, 3.3, 3.6], [.55, 2.35, 5.0], w), [.62, 1.62, 3.0], v), mixA(mixA([-.10, .75, .35], [.42, .92, .55], w), [.98, .62, 1.25], v), lerp(lerp(40, 38, w), 40, v), SW / SH); through([phones.corridor.obj]); const q = phones.corridor.u; q.sVid.value = live.texture; q.sCam.value.set(...(phones.corridor.name === 'mini1' ? holes.small : holes.full)); q.sVidGain.value = LOOKS.noon.expo; }
   }
   /** The pictures the story needs, taken once, one step at a time so that nobody feels it. */
   const small1 = [540, 720], gainOf = (k) => LOOKS[k].expo * 1.05;
   function photo(t, prepare, hide, gain) { live.setSize(...small1); pose(t, 0, true); prepare(); scene.updateMatrixWorld(true); renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(live); renderer.render(scene, eye); through(hide()); return snap(gain); }
   const steps = [
-    () => env('sunny'), () => env('white'), () => build(1), () => lay(0), () => { P.plate = photo(2.5, () => look(1, [.15, 2.2, 2.5], [.50, .1, .86], 52, .75), () => [phones.counter.obj], gainOf('white')); },
-    () => { P.face = photo(2.5, () => { ct.self.visible = true; look(1, [.05, 60.02, 3.3], [.0, 59.98, 0], 43, .75); }, () => [], gainOf('white')); ct.self.visible = false; },
-    () => build(2), () => { P.shirin = blanket(renderer, lens.fsq, toCanvas); }, () => { P.anirban = rain(renderer, lens.fsq, toCanvas); }, () => build(3),
-    () => { const f = co.fn, was = f.position.clone(), rot = f.rotation.clone(); P.tejas = photo(5.0, () => { f.position.set(0, 0, -2.2); f.rotation.set(0, .15, 0); co.k.visible = false; look(3, [.7, 2.0, 2.6], [.02, 1.35, -2.2], 38, .75); }, () => [phones.corridor.obj, co.kb, co.sd, co.gl, co.mx], gainOf('noon') * .9); co.k.visible = true; f.position.copy(was); f.rotation.copy(rot); },
+    () => bring(['book', 'moments', 'closed', 'lockTime', 'lockNote', 'status']).then(fresh), () => env('sunny'), () => env('white'), () => build(1), () => lay(0), () => build(2), () => bring().then(fresh), () => build(3),
     () => { P.wall = photo(.3, () => look(0, [2.3, 1.75, 3.3], [1.78, .62, .6], 34, .75), () => [phones.desk.obj], gainOf('dawn')); },
-    () => build(4), () => { P.dial = photo(10.7, () => look(0, [1.9, 1.5, 2.35], [1.62, 1.32, 0], 40, .75), () => [phones.desk.obj], gainOf('dial')); },
-    () => { live.setSize(512, 1110); pose(10.7, 0, true); look(0, [1.9, 1.5, 2.75], [1.60, 1.28, 0], 40, SW / SH); through([phones.desk.obj]); const keepT = new T.WebGLRenderTarget(512, 1110, { type: T.HalfFloatType, depthBuffer: false }); lens.fsq.material = new T.ShaderMaterial({ depthTest: false, uniforms: { t: { value: live.texture } }, vertexShader: filmM.vertexShader, fragmentShader: 'varying vec2 vUv;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,vUv);}' }); renderer.setRenderTarget(keepT); lens.fsq.render(renderer); renderer.setRenderTarget(null); P.dialT = keepT.texture; },
+    () => build(4), () => { P.dial = photo(10.7, () => look(0, [1.9, 1.5, 2.35], [1.62, 1.32, 0], 40, .75), () => [phones.desk.obj], gainOf('dial')); }, () => live.setSize(512, 1110),
     ...[[2.6, 1], [3.9, 2], [5.3, 3], [6.8, 4], [9.9, 0]].map(([t, i]) => () => { pose(t, 0, true); cam.updateMatrixWorld(true); lens.render(scene, cam, { ...st.look, scrim: [0, 0, 1, 0], scrimC: [0, 0, 0], keepScreen: true }, 0); void i; }),
     ...['gold', 'dusk', 'clear', 'lamp'].map((k) => () => env(k)), () => { pose(7.55, 0, true); lens.render(scene, cam, { ...st.look, scrim: [0, 0, 1, 0], scrimC: [0, 0, 0] }, 0); }, () => { pose(13.6, 0, true); lens.render(scene, cam, { ...st.look, scrim: [0, 0, 1, 0], scrimC: [0, 0, 0] }, 0); },
-    () => Object.values(phones).forEach((p) => p.redraw()),
+    () => fresh(),
   ]; let step = 0;
+  const fresh = () => Object.values(phones).forEach((p) => p.redraw());
   const work = () => { if (step >= steps.length) return false; steps[step++](); return true; };
 
   const api = {
     st, renderer, scene, cam, sets, P, phones, KEYS,
-    resize(w, h, ratio) { W = w; H = h; dpr = ratio; tall = w / h < .8; renderer.setPixelRatio(1); renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false); lens.setSize(Math.round(w * ratio), Math.round(h * ratio), 4); },
+    resize(w, h, ratio) { W = w; H = h; dpr = ratio; tall = w / h < .8; fits.clear(); if (!tall && P.lift) { P.lift = 0; if (phones.desk.name.startsWith('book')) phones.desk.redraw(); } renderer.setPixelRatio(1); renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false); lens.setSize(Math.round(w * ratio), Math.round(h * ratio), 4); },
     get tall() { return tall; },
     draw(t, now) {
       while (t > 1.8 && work()); dt = Math.min(.1, (now - last) / 1000 || .016); last = now; const time = now / 1000; U.time.value = time; st.speed = lerp(st.speed ?? 0, (t - st.t) / dt, .4); st.t = t; pose(t, time); Object.values(phones).forEach((p) => p.tick(dt));
-      const dkp = phones.desk.u; if (t > 10.24 && t < 11.3) { dkp.sVid.value = P.dialT ?? black; dkp.sCam.value.set(0, 0, 1, 1); dkp.sVidGain.value = LOOKS.dial.expo * 1.15; }
       livePictures(t); Object.assign(L0, st.look, { scrim: st.scrim, scrimC: st.scrimC, cap: st.cap * (st.dip ?? 1), capC: st.capC }); lens.render(scene, cam, L0, time);
     },
-    async ready() { const n = coolerPicture(); n.x.save(); n.x.translate(510, 400); n.x.rotate(-.025); n.x.shadowColor = 'rgba(0,0,0,.4)'; n.x.shadowBlur = 16; n.x.shadowOffsetY = 8; const note = drawNote(); n.x.drawImage(note, -290, -206, 580, 412); n.x.shadowColor = 'transparent'; n.x.fillStyle = 'rgba(225,205,150,.72)'; n.x.fillRect(-60, -228, 120, 44); n.x.restore(); P.cooler = n.c; const im = new Image(); im.src = cardUrl; await im.decode(); P.card = im; },
+    async ready() { await bring(['list', 'tab', 'status']); },
     work, get done() { return step >= steps.length; },
   };
   const L0 = {}; return api;

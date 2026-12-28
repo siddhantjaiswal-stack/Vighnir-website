@@ -11,7 +11,7 @@ const toTime = (s) => { let i = 1; while (i < PACE.length - 1 && s > PACE[i][1])
 // Where the words stand, the lens is shaded a little: [strength, from, to, 1 = from the foot to the top (0 = sideways, 2 = one corner), 1 = lighter instead of darker]
 const SCRIM = {
   hero: [.44, .56, .10, 0], s1: [.70, .62, .24, 0], s2: [.54, .42, .66, 2, 1], s3: [.78, .74, .46, 2], s4: [.86, .66, .34, 0], s5: [.66, .72, .40, 2], s6: [.45, .46, .86, 0], s7: [.4, .6, .1, 0], s8: [.34, .35, .85, 1], s9: [.45, .5, .92, 0], answers: [.60, .92, .5, 0], join: [.26, .50, .12, 0, 1] };
-const SCRIM_TALL = { hero: .80, s1: .80, s2: .4, s3: .62, s4: .82, s5: .5, s6: .3, s7: .3, s8: .4, s9: .4, join: .3 };
+const SCRIM_TALL = { hero: .80, s1: .88, s2: .4, s3: .62, s4: .82, s5: .5, s6: .3, s7: .3, s8: .4, s9: .4, join: .3 };
 
 export async function story(world, { small, lap, snd }) {
   const root = document.documentElement, $ = (q) => document.querySelector(q), track = $('#track'), ans = $('#answers'), join = $('#join'), bar = $('#bar');
@@ -20,7 +20,7 @@ export async function story(world, { small, lap, snd }) {
   const cap = small ? 2 : 2; let q = 1;
   function measure() {
     vh = innerHeight; vw = innerWidth; track.style.height = `${Math.round((LONG + 1) * vh)}px`; const y = scrollY; m = { end: LONG * vh, ansIn: ans.getBoundingClientRect().top + y, joinTop: join.getBoundingClientRect().top + y, lastLine: ans.querySelector('dl').getBoundingClientRect().bottom + y - 16, max: root.scrollHeight - vh }; m.up = Math.max(m.joinTop - vh * .8, m.lastLine - vh * .13); // the morning comes when the last answer has gone, never under it
-    ratio = Math.min(devicePixelRatio || 1, cap) * q; const big = (vw * vh * ratio * ratio) / 5.4e6; if (big > 1) ratio /= Math.sqrt(big); const H = $('#world').clientHeight || vh; world.resize(vw, H, ratio);
+    ratio = Math.min(devicePixelRatio || 1, cap) * q; const big = (vw * vh * ratio * ratio) / 5.4e6; if (big > 1) ratio /= Math.sqrt(big); const H = $('#world').clientHeight || vh; world.st.words = Object.fromEntries(['hero', 's1'].map((k) => { const w = $(`#${k} .words`), foot = w.offsetTop + w.offsetHeight; return [k, { foot, seen: vh, end: 1 - foot / H }]; })); /* the pictures of the phone begin under the words, see fit in world.js */ world.resize(vw, H, ratio);
   }
   /** scroll position in pixels -> story time */
   const time = (y) => { if (y <= m.end) return toTime(y / vh); if (y <= m.ansIn) return lerp(LAST, 11.7, (y - m.end) / Math.max(1, m.ansIn - m.end)); const up = m.up, dawn = vw / vh < .8 ? Math.max(vh * .1, Math.min(vh * .30, m.joinTop - up)) : vh * .32; /* on a phone it is day when the form has reached its place */ if (y <= up) return lerp(11.7, 13.0, (y - m.ansIn) / Math.max(1, up - m.ansIn)); return lerp(13.0, 13.9, clamp((y - up) / dawn)); };
@@ -41,9 +41,10 @@ export async function story(world, { small, lap, snd }) {
     for (const w of waits) { const on = t >= w.at; if (w.on !== on) { w.el.classList.toggle('wait', !on); w.on = on; } }
     if (t > 11.26) cur = t > 13.4 ? 'join' : 'answers'; return cur;
   }
+  const low = ([a, b], id) => { const e = world.st.words[id].end, d = Math.min(0, e - .045 - a); return [a + d, b + d]; }; // the shade reaches as far down as the words do
   function scrim(t, cur, y) {
     let strength = 0, S = SCRIM[cur]; const s = scenes.find((q) => q.id === cur); if (s) { const [a, b, c, d] = s.k; strength = Math.min(s.id === 'hero' ? 1 : smooth(t, lerp(a, b, .52), lerp(a, b, .80)), 1 - smooth(t, lerp(c, d, .16), lerp(c, d, .5))); } else strength = cur === 'join' ? smooth(t, 13.4, 13.8) : smooth(t, 11.2, 11.6) * (1 - smooth(t, 13.05, 13.5));
-    const v = world.tall && cur !== 'answers'; const box = v ? [SCRIM_TALL[cur], ...(cur === 's1' ? [.40, .56] : cur === 'hero' ? (vh < 780 ? [.28, .36] : [.36, .44]) : [.46, .72]), 1] : S; world.st.scrim = [box[0] * strength, box[1], box[2], box[3]]; if (world.tall && cur === 'answers') { const q = (y - m.end) / Math.max(1, m.ansIn - m.end); world.st.scrim = [.88 * (1 - smooth(t, 13.05, 13.5)), q + .20, q - .10, 1]; } /* the dark comes up with the heading */ world.st.scrimC = S[4] ? [.86, .87, .86] : [.012, .008, .018];
+    const v = world.tall && cur !== 'answers'; const box = v ? [SCRIM_TALL[cur], ...(cur === 's1' ? low([.45, .54], cur) : cur === 'hero' ? low([.36, .44], cur) : [.46, .72]), 1] : S; world.st.scrim = [box[0] * strength, box[1], box[2], box[3]]; if (world.tall && cur === 'answers') { const q = (y - m.end) / Math.max(1, m.ansIn - m.end); world.st.scrim = [.88 * (1 - smooth(t, 13.05, 13.5)), q + .20, q - .10, 1]; } /* the dark comes up with the heading */ world.st.scrimC = S[4] ? [.86, .87, .86] : [.012, .008, .018];
   }
   let calmly = 1, raf = 0, calm = 0, odd = false, seen = -1; const next = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
   const joinWords = join.querySelector('.words'); let joinO = null; let prev = performance.now(), slow = 0, n = 0, good = 0, dark = null, needle = .115; 

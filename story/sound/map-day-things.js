@@ -1,4 +1,3 @@
-// Levels in dB against levels.js, null = silent; two points at one place are a step.
 /** The quiet thread of music between the scenes. false = the page without it; nothing else depends on it. */
 export const MUSIC = true;
 const PACE = [[0, 0], [0.34, 0.26], [0.70, 0.51], [1.78, 1.31], [2.16, 1.56], [3.24, 2.34], [3.62, 2.59], [4.50, 3.19], [4.88, 3.44], [5.50, 3.87], [5.90, 4.27], [5.98, 4.33], [6.36, 4.58], [7.12, 5.12], [7.50, 5.36], [8.42, 6.03], [8.60, 6.11], [9.34, 6.62], [9.46, 6.68], [9.96, 7.18], [10.22, 7.60], [10.36, 7.67], [11.26, 8.24]]; // story/pace.json

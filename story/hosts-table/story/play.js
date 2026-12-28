@@ -13,8 +13,8 @@ const LEAN = 0.27, L = S;
 
 export class Play {
   constructor(world, small) {
-    this.w = world; this.small = small; this.end = 13; this.screen = new Screen(2, 8); this.her = new Screen(1, 4); this.pics = []; this.msg = 0; this.claimed = 0; this.peek = 0;
-    this.others = [0, 1, 2].map((v) => { const s = new Screen(1, 4); s.show('other', { v }); return s; }); this.names = ['Zoya', 'Manpreet', 'Jobin'].map((n) => { const s = new Screen(0.5, 4); s.show('mine', { n }); return s; });
+    this.w = world; this.small = small; this.end = 13; this.screen = new Screen(2, 8); this.her = new Screen(2, 8); this.msg = 0; this.claimed = 0; this.peek = 0;
+    this.others = [0, 1, 2].map((v) => { const s = new Screen(1, 4); s.show('other', { v }); return s; }); this.names = [0, 1, 2].map((n) => { const s = new Screen(1, 8); s.show('mine', { n }); return s; }); // Zoya, Manpreet, Jobin
     const e = (p, t) => { const m = p.userData.mat, first = !m.emissiveMap; m.emissiveMap = t; m.emissive.set(0xffffff); if (first) m.needsUpdate = true; }; this.lit = e; e(world.phone, this.screen.tex); e(world.hers, this.her.tex); world.far.forEach((p, i) => e(p, this.others[i % 3].tex)); this.layout(false);
   }
   layout(tall) {
@@ -87,9 +87,9 @@ export class Play {
   }
   _sky(P) { const u = this.w.room.sky.material.uniforms, sk = track(P, [[0, 0], [L.letter, 0.25], [L.nine, 1], [L.shirt - 0.07, 1], [L.shirt + 0.08, 1.9], [L.shirt + 0.45, 2], [L.club + 0.1, 3]]), ks = ['dusk', 'night', 'dawn', 'day'], i = Math.min(2, Math.floor(sk)), f = sk - i, a = SKY[ks[i]], b = SKY[ks[i + 1]]; u.top.value.copy(mixC(a[0], b[0], f)); u.low.value.copy(mixC(a[1], b[1], f)); u.near.value.copy(mixC(a[2], b[2], f)); u.lamps.value = lerp(a[3], b[3], f); }
   _herPhone(P) {
-    const w = this.w, p = w.hers, c = this.chk.her; if (P < L.host + 0.46) { p.position.set(c[0], 0.0092, c[1]); p.rotation.set(-Math.PI / 2, 0, c[2], 'YXZ'); this.her.show('selfie'); return; }
+    const w = this.w, p = w.hers, c = this.chk.her; if (P < L.host + 0.46) { p.position.set(c[0], 0.0092, c[1]); p.rotation.set(-Math.PI / 2, 0, c[2], 'YXZ'); this.her.show('idcheck'); return; }
     // later it leans on her mug, turned a little to the room so that one sees it glow
-    const st = step(P, L.nine + 0.26, L.nine + 0.46), yaw = lerp(2.9, this.tall ? 0.35 : 1.25, st); p.position.set(0.05 + Math.sin(yaw) * 0.062, 0.0735, -0.16 + Math.cos(yaw) * 0.062); p.rotation.set(-0.24, yaw, 0, 'YXZ'); this.her.show(P > L.nine - 0.02 ? 'call' : 'dark', { clock: P > L.pune ? '9:20' : '9:05', left: P > L.pune ? '9:48' : '24:12' }); w.hers.userData.mat.emissiveIntensity = 1;
+    const st = step(P, L.nine + 0.26, L.nine + 0.46), yaw = lerp(2.9, this.tall ? 0.35 : 1.25, st); p.position.set(0.05 + Math.sin(yaw) * 0.062, 0.0735, -0.16 + Math.cos(yaw) * 0.062); p.rotation.set(-0.24, yaw, 0, 'YXZ'); this.her.show(P > L.nine - 0.02 ? 'call' : 'dark', P > L.nine - 0.02 ? { at: P > L.pune ? 920 : 905 } : {}); w.hers.userData.mat.emissiveIntensity = 1;
   }
   _far(P, am) {
     const w = this.w, come = P - L.floor; if (this.farDay !== am) { this.farDay = am; w.far.forEach((p, i) => this.lit(p, (am ? this.names : this.others)[i % 3].tex)); }
@@ -98,13 +98,13 @@ export class Play {
   _steam(P, am, time) { const w = this.w, m = new THREE.Matrix4(), s = w.steam, q = new THREE.Quaternion(); let n = 0; const add = (p, size) => { m.compose(p, q, new THREE.Vector3(size, size, size)); s.setMatrixAt(n++, m); }; if (am) w.hot.forEach((o) => { if (!o.visible) return; o.updateWorldMatrix(true, false); add(new THREE.Vector3(0, o.userData.top - 0.012, 0).applyMatrix4(o.matrixWorld), o === w.kettle ? 0.13 : 0.075); }); if (w.pot.visible) for (let i = 0; i < 3; i++) add(w.pot.position.clone().add(new THREE.Vector3((i - 1) * 0.036, 0.052, ((i * 7) % 3 - 1) * 0.03)), 0.12 + 0.03 * (i % 2)); s.count = n; s.instanceMatrix.needsUpdate = true; s.visible = n > 0; s.material.uniforms.k.value = am ? 0.18 : 0.13; s.material.uniforms.t.value = time; }
   /** the lens moves a little for depth of field; the phone stays sharp, because one reads it */
   lens(x, y) { const p = this.w.phone; p.position.copy(this.base); if (x || y) { const c = this.cam, d = -v1.copy(this.base).sub(c.pos).applyQuaternion(c.quat.clone().invert()).z, k = 1 - d / c.focus; p.position.add(v2.set(x * k, y * k, 0).applyQuaternion(c.quat)); } p.updateMatrixWorld(true); }
-  /** the Mini: the same shirt and the same pateela, filmed from close by with a second camera */
-  filmFrame(r) {
-    const w = this.w, u = w.phone.userData.film, on = this.screen.key.startsWith('mini'); u.uFilmOn.value = on ? 0.62 : 0; if (!on) return; const rt = (this.rt ??= new THREE.WebGLRenderTarget(390, 844, { type: THREE.HalfFloatType, samples: 4 })), c = (this.fc ??= new THREE.PerspectiveCamera(38, 390 / 844, 0.05, 20)); u.uFilm.value = rt.texture;
-    const p = w.pot.position; c.position.set(p.x * 0.7 - 0.10, TOP + 0.47, p.z + 0.62); c.up.set(0, 1, 0); c.lookAt(p.x * 0.86, TOP - 0.035, p.z + 0.04); c.updateMatrixWorld(); w.phone.visible = w.pile.visible = false; r.shadowMap.needsUpdate = true; r.setRenderTarget(rt); r.render(w.scene, c); r.setRenderTarget(null); w.phone.visible = w.pile.visible = true;
-  }
   /** what the phone shows at this place */
   show(P) {
-    const s = this.screen, f = P - L.floor; if (P < L.host + 0.30) s.show('messages', { came: P > 0.3 ? 1 : this.msg }); else if (P < L.ask + 0.03) s.show('hostpage', { up: Math.round((150 * step(P, L.host + 0.72, L.host + 0.90)) / 2) * 2 }); else if (P < L.ask + 0.35) s.show('review', { sent: 0 }); else if (P < L.ask + 0.54) s.show('review', { sent: 1 }); else if (P < L.nine - 0.09) s.show('yes'); else if (P < L.nine + 0.04) s.show('call', { clock: '9:00', ring: 1 }); else if (P < L.pune) s.show('call', { clock: '9:05', left: '24:12' }); else if (P < L.others - 0.012) s.show('call', { clock: '9:20', left: '9:48' }); else if (P < L.others + 0.85) s.show('explore', { on: P < L.others + 0.32 ? 0 : P < L.others + 0.58 ? 1 : 2 }); else if (P < L.shirt) s.show('floor', { n: f < 0.10 ? 1 : f < 0.20 ? 2 : f < 0.32 ? 3 : 4 }); else if (P < L.mini - 0.04) s.show('zoya', { n: P < L.shirt + 0.12 ? 1 : P < L.shirt + 0.20 ? 3 : 5 }); else if (P < L.club - 0.02) s.show('mini'); else s.show('moments', { open: P > L.club + 0.26 ? 1 : 0, pics: this.pics });
+    const s = this.screen, a = P - L.ask, n = P - L.nine, f = P - L.floor, m = P - L.mini, few = (x, k) => Math.round(x * k) / k;
+    if (P < L.host + 0.30) s.show('messages', { came: P > 0.3 ? 1 : this.msg }); else if (a < -0.02) s.show('hostpage', { up: few(step(P, L.host + 0.72, L.host + 0.90), 60) });
+    else if (a < 0.10) s.show('book'); else if (a < 0.35) s.show('review', { n: a < 0.15 ? 0 : a < 0.26 ? 1 : 2 }); else if (a < 0.54) s.show('waiting'); else if (n < -0.09) s.show('yes');
+    else if (P < L.others - 0.012) s.show('call', { at: n < 0.04 ? 900 : P < L.pune ? 905 : 920 }); else if (P < L.others + 0.85) s.show('explore', { on: P < L.others + 0.32 ? 0 : P < L.others + 0.58 ? 1 : 2 });
+    else if (P < L.shirt) s.show('floor', { n: f < 0.10 ? 1 : f < 0.20 ? 2 : f < 0.32 ? 3 : 4 }); else if (m < -0.04) s.show('zoya', { n: P < L.shirt + 0.12 ? 1 : P < L.shirt + 0.20 ? 3 : 5 });
+    else if (P < L.club - 0.02) s.show('mini', { f: Math.round(21 * step(m, 0.02, 0.62)), c: few(smooth(clamp((m - 0.42) / 0.10)), 24) }); else s.show('moments', { open: P > L.club + 0.26 ? 1 : 0 });
   }
 }

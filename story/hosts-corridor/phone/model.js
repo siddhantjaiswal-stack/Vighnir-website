@@ -14,7 +14,7 @@ const DEC = `vec3 dec(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, ve
 // zone, zk: a place that turns from A to B on its own. With uVidK a film runs under picture A; as A becomes B it goes small into uFilm and B comes up over it as a sheet.
 const SCREEN_FS = `varying vec2 v; uniform sampler2D tA, tB, tV; uniform float uMix, uOnS, uVidK, uUp, uSheet; uniform vec4 uRoll, uFilm, rows[6], zone[3]; uniform float zk[3]; ${DEC}
   void main() { vec2 q = vec2(v.x, 1. - v.y), sa = q, sb = q, gx = dFdx(v) * .8, gy = dFdy(v) * .8; float k = 1., m = uMix; vec3 c;
-    if (uRoll.w > 0. && q.y > uRoll.x && q.y < uRoll.y) { sa.y = q.y + uRoll.z; k = 0.; for (int i = 5; i >= 0; i--) if (sa.y <= rows[i].x) k = rows[i].y; }
+    if (uRoll.w > 0. && q.y > uRoll.x && q.y < uRoll.y) { sa.y = q.y + uRoll.z; k = 0.; for (int i = 5; i >= 0; i--) if (sa.y <= rows[i].x) k = rows[i].y; if (sa.y < uRoll.x) k = 0.; }
     if (uUp > 0. && q.y > mix(780., 697., m) / 2622.) { sa.y += uUp * m; sb.y -= uUp * (1. - m); }
     for (int i = 0; i < 3; i++) { vec4 r = zone[i]; if (r.z > 0. && q.x > r.x && q.x < r.z && q.y > r.y && q.y < r.w) m = zk[i]; }
     vec4 a = textureGrad(tA, vec2(sa.x, 1. - sa.y), gx, gy);

@@ -1,5 +1,3 @@
-// Drawn stay only the screens the app does not let anybody photograph: the request (Review and send, the booking's page) and the voice call. They follow the
-// app's own code of 28 December line by line (features/hosts/booking/ui, features/calls/ui): its words, places, sizes and colours, in points of an iPhone 17 Pro.
 import { SW, SH, F } from './ui.js';
 const PW = 402, PH = 874, DIM = '#A6A5AF', GOLD = '#E9C46A', AMBER = '#FBBF24', MUTED = '#A0A0A8';
 const WGT = { 400: 400, 500: 500, 600: 600, 700: 700 }, font = (c, s, w, tr = 0) => { c.font = `${WGT[w]} ${s}px ${F}`; c.letterSpacing = tr + 'px'; };
