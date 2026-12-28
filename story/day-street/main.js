@@ -20,7 +20,7 @@ const words = stage({ reduced }); const snd = soundPage(), done = document.query
 // until the world stands, and if it never can: held pictures of it, with the same words
 const held = plates(tall); let world3d = false; const flat = reduced || !document.createElement('canvas').getContext('webgl2'); if (flat) { snd.flat(); doc.classList.add('flat'); } const hold = () => { if (world3d) return; const p = stopAt(words.progress()); snd.at(p); snd.sent(done.classList.contains('is-done')); words.show(p); held.show(p === 0.2 && !flat && !scrollY ? OPENING : p); }; words.hold(true); words.measure(); hold(); addEventListener('scroll', hold, { passive: true }); addEventListener('resize', () => { if (!world3d) { words.measure(); hold(); } });
 
-window.clubFlat = () => { if (!world3d) doc.classList.add('nogl'); return true; };
+window.clubFlat = () => { if (!world3d) { doc.classList.add('flat'); snd.flat(); words.measure(); hold(); } return true; };
 async function start() {
   const canvas = document.querySelector('#stage canvas'); const t0 = performance.now(), log = []; const lap = (n) => { log.push(n + ' ' + Math.round(performance.now() - t0)); };
   await Promise.all(['400 16px "Inter Variable"', '700 16px "Inter Variable"', '600 30px "Fraunces Variable"'].map((f) => document.fonts.load(f))); lap('fonts');

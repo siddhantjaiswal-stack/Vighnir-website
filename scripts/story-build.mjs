@@ -38,7 +38,9 @@ const FRAME = `
  * the other design's form; a link from elsewhere to "/#join" still works.
  */
 const FROM_THE_TOP = `<script>(()=>{const keep=(v)=>{history.scrollRestoration=v},soon=()=>setTimeout(keep,300,'manual');keep('manual');if(location.hash&&performance.getEntriesByType('navigation')[0]?.type!=='navigate')history.replaceState(history.state,'',location.pathname+location.search);addEventListener('click',(e)=>{if(e.target.closest?.('a[href^="#"]')){keep('auto');soon()}},true);addEventListener('hashchange',soon)})()</script>`;
-const NOSCRIPT = (plain = '') => `<noscript><style>.waitlist :is(label,.field,.row,.err){display:none!important}${plain}</style></noscript>`;
+/* On the plain page the bar goes up with the words: without its picture behind it, the lines would run through it. */
+const BAR = 'header.bar{position:absolute}';
+const NOSCRIPT = (plain = '') => `<noscript><style>.waitlist :is(label,.field,.row,.err){display:none!important}${BAR}${plain}</style></noscript>`;
 
 /*
  * When the story's code does not arrive, the page becomes what a browser without JavaScript gets: no loading screen, the
@@ -57,7 +59,7 @@ const VEIL_SEEN = 'const n=performance.now(),d=n-(v.at??t0);v.at=n;if(document.h
  * layout of a browser without JavaScript, and the code, when it comes, only does the form ("changes" in story-edits.mjs).
  */
 const VEIL_LATE = "h.classList.add('veil-early');";
-const late = (plain) => `window.clubLate=true;if(!window.clubFlat?.())document.head.insertAdjacentHTML('beforeend',${JSON.stringify(`<style>${plain}</style>`)});`;
+const late = (plain) => `window.clubLate=true;if(!window.clubFlat?.())document.head.insertAdjacentHTML('beforeend',${JSON.stringify(`<style>${BAR}${plain}</style>`)});`;
 
 /*
  * While the loading screen is there, everything behind it is inert: the Tab key stays with the screen and the cookie
