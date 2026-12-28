@@ -56,7 +56,7 @@ export const SCREENS = {
   booking(st) { chat('booking', 600, [[1950, 2153], [2153, 2340]], st.n ?? 2, st.seen); },
   /** 8:12: the notification on the locked phone. The notification is the capture; under it only the colours of the wallpaper it lay on. */
   momentPush(st) {
-    g.imageSmoothingEnabled = true; g.drawImage(R.wall, 0, 0, LW, LH); g.fillStyle = 'rgba(8,6,20,.5)'; g.fillRect(0, 0, LW, LH); island(); points(() => { text('Monday, 28 December', 201, 116, 20, { w: 500, a: 'center', c: 'rgba(255,255,255,.8)' }); text('8:12', 201, 206, 98, { w: 600, a: 'center', ls: -3, c: 'rgba(255,255,255,.86)' }); });
+    g.imageSmoothingEnabled = true; g.drawImage(R.wall, 0, 0, LW, LH); g.fillStyle = 'rgba(8,6,20,.5)'; g.fillRect(0, 0, LW, LH); island(); points(() => { text('Monday', 201, 116, 20, { w: 500, a: 'center', c: 'rgba(255,255,255,.8)' }); text('8:12', 201, 206, 98, { w: 600, a: 'center', ls: -3, c: 'rgba(255,255,255,.86)' }); });
     const a = st.n ?? 1, y = 1981 - hidden(2300, st.seen, 1000) + (1 - a) * 90; g.save(); g.globalAlpha = a; box(59, y, 1088, 228, 74); g.clip(); piece('banner', 59, y, 1088, 228); g.restore();
   },
   /** The camera of the Moment, from MomentCameraView.tsx. st.photo: what the back camera sees; st.front: the front camera, which shoots by itself. */
