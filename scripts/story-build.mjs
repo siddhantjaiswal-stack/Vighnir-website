@@ -24,7 +24,9 @@ const FRAME = `
 .waitlist[data-state=waiting] .err,.waitlist[data-state=box] .err{color:inherit}
 .waitlist [aria-disabled=true]{cursor:default;opacity:.62}
 .waitlist :is(noscript,.noscript) p{margin-top:.6em}
-.no-waitlist :is(label,.field,.row,.err,noscript,[id=mail-note],[id=note],[id=small]){display:none!important}`;
+.no-waitlist :is(label,.field,.row,.err,noscript,[id=mail-note],[id=note],[id=small]){display:none!important}
+.bar .brand,.bar .btn-bar{white-space:nowrap}
+@media (max-width:374px){.bar{padding-left:14px;padding-right:14px}.bar .brand{gap:7px;font-size:18px}.bar .btn-bar{padding:0 11px;font-size:13.5px}}`;
 const NOSCRIPT = (plain = '') => `<noscript><style>.waitlist :is(label,.field,.row,.err){display:none!important}${plain}</style></noscript>`;
 
 /*
