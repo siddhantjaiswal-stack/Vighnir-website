@@ -34,9 +34,10 @@ const FRAME = `
  * place back: the middle of a story nobody has begun. So a page that is loaded begins at the top. Chrome asks how the
  * page was left, not how it is loaded, so "manual" holds for the whole visit; only while a link inside the page is
  * followed the browser remembers the place, for "back". A page the browser still has in its memory does not come by here:
- * same design, same place.
+ * same design, same place. What a link inside the page has put behind the address ("#join") goes too, or it would lead into
+ * the other design's form; a link from elsewhere to "/#join" still works.
  */
-const FROM_THE_TOP = `<script>(()=>{const keep=(v)=>{history.scrollRestoration=v},soon=()=>setTimeout(keep,300,'manual');keep('manual');addEventListener('click',(e)=>{if(e.target.closest?.('a[href^="#"]')){keep('auto');soon()}},true);addEventListener('hashchange',soon)})()</script>`;
+const FROM_THE_TOP = `<script>(()=>{const keep=(v)=>{history.scrollRestoration=v},soon=()=>setTimeout(keep,300,'manual');keep('manual');if(location.hash&&performance.getEntriesByType('navigation')[0]?.type!=='navigate')history.replaceState(history.state,'',location.pathname+location.search);addEventListener('click',(e)=>{if(e.target.closest?.('a[href^="#"]')){keep('auto');soon()}},true);addEventListener('hashchange',soon)})()</script>`;
 const NOSCRIPT = (plain = '') => `<noscript><style>.waitlist :is(label,.field,.row,.err){display:none!important}${plain}</style></noscript>`;
 
 /*
