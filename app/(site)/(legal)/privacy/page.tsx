@@ -1757,12 +1757,14 @@ export default function PrivacyPolicy() {
                 PostHog Inc. (United States) receives the address of the page you
                 open, without anything that stands behind a “?” in it; the website
                 you came from; the name of the campaign, if the link you followed
-                carries one; and your browser, its language, your kind of device and
-                the size of its screen. From the home page it also receives which
-                design you saw, whether you entered with sound, which scenes you
-                reached, which of our links you pressed, that you saw the waitlist
-                form, began to fill it in, joined or got an error, and how long you
-                stayed.
+                carries one; your browser, its version and its language; your
+                operating system and its version; your kind of device; and the size
+                of its screen and of the browser window. From the home page it also
+                receives which design you saw, how long it took until you entered and
+                whether the page opened by itself, whether you entered with sound,
+                whether you switched the sound on or off, which scenes you reached,
+                which of our links you pressed, that you saw the waitlist form, began
+                to fill it in, joined or got an error, and how long you stayed.
               </p>
               <p>
                 It never receives your email address or anything you type. Your IP
