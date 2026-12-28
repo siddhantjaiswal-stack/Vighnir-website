@@ -109,7 +109,9 @@ export const STORIES = {
       ['if (r.ok) { clear();', 'if (r.ok) { clear(); if (!(await take(form, r.ok))) return;']],
     light: ['hostel', 'you', 'perch'],
     changes: [
+      /* The switches for taking pictures (one of them fills in the form and sends it) are not for the address of a public page. */
       ['main.js',
+        ['ask = new URLSearchParams(location.search)', 'ask = new URLSearchParams()'],
         ['const APP = {', "if (window.clubLate) { waitlist(document.querySelector('#waitlist')); await new Promise(() => {}); }\nconst APP = {"],
         ["import { PLACE, FL, bayX }", "import { firstLight, giveUp, otherLight } from './world/index.js'; import { PLACE, FL, bayX }"],
         ['[n, picture(src).then(', "[n, (n === 'messages' || list0 || calm ? picture(src) : firstLight.then(() => picture(src))).then("],
