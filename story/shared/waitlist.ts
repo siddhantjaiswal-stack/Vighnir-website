@@ -11,6 +11,9 @@
  *   form.waitlist[data-state]    idle | waiting | joined | wrong | check | box | limited | unreachable | unsure
  *   .waitlist-check              empty, and no height, unless Cloudflare asks the person to tick a box
  *
+ * Every change of the state is also told to the page as an event, "waitlist", with the state's name and nothing else: that is
+ * how lib/measure knows that somebody has joined.
+ *
  * data-sitekey and data-endpoint are written into the form by the server (lib/story.ts). Without a site key the page
  * has no field, and take() refuses. Cloudflare's check is loaded only when the field is first used, so until then the
  * page calls nobody. The address lives in the field and in one request body: never in the URL, in browser storage, in
@@ -85,6 +88,7 @@ function open(form: HTMLFormElement) {
     input.setAttribute("aria-invalid", String(next === "wrong"));
     /* aria-disabled, not disabled, once used: the focus stays where the person left it. */
     button.setAttribute("aria-disabled", String(inFlight));
+    form.dispatchEvent(new CustomEvent("waitlist", { detail: next, bubbles: true }));
   };
 
   /* Hand the result to the submit that is waiting for it, if one is. */
