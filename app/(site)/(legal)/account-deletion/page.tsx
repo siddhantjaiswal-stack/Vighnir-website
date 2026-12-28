@@ -170,10 +170,13 @@ export default function AccountDeletion() {
                 ).
               </p>
               <p>
-                If you started signing up but never finished, there is no
-                account to delete. What a half-finished sign-up left behind is
-                removed by our daily clean-up, 30 days after the sign-up ended
-                by default. Write to us if you want it gone sooner.
+                If you started signing up but never finished, our daily clean-up
+                deletes it once it has not been used for 30 days, unless a safety
+                report or a legal hold means we must keep it. If you had got as
+                far as adding a photo or the face check, or had sent us a report,
+                we keep your phone number and email address in a locked record
+                for 180 days after that, as for any deleted account. Write to us
+                if you want it gone sooner.
               </p>
             </section>
 

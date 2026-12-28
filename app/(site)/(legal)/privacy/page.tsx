@@ -898,7 +898,8 @@ export default function PrivacyPolicy() {
                   voice or video session (which is recorded), and when you switch on
                   an optional feature: contact sync, Nearby or location at signup.
                   On this website you give it by answering yes to the cookie
-                  question (<a href="#website">§16</a>).
+                  question and by joining the waitlist
+                  (<a href="#website">§16</a>).
                 </li>
                 <li>
                   <strong>A legal duty.</strong> Some data we must keep because
@@ -1427,9 +1428,13 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>One-time codes and verification records</dt>
                   <dd>
-                    Minutes. They expire and are consumed on use. A sign-up that
-                    was never finished, and any spent code or token, is swept
-                    after 30 days.
+                    Minutes. They expire and are consumed on use. Spent codes and
+                    tokens are swept after 30 days. A sign-up that was never
+                    finished is deleted once it has not been used for 30 days,
+                    unless a safety report or a legal hold means we must keep it.
+                    Where it had a photo, a face check or a report, its phone
+                    number and email address stay in a locked record for 180 days
+                    more.
                   </dd>
                 </div>
                 <div>
@@ -1759,20 +1764,22 @@ export default function PrivacyPolicy() {
               <p>
                 PostHog Inc. (United States) receives the address of the page you
                 open, without anything that stands behind a “?” in it; the website
-                you came from; the name of the campaign, if the link you followed
-                carries one; your browser, its version and its language; your
+                you came from; the campaign tags (source, medium and campaign), if the
+                link you followed carries them; your browser, its version and its language; your
                 operating system and its version; your kind of device; and the size
                 of its screen and of the browser window. From the home page it also
                 receives which design you saw, how long it took until you entered and
                 whether the page opened by itself, whether you entered with sound,
                 whether you switched the sound on or off, which scenes you reached,
                 which of our links you pressed, that you saw the waitlist form, began
-                to fill it in, joined or got an error, and how long you stayed.
+                to fill it in, joined or got an error, and how long it took until you
+                left or first switched to something else.
               </p>
               <p>
                 It never receives your email address or anything you type. Your IP
                 address is discarded and not used to locate you. Without a yes from
-                you, <strong>nothing is stored on your device</strong> for this. The
+                you, <strong>nothing that could recognise you is stored on your
+                device</strong> for this. The
                 visit has a random number that exists only while the page is open, so
                 we cannot recognise you the next time.
               </p>
@@ -1832,7 +1839,8 @@ export default function PrivacyPolicy() {
               <p>
                 If your browser sends a <strong>“Do Not Track”</strong> or{" "}
                 <strong>“Global Privacy Control”</strong> signal, we do not ask, we keep
-                nothing for measuring, and nothing is sent to PostHog.
+                nothing for measuring, and nothing is sent to PostHog. Vercel’s
+                counting without cookies goes on.
               </p>
 
               <h3>If you write to us</h3>
