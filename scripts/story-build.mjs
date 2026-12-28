@@ -18,8 +18,13 @@ export const LOADER = {
   '.svg': 'text', '.glsl': 'text',
 };
 
-/* What the frame adds to a design's own styles. The last line: on a small phone the loading screen moves up for the cookie question. */
+/*
+ * What the frame adds to a design's own styles. First: the browser may not hold on to something on the page and scroll by
+ * itself when that changes its place. The designs move their words with every picture, and Safari 27 threw the reader from
+ * the end back to the beginning. Last: on a small phone the loading screen moves up for the cookie question.
+ */
 const FRAME = `
+html{overflow-anchor:none}
 .waitlist-check:not(:empty){margin:.6em 0}
 .waitlist[data-state=waiting] .err,.waitlist[data-state=box] .err{color:inherit}
 .waitlist [aria-disabled=true]{cursor:default;opacity:.62}
