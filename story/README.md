@@ -41,6 +41,9 @@ stops with "found 0 times", a sentence it edits has changed in the design: corre
 The build stops when the page has not exactly one `<h1>`, when a link leads nowhere, when the foot lacks a link of
 `components/SiteFooter.tsx` or the company's details, or when the page speaks of the waitlist while there is none.
 
+If the story's code does not arrive, the page becomes what a browser without JavaScript gets: no loading screen, the
+plain layout, and words where the form was (`onerror` in `scripts/story-build.mjs`).
+
 ## Why the story is built beside Next, not by it
 
 We weighed (a) a small esbuild step before `next build` against (b) letting Next bundle the story through a client

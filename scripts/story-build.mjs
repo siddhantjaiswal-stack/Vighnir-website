@@ -23,9 +23,18 @@ const FRAME = `
 .waitlist-check:not(:empty){margin:.6em 0}
 .waitlist[data-state=waiting] .err,.waitlist[data-state=box] .err{color:inherit}
 .waitlist [aria-disabled=true]{cursor:default;opacity:.62}
-.waitlist noscript p{margin-top:.6em}
+.waitlist :is(noscript,.noscript) p{margin-top:.6em}
 .no-waitlist :is(label,.field,.row,.err,noscript,[id=mail-note],[id=note],[id=small]){display:none!important}`;
 const NOSCRIPT = (plain = '') => `<noscript><style>.waitlist :is(label,.field,.row,.err){display:none!important}${plain}</style></noscript>`;
+
+/*
+ * When the story's code does not arrive, the page becomes what a browser without JavaScript gets: no loading screen, the
+ * plain layout, and words where the form was. With scripts on, what stands inside <noscript> is only text, so this puts
+ * it into the page. The loading screen's own timer (story/veil) would still act 30 seconds later: VEIL_GONE ends it.
+ */
+const FAILED = "document.getElementById('veil')?.remove();for(const n of document.querySelectorAll('noscript'))if(!n.closest('.no-waitlist'))n.outerHTML='<div class=noscript>'+n.textContent+'</div>'";
+const VEIL_TICK = 'const s=performance.now()-t0;';
+const VEIL_GONE = 'if(!v.isConnected)return clearInterval(iv);';
 
 const say = (why) => { throw new Error(`story-build: ${why}`); };
 const only = (text, re, what) => { const all = [...text.matchAll(re)]; if (all.length !== 1) say(`${what}: found ${all.length} times`); return all[0][1]; };
@@ -59,10 +68,12 @@ async function main() {
 
   const source = readFileSync(`${dir}/index.html`, 'utf8');
   const curtain = veil(id, '.story'); // an empty folder on purpose: the sounds are asked for when somebody asks for sound, not before
+  if (curtain.html.split(VEIL_TICK).length !== 2) say('the timer of story/veil has changed: correct VEIL_TICK here');
+  const opening = curtain.html.replace(VEIL_TICK, VEIL_GONE + VEIL_TICK);
   const page = (waitlist) => {
     const text = source.replace(/<!--IF WAITLIST-->([\s\S]*?)<!--ELSE-->([\s\S]*?)<!--END-->/g, (_, a, b) => (waitlist ? a : b));
     const body = only(text, /<body>([\s\S]*?)<\/body>/g, '<body>').replace('<!--SCRIPT-->', '').replace(/<!--[\s\S]*?-->/g, '').trim();
-    const html = `${curtain.html}${NOSCRIPT(STORIES[id].plain)}\n${waitlist ? body : body.replace('class="waitlist ', 'class="no-waitlist ')}\n<script type="module" src="${url(script)}"></script>`;
+    const html = `${opening}${NOSCRIPT(STORIES[id].plain)}\n${waitlist ? body : body.replace('class="waitlist ', 'class="no-waitlist ')}\n<script type="module" src="${url(script)}" onerror="${FAILED}"></script>`;
     check(body, waitlist);
     return {
       html,
