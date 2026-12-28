@@ -31,6 +31,8 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  *   data-scene, which is what lib/measure counts. With another number of sections the taking stops: name them anew.
  * plain: styles for a browser without JavaScript, or when the story's code does not arrive. The story's sections are as high
  *   as their pictures need; there are none then, and their empty frame would only tint the first screen.
+ * early: styles for the time until the story's code runs. Nothing may be wider than the screen then: a phone would make
+ *   the whole page wider, with the loading screen and the cookie question on it.
  */
 export const STORIES = {
   'day-street': {
@@ -58,6 +60,7 @@ export const STORIES = {
   },
   'day-things': {
     scenes: ['hello', 'one-day', 'moment', 'back-bench', 'kettle', 'friend', 'power-cut', 'devika', 'answer', 'radio', 'answers', 'end'],
+    early: 'html:not(.live,.flat) .join .words::before{display:none}', // the light behind the form: 20 px over the edge until the form has its margins
     plain: '#world,.still{display:none}main{padding-top:112px}.scene,.answers,.join{padding:0 var(--edge) 9vh}.scene .words{max-width:42rem}.join .words::before{display:none}[data-ink]{--ink:var(--light);color:var(--light)}',
     form: ['form.js',
       ["f.addEventListener('submit', (e) => {", "f.addEventListener('submit', async (e) => {"],
