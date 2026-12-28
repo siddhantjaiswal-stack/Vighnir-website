@@ -1782,9 +1782,11 @@ export default function PrivacyPolicy() {
                 for the visit in which you say yes and for later visits to any page of
                 this website, together with how many times you have opened the home
                 page and which designs you have seen. So we can see, for example, that
-                someone came back twice before joining. The id is not linked to your
-                name, your email address, the waitlist or an account in the app. Say
-                yes only if you are 18 or over.
+                someone came back twice before joining. If you join the waitlist,
+                PostHog records under this id that this browser joined. It does not
+                receive your name, your email address, your entry in the waitlist or
+                an account in the app, and we never store the id with any of them.
+                Say yes only if you are 18 or over.
               </p>
               <p>
                 If you say <strong>no</strong>, we keep only that answer, so that we
