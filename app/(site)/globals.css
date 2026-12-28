@@ -134,8 +134,6 @@ main{position:relative;z-index:1}
 /* ───────────────────────── sections ── */
 .section{padding:clamp(64px,10vw,120px) 0}
 .section + .section{border-top:1px solid var(--hair)}
-.section-head{margin-bottom:clamp(32px,5vw,56px)}
-.section-head .h2{margin-top:12px}
 .band{background:var(--black-lift)}
 
 /* page hero (inner pages) */
@@ -147,31 +145,12 @@ main{position:relative;z-index:1}
 .phero .wrap{position:relative}
 .phero .h1{margin-top:14px;max-width:20ch;font-size:clamp(2.1rem,5.4vw,3.8rem)}
 
-/* home hero */
-.hero{position:relative;overflow:hidden;padding:clamp(48px,8vw,104px) 0 clamp(56px,8vw,104px)}
-.hero::before{
-  content:"";position:absolute;left:50%;top:-30%;width:120vw;height:90vw;max-width:1500px;max-height:1100px;transform:translateX(-35%);
-  background:radial-gradient(closest-side,rgba(108,92,231,.26),rgba(108,92,231,.06) 55%,transparent 75%);pointer-events:none;
-}
-.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:center}
-.hero .h1{margin-top:18px}
-.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--hair-strong);color:var(--dim);font-size:.84rem;font-weight:500}
-.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.18)}
-.hero-phones{display:flex;justify-content:center;gap:18px;align-items:flex-end}
-.hero-phones figure:nth-child(2){transform:translateY(-28px)}
-@media (max-width:899px){
-  .hero-grid{grid-template-columns:minmax(0,1fr)}
-  .hero-phones figure:nth-child(2){display:none}
-}
-
 /* ───────────────────────── grids & cards ── */
 .grid{display:grid;gap:16px}
-.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:999px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:639px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:639px){.g3,.g4{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--hair);border-radius:var(--radius);padding:clamp(20px,2.6vw,28px)}
 .card .h3{margin-top:14px}
 .card p{color:var(--dim);margin-top:8px;font-size:.96rem;line-height:1.6}
