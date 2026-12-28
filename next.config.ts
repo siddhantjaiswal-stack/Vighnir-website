@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  /* app/global-not-found.tsx */
+  experimental: { globalNotFound: true },
   /* The story's files (scripts/story-build.mjs) carry a fingerprint in their names: a changed file has a new name. */
   async headers() {
     return [
