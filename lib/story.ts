@@ -1,44 +1,43 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import DESIGNS from "@/story/which.mjs";
 
 /**
- * The story on the home page, as scripts/story-build.mjs has left it in .story/page.json. Read once, while the page is
- * built: the home page is static.
+ * The designs of the home page, as scripts/story-build.mjs has left them in .story/<design>.json. Read while the pages
+ * are built: each design's page is static, and middleware.ts chooses one of them at every visit.
  */
-type Page = { html: string; title: string; description: string };
+export { DESIGNS };
+
 type Built = {
-  id: string;
   themeColor: string;
-  withWaitlist: Page;
-  without: Page;
+  withWaitlist: string;
+  without: string;
+  /** The cookie question (lib/measure/ask.ts): stands right after the loading screen, where the words say <!--ASK-->. */
+  ask: string;
   css: string;
   script: string;
   fonts: string[];
   light: string[];
 };
 
-function read(): Built {
-  try {
-    return JSON.parse(readFileSync(join(process.cwd(), ".story/page.json"), "utf8")) as Built;
-  } catch {
-    throw new Error("The story is not built. Use npm run build or npm run dev, or run: node scripts/story-build.mjs");
-  }
-}
-
 const attribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 /* The waitlist is shown only when its Turnstile site key is set (as the words about it on /privacy are). */
 const siteKey = (process.env.NEXT_PUBLIC_WAITLIST_TURNSTILE_SITE_KEY ?? "").trim();
 const endpoint = process.env.NEXT_PUBLIC_WAITLIST_ENDPOINT || "https://api.vighnir.com/v1/waitlist";
+/* Without PostHog's key nothing is measured, so there is nothing to ask. */
+const measured = Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY);
 
-const { withWaitlist, without, ...shared } = read();
-const page = siteKey ? withWaitlist : without;
-
-export const STORY = {
-  ...shared,
-  ...page,
-  html: page.html.replace(
-    "data-waitlist",
-    siteKey ? `data-sitekey="${attribute(siteKey)}" data-endpoint="${attribute(endpoint)}"` : "",
-  ),
-};
+export function story(design: string) {
+  let built: Built;
+  try {
+    built = JSON.parse(readFileSync(join(process.cwd(), ".story", `${design}.json`), "utf8")) as Built;
+  } catch {
+    throw new Error("The home page is not built. Use npm run build or npm run dev, or run: node scripts/story-build.mjs");
+  }
+  const { withWaitlist, without, ask, ...rest } = built;
+  const html = (siteKey ? withWaitlist : without)
+    .replace("<!--ASK-->", () => (measured ? `<script>${ask}</script>` : ""))
+    .replace("data-waitlist", () => (siteKey ? `data-sitekey="${attribute(siteKey)}" data-endpoint="${attribute(endpoint)}"` : ""));
+  return { ...rest, html };
+}
