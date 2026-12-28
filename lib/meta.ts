@@ -1,22 +1,9 @@
-import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import SiteHeader from "@/components/SiteHeader";
-import SiteFooter from "@/components/SiteFooter";
-import JsonLd from "@/components/JsonLd";
+import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
 import { LEGAL } from "@/lib/legal";
-import "./globals.css";
 
-/** Inter is The Club's typeface in the app (shared/ui/typography.ts). Self-hosted at build. */
-const sans = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-sans",
-});
-
-export const metadata: Metadata = {
+/** What both root layouts, app/(site) and app/(story), tell browsers, search engines and link previews. */
+export const siteMetadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
     default: SITE.title,
@@ -84,19 +71,12 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#07060B",
-  colorScheme: "dark",
-};
-
 /**
  * Organization (the company) + WebSite + MobileApplication (the product).
  * Only true facts: no rating, no price, no download URL (no store listing is
  * live yet). Company facts are the MCA-public ones in lib/legal.ts.
  */
-const jsonLd = {
+export const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -169,22 +149,3 @@ const jsonLd = {
     },
   ],
 };
-
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <html lang="en-IN" className={sans.variable}>
-      <body>
-        <JsonLd data={jsonLd} />
-        <SiteHeader />
-        <div id="main" tabIndex={-1}>
-          {children}
-        </div>
-        <SiteFooter />
-        <Analytics />
-        <SpeedInsights />
-      </body>
-    </html>
-  );
-}

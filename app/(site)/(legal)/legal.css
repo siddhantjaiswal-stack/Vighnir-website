@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    The Club by Vighnir: legal pages (/privacy, /terms, /account-deletion, ...)
-   Loaded only by app/(legal)/layout.tsx. Uses the tokens and the
+   Loaded only by app/(site)/(legal)/layout.tsx. Uses the tokens and the
    type scale from globals.css; adds nothing global.
    ═══════════════════════════════════════════════════════════════ */
 

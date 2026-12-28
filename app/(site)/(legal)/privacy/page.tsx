@@ -1734,7 +1734,7 @@ export default function PrivacyPolicy() {
                 in our mailbox for as long as we need it to deal with what you
                 wrote about.
               </p>
-              {/* Shown only when the waitlist form is (components/WaitlistForm.tsx). */}
+              {/* Shown only when the waitlist form is (story/shared/waitlist.ts). */}
               {process.env.NEXT_PUBLIC_WAITLIST_TURNSTILE_SITE_KEY?.trim() && (
                 <>
                   <h3 id="waitlist">The waitlist</h3>
@@ -1769,7 +1769,7 @@ export default function PrivacyPolicy() {
                   </p>
                 </>
               )}
-              {/* Shown only when the complaint form is (app/(legal)/grievance/page.tsx). */}
+              {/* Shown only when the complaint form is (app/(site)/(legal)/grievance/page.tsx). */}
               {process.env.NEXT_PUBLIC_COMPLAINT_TURNSTILE_SITE_KEY?.trim() && (
                 <p>
                   If you use the complaint form on our{" "}

@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  /* The story's files (scripts/story-build.mjs) carry a fingerprint in their names: a changed file has a new name. */
+  async headers() {
+    return [
+      { source: "/story/a/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+    ];
+  },
   async redirects() {
     return [
       { source: "/the-club", destination: "/", permanent: true },
