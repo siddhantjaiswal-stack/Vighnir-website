@@ -12,6 +12,8 @@ npm run dev        # http://localhost:3000
 npm run build && npm run start
 ```
 
+`build` and `dev` first run `scripts/story-build.mjs` (the home page's story). Plain `next build` does not work alone.
+
 ## Deploy
 
 Vercel project `vighnir-website`. **A push to `main` deploys production**; every other branch gets a preview
@@ -25,8 +27,9 @@ deployment (behind Vercel login). Work on a branch; merge only after the preview
 | Site constants, main nav, canonical host (`https://www.vighnir.com`) | `lib/site.ts` |
 | Legal entity, CIN, mailboxes, Grievance Officer line, dates | `lib/legal.ts` |
 | Header, footer, screen illustrations, icons | `components/` |
-| Marketing pages | `app/page.tsx`, `app/{features,how-it-works,hosts,safety,technology,business-model,about,contact,faq}` |
-| Legal pages (URLs used by the app and the store listings; never move them) | `app/(legal)/{privacy,terms,account-deletion,support,community-rules,how-ranking-works,host-terms,grievance,refund-policy}` |
+| Home page: a 3D story with its own layout | `story/` (read `story/README.md`), `app/(story)`; which story: `story/which.mjs` |
+| Marketing pages | `app/(site)/{features,how-it-works,hosts,safety,technology,business-model,about,contact,faq}` |
+| Legal pages (URLs used by the app and the store listings; never move them) | `app/(site)/(legal)/{privacy,terms,account-deletion,support,community-rules,how-ranking-works,host-terms,grievance,refund-policy}` |
 | Alias redirects (`/delete-account`, `/refunds`, ...) | `next.config.ts` |
 | OG image source | `scripts/og.html`, rendered by `scripts/render-og.mjs` |
 
