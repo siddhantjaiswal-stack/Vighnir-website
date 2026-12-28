@@ -71,6 +71,8 @@ export default function WaitlistForm({ className }: Readonly<{ className?: strin
   const waiting = useRef<((check: Check) => void) | null>(null);
   const timer = useRef(0);
   const busy = useRef(false);
+  /* True while Cloudflare's box waits for a tick. It can ask before anyone has pressed the button. */
+  const interactive = useRef(false);
 
   useEffect(() => {
     setReady(true);
@@ -79,6 +81,7 @@ export default function WaitlistForm({ className }: Readonly<{ className?: strin
       if (widgetId.current !== null) turnstile()?.remove(widgetId.current);
       widgetId.current = null;
       token.current = "";
+      interactive.current = false;
     };
   }, []);
 
@@ -88,6 +91,13 @@ export default function WaitlistForm({ className }: Readonly<{ className?: strin
     waiting.current?.(check);
     waiting.current = null;
   }, []);
+
+  /* A submit is waiting and the box needs a tick: say so, and give the person time to do it. */
+  const waitForTick = useCallback(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => settle({ failed: "check" }), TICK_TIMEOUT_MS);
+    setState("box");
+  }, [settle]);
 
   const startCheck = useCallback(() => {
     if (!SITE_KEY || widgetId.current !== null) return;
@@ -114,12 +124,11 @@ export default function WaitlistForm({ className }: Readonly<{ className?: strin
           return true;
         },
         "before-interactive-callback": () => {
-          if (!waiting.current) return;
-          window.clearTimeout(timer.current);
-          timer.current = window.setTimeout(() => settle({ failed: "check" }), TICK_TIMEOUT_MS);
-          setState("box");
+          interactive.current = true;
+          if (waiting.current) waitForTick();
         },
         "after-interactive-callback": () => {
+          interactive.current = false;
           setState((s) => (s === "box" ? "waiting" : s));
         },
       });
@@ -147,7 +156,7 @@ export default function WaitlistForm({ className }: Readonly<{ className?: strin
       script.remove();
       settle({ failed: "unreachable" });
     });
-  }, [settle]);
+  }, [settle, waitForTick]);
 
   const getToken = () =>
     new Promise<Check>((resolve) => {
@@ -156,6 +165,10 @@ export default function WaitlistForm({ className }: Readonly<{ className?: strin
         return;
       }
       waiting.current = resolve;
+      if (interactive.current) {
+        waitForTick();
+        return;
+      }
       timer.current = window.setTimeout(() => settle({ failed: "unreachable" }), CHECK_TIMEOUT_MS);
       startCheck();
     });
@@ -163,12 +176,14 @@ export default function WaitlistForm({ className }: Readonly<{ className?: strin
   /* A token works once. */
   const resetCheck = () => {
     token.current = "";
+    interactive.current = false;
     if (widgetId.current !== null) turnstile()?.reset(widgetId.current);
   };
 
   /* Once joined there is nothing left to check: a widget left running could ask for another tick. */
   const removeCheck = () => {
     token.current = "";
+    interactive.current = false;
     if (widgetId.current !== null) turnstile()?.remove(widgetId.current);
     widgetId.current = null;
   };
