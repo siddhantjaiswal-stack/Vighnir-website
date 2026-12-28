@@ -52,12 +52,13 @@ export default function SiteFooter() {
       <div className="wrap">
         <div className="ftr-grid">
           <div className="ftr-about">
-            <Link href="/" className="logo" aria-label="The Club by Vighnir, home">
+            {/* <a>, not <Link>: the home page is another one at every visit, so there is nothing to fetch in advance. */}
+            <a href="/" className="logo" aria-label="The Club by Vighnir, home">
               <ClubMark id="ftr-mark" />
               <span>
                 The Club <small>by Vighnir</small>
               </span>
-            </Link>
+            </a>
             <p>
               A social app for people in India: friends, Minis, messages, live
               rooms and one-to-one sessions with approved hosts. In closed
@@ -73,6 +74,14 @@ export default function SiteFooter() {
                     <Link href={href}>{label}</Link>
                   </li>
                 ))}
+                {/* instrumentation-client.ts opens the question again; without its code the link leads to the words about it. */}
+                {c.title === "Legal" && (
+                  <li>
+                    <a href="/privacy#website" data-cookie-choice>
+                      Cookie choice
+                    </a>
+                  </li>
+                )}
               </ul>
             </nav>
           ))}

@@ -28,12 +28,13 @@ export default function SiteHeader() {
         Skip to content
       </a>
       <div className="wrap hdr-in">
-        <Link href="/" className="logo" aria-label="The Club by Vighnir, home">
+        {/* <a>, not <Link>: the home page is another one at every visit, so there is nothing to fetch in advance. */}
+        <a href="/" className="logo" aria-label="The Club by Vighnir, home">
           <ClubMark id="hdr-mark" />
           <span>
             The Club <small>by Vighnir</small>
           </span>
-        </Link>
+        </a>
 
         <nav className="nav" aria-label="Main">
           {NAV.map((n) => (

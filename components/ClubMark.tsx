@@ -25,7 +25,8 @@ export default function ClubMark({
       aria-label={title}
     >
       <defs>
-        <linearGradient id={grad} x1="0%" y1="0%" x2="100%" y2="100%">
+        {/* Measured on the drawing, not on each stroke: the upright stem is a box without width, and there it would vanish. */}
+        <linearGradient id={grad} gradientUnits="userSpaceOnUse" x1="4" y1="3" x2="20" y2="23">
           <stop offset="0%" stopColor="#9D7FFA" />
           <stop offset="50%" stopColor="#7D6EFF" />
           <stop offset="100%" stopColor="#5B4CD7" />

@@ -1,0 +1,17 @@
+import you from './light-you-251eb75c.bin';
+import her from './light-her-224c6495.bin';
+import kitchen from './light-kitchen-26b38b76.bin';
+import music from './light-music-aff9e0be.bin';
+import flat from './light-flat-9231811d.bin';
+import zoya from './light-zoya-e180468f.bin';
+import jobin from './light-jobin-936c1637.bin';
+import manpreet from './light-manpreet-77d73545.bin';
+import empty from './light-empty-228171d9.bin';
+import hostel from './light-hostel-14f8bc1b.bin';
+import tower from './light-tower-203df363.bin';
+import lane from './light-lane-bca11a52.bin';
+import lap from './light-lap-c2acb96a.bin';
+import perch from './light-perch-32b94ac6.bin';
+import perch2 from './light-perch2-dbd6be87.bin';
+import dry from './light-dry-0e7694f5.bin';
+export default {"you":{"n":120172,"scale":[0.049344,0.00090863,0.5535,4.5739],"order":["plaster","floor","stone","iron","bars","steel","curtain","wood","pages","print","plastic","paint","alu","lampB","lampA","rubber","cloth","matte","shirt","sheet"],"data":you},"her":{"n":112651,"scale":[1e-9,0.00020934,0.70758,0.73907],"order":["plaster","floor","stone","extwall","rubber","lampB","iron","paint","steel","curtain","wood","alu","plastic","food","pages","leaf","cloth","print","matte","paper"],"data":her},"kitchen":{"n":52253,"scale":[0.0082955,1e-9,0.63581,1e-9],"order":["plaster","floor","stone","wood","iron","tile","granite","steel","plastic","food","print","alu","lampA","rubber"],"data":kitchen},"music":{"n":47963,"scale":[0.0014517,1e-9,0.62979,1e-9],"order":["plaster","floor","stone","wood","iron","cloth","matte","plastic","steel","food","print","paint","lampA","paper"],"data":music},"flat":{"n":30882,"scale":[0.007186,1e-9,0.68733,1e-9],"order":["plaster","floor","stone","wood","iron","paint","rubber","print","matte","lampA","plastic","steel"],"data":flat},"zoya":{"n":34801,"scale":[0.0068984,1e-9,0.64708,1e-9],"order":["plaster","floor","stone","iron","steel","wood","plastic","food","pages","paint","cloth","lampA","rubber","curtain"],"data":zoya},"jobin":{"n":20789,"scale":[0.0071544,1e-9,0.71714,1e-9],"order":["plaster","floor","stone","iron","steel","rubber","cloth","wood","plastic","lampA","paint"],"data":jobin},"manpreet":{"n":32902,"scale":[0.0057954,1e-9,0.65306,1e-9],"order":["plaster","floor","stone","iron","steel","wood","rubber","food","paint","cloth","lampA","plastic","curtain"],"data":manpreet},"empty":{"n":38101,"scale":[0.0043529,1e-9,0.62219,0.53622],"order":["plaster","floor","stone","iron","steel","wood","lampA","plastic","rubber"],"data":empty},"hostel":{"n":234949,"scale":[0.22055,1.4641,0.75789,0.31595],"order":["extwall","concrete","plastic","iron","bakeA","matte","cloth","paint","rubber","leaf","bakeB"],"data":hostel},"tower":{"n":55083,"scale":[1.0249,0.20822,0.77998,0.28349],"order":["extwall","bakeA","concrete","bakeB","plastic"],"data":tower},"lane":{"n":74725,"scale":[0.081356,1e-9,0.98205,1.9642],"order":["extwall","wood","concrete","bakeA","plastic","rubber","paint","stone","steel","matte","leaf"],"data":lane},"lap":{"n":26029,"scale":[1e-9,1e-9,0.43355,0.88646],"order":["razai","unseen"],"data":lap},"perch":{"n":16849,"scale":[1e-9,1e-9,0.85599,1.4806],"order":["extwall","concrete","pages","print","plastic","steel"],"data":perch},"perch2":{"n":12868,"scale":[1e-9,1e-9,0.85569,0.97646],"order":["extwall","concrete","food"],"data":perch2},"dry":{"n":20417,"scale":[1e-9,1e-9,0.41848,0.66396],"order":["shirt","plastic","rubber","steel"],"data":dry}};
