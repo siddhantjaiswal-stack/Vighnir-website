@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
 
 /**
@@ -7,17 +9,34 @@ import type { NextConfig } from "next";
  * /community-rules, /how-ranking-works, /host-terms, /get) are never redirected.
  * Nothing under /.well-known is touched: app links live on link.vighnir.com.
  */
+
+/**
+ * The story's files with a fingerprint in the name, as scripts/story-build.mjs has just left them (headers() is run
+ * once, by "next build", after it).
+ */
+function storyFiles(): string[] {
+  try {
+    return readdirSync(join(process.cwd(), "public/story/a")).filter((name) => /-[A-Z0-9]{8}\.\w+$/.test(name));
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
   /* app/global-not-found.tsx */
   experimental: { globalNotFound: true },
-  /* The story's files (scripts/story-build.mjs) carry a fingerprint in their names: a changed file has a new name. */
+  /*
+   * A story file is kept for good: a changed file has a new name. The files are named one by one, because a rule for
+   * the whole folder would also tell a browser to keep the answer for a file that is missing.
+   */
   async headers() {
-    return [
-      { source: "/story/a/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
-    ];
+    return storyFiles().map((name) => ({
+      source: `/story/a/${name}`,
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }));
   },
   async redirects() {
     return [

@@ -2,7 +2,8 @@
 
 `/` shows one story design: words from the server, and behind them a 3D scene that follows the scroll. The other
 pages are the normal site. They have two separate root layouts (`app/(story)` and `app/(site)`), so going from one to
-the other loads the page anew and no style of one reaches the other.
+the other loads the page anew and no style of one reaches the other. An unknown address belongs
+to neither, so `app/global-not-found.tsx` is the whole 404 page, built from the site's layout.
 
 ## Show another story
 
@@ -47,7 +48,8 @@ component. (a) won: a design is made and approved with exactly this bundler and 
 what arrives, to the pixel, and a repaired design is taken again with one command. It is one program that starts once
 and owns the page; React would mount it, unmount it and wait for its own start first. Next also does not know the
 `.m4a` and `.bin` files, and each design would need rewriting. The price of (a): one build step, `esbuild` and `three`
-as build tools, and our own cache line in `next.config.ts`. Files have a fingerprint in the name and are kept for good.
+as build tools, and our own cache rules in `next.config.ts`. Files have a fingerprint in the name and are kept for good;
+there is one rule for each file that exists, so the answer for a missing file is not kept.
 
 ## The waitlist
 
