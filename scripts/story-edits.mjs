@@ -27,11 +27,12 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  * skip: the line that moves the focus into the address field when somebody follows a link to the end. There may be no field
  *   (story/shared/arrive.ts). The two hosts stories leave these links to the browser, which does it right by itself.
  * without: sentences that ask for an address, and what stands there while there is no form.
- * plain: styles for a browser without JavaScript. The story's sections are as high as their pictures need; there are none then.
+ * plain: styles for a browser without JavaScript, or when the story's code does not arrive. The story's sections are as high
+ *   as their pictures need; there are none then, and their empty frame would only tint the first screen.
  */
 export const STORIES = {
   'day-street': {
-    plain: 'main{padding-top:96px}.scene{min-height:0;padding-bottom:9vh}.scene-answers{padding-top:4vh}.scene-end{padding-bottom:0}.end-words{min-height:0;padding:4vh 0 12vh}',
+    plain: '#stage{display:none}main{padding-top:96px}.scene{min-height:0;padding-bottom:9vh}.scene-answers{padding-top:4vh}.scene-end{padding-bottom:0}.end-words{min-height:0;padding:4vh 0 12vh}',
     form: ['src/form.js',
       ["f?.addEventListener('submit', (e) => {", "f?.addEventListener('submit', async (e) => {"],
       ['if (bad) { say(bad); el.focus(); return; } say(null);', 'if (bad) { say(bad); el.focus(); return; } say(null); if (!(await take(f, v))) return;']],
