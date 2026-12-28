@@ -82,7 +82,12 @@ const uses = (name, shared, [file, ...changes]) => {
 };
 uses('take', 'shared/waitlist.ts', STORIES[id].form);
 if (STORIES[id].skip) uses('arrive', 'shared/arrive.ts', STORIES[id].skip);
-out.set(`${id}/index.html`, editFoot(editPage(readFileSync(join(design, 'index.html'), 'utf8'), id), id));
+out.set(`${id}/index.html`, readFileSync(join(design, 'index.html'), 'utf8'));
+for (const [file, ...changes] of STORIES[id].changes ?? []) {
+  const at = `${id}/${file}`;
+  out.set(at, changes.reduce((t, [a, b]) => swap(t, a, () => b, at), out.get(at)));
+}
+out.set(`${id}/index.html`, editFoot(editPage(out.get(`${id}/index.html`), id), id));
 
 /* hosts-corridor carries its baked light as text inside the code (3 MB). Here it is files of their own. */
 if (out.has(`${id}/world/baked.js`)) {
@@ -97,7 +102,8 @@ if (out.has(`${id}/world/baked.js`)) {
   }
   out.set(`${id}/world/baked.js`, `${lines.join('\n')}\nexport default ${JSON.stringify(sets).replace(/"@(\w+)@"/g, '$1')};\n`);
   const at = `${id}/world/index.js`;
-  out.set(at, swap(out.get(at), 'const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));', 'const bin = await (await fetch(b64)).arrayBuffer();', at));
+  const code = swap(out.get(at), '/*FIRST*/[]', JSON.stringify(STORIES[id].light), at);
+  out.set(at, swap(code, 'const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));', 'const bin = await (await fetch(b64, { signal: stop.signal })).arrayBuffer();', at));
 }
 
 /* 4. The loading screen, and the licences of the typefaces. */

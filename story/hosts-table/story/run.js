@@ -39,7 +39,7 @@ export function start() {
   const canvas = document.getElementById('world'); let gl = null; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) try { gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch { /* none */ }
   if (!gl) { snd.flat(); return flat(); } root.classList.add('stage');
   const stage = new Stage(), small = Math.min(innerWidth, innerHeight) < 700 || (matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 860);
-  let show = null, dead = false, P = scrollY / stage.u; const give = () => { if (dead) return; dead = true; snd.flat(); flat(); }; canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); give(); });
+  let show = null, dead = false, P = scrollY / stage.u; const give = () => { if (dead) return; dead = true; snd.flat(); flat(); for (const e of [stage.answers, stage.form]) e.style.opacity = ''; }; window.clubFlat = () => { if (!root.classList.contains('ready')) give(); return true; }; canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); give(); });
   const stills = query.has('stills'), look = query.get('look')?.split('|').map((q) => q.split(':')); if (stills) root.classList.add('clean'); if (look) document.querySelector('.foot').style.visibility = 'hidden';
   let last = -1, prev = performance.now(), pace = 16.7, slow = 16.7, calm = 0, since = 0, beat = 16.7, good = 0, hold = 3000, stepped = 0;
   const tick = (now) => {

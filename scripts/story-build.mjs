@@ -45,9 +45,27 @@ const NOSCRIPT = (plain = '') => `<noscript><style>.waitlist :is(label,.field,.r
  * plain layout, and words where the form was. With scripts on, what stands inside <noscript> is only text, so this puts
  * it into the page. The loading screen's own timer (story/veil) would still act 30 seconds later: VEIL_GONE ends it.
  */
-const FAILED = "document.getElementById('veil')?.remove();for(const n of document.querySelectorAll('noscript'))if(!n.closest('.no-waitlist'))n.outerHTML='<div class=noscript>'+n.textContent+'</div>'";
+const FAILED = "window.clubFree?.();document.getElementById('veil')?.remove();for(const n of document.querySelectorAll('noscript'))if(!n.closest('.no-waitlist'))n.outerHTML='<div class=noscript>'+n.textContent+'</div>'";
 const VEIL_TICK = 'const s=performance.now()-t0;';
 const VEIL_GONE = 'if(!v.isConnected)return clearInterval(iv);';
+/* Only the time counts in which the page is seen: a tab that waits in the background draws nothing, so nothing gets ready there. */
+const VEIL_SEEN = 'const n=performance.now(),d=n-(v.at??t0);v.at=n;if(document.hidden)return;const s=v.seen=(v.seen??0)+Math.min(d,5000);';
+
+/*
+ * After 30 seconds the loading screen gives up. What the reader gets then stays: nothing takes over later, in the middle of
+ * a sentence. If the story's code is there, clubFlat() shows its page of still pictures; if not, the page gets the plain
+ * layout of a browser without JavaScript, and the code, when it comes, only does the form ("changes" in story-edits.mjs).
+ */
+const VEIL_LATE = "h.classList.add('veil-early');";
+const late = (plain) => `window.clubLate=true;if(!window.clubFlat?.())document.head.insertAdjacentHTML('beforeend',${JSON.stringify(`<style>${plain}</style>`)});`;
+
+/*
+ * While the loading screen is there, everything behind it is inert: the Tab key stays with the screen and the cookie
+ * question. clubFree() ends that. The screen does not take the focus out of the question when the page is ready.
+ */
+const BEHIND = `<script>(()=>{const v=document.getElementById('veil'),all=[...v.parentElement.children].filter((e)=>!e.matches('#veil,#cookie-card,script,style,noscript'));window.clubFree=()=>{for(const e of all)e.inert=false};if(!v.classList.contains('open'))for(const e of all)e.inert=true})()</script>`;
+const VEIL_OPEN = "v.classList.add('open');";
+const VEIL_FOCUS = "q('.yes').focus({preventScroll:true,focusVisible:false})";
 
 const say = (why) => { throw new Error(`story-build: ${why}`); };
 const only = (text, re, what) => { const all = [...text.matchAll(re)]; if (all.length !== 1) say(`${what}: found ${all.length} times`); return all[0][1]; };
@@ -89,15 +107,19 @@ async function design(id, ask) {
 
   const source = readFileSync(`${dir}/index.html`, 'utf8');
   const curtain = veil(id, '.story'); // an empty folder on purpose: the sounds are asked for when somebody asks for sound, not before
-  if (curtain.html.split(VEIL_TICK).length !== 2) say('the timer of story/veil has changed: correct VEIL_TICK here');
   for (const part of ['id="veil"', "classList.add('open')", "classList.add('ask')", 'class="yes"', 'class="no"']) if (!curtain.html.includes(part)) say(`story/veil has no ${part} any more: lib/measure/home.ts looks for it`);
-  const opening = curtain.html.replace(VEIL_TICK, VEIL_GONE + VEIL_TICK);
+  const opening = [
+    [VEIL_TICK, VEIL_GONE + VEIL_SEEN],
+    [VEIL_LATE, late(STORIES[id].plain)],
+    [VEIL_OPEN, `${VEIL_OPEN}window.clubFree?.();`],
+    [VEIL_FOCUS, `document.activeElement?.id==='cookie-card'||${VEIL_FOCUS}`],
+  ].reduce((t, [a, b]) => (t.split(a).length === 2 ? t.replace(a, () => b) : say(`story/veil has changed, correct story-build.mjs: ${a}`)), curtain.html);
   const page = (waitlist) => {
     const text = source.replace(/<!--IF WAITLIST-->([\s\S]*?)<!--ELSE-->([\s\S]*?)<!--END-->/g, (_, a, b) => (waitlist ? a : b));
     const body = only(text, /<body>([\s\S]*?)<\/body>/g, '<body>').replace('<!--SCRIPT-->', '').replace(/<!--[\s\S]*?-->/g, '').trim();
     check(body, waitlist);
     /* <!--ASK-->: lib/story.ts puts the cookie question there when there is something to measure. */
-    return `${FROM_THE_TOP}${opening}<!--ASK-->${NOSCRIPT(STORIES[id].plain)}\n${waitlist ? body : body.replace('class="waitlist ', 'class="no-waitlist ')}\n<script type="module" src="${url(script)}" onerror="${FAILED}"></script>`;
+    return `${FROM_THE_TOP}${opening}<!--ASK-->${NOSCRIPT(STORIES[id].plain)}\n${waitlist ? body : body.replace('class="waitlist ', 'class="no-waitlist ')}\n${BEHIND}<script type="module" src="${url(script)}" onerror="${FAILED}"></script>`;
   };
   const all = [...made(js, ''), ...made(css, '.woff2')].filter((f) => existsSync(f));
   const out = {
@@ -108,7 +130,8 @@ async function design(id, ask) {
     css: `${curtain.css}\n${styles}\n${FRAME}\n${STORIES[id].early ?? ''}`.replaceAll('</', '<\\/'),
     script: url(script),
     fonts: [...new Set([...styles.matchAll(/url\("?([^")]+\.woff2)"?\)/g)].map((m) => m[1]))].filter((f) => /latin-(?!ext)/.test(f)).slice(0, 2),
-    light: made(js, '.bin').map(url),
+    /* Asked for at once: only the light the page waits for ("light" in story-edits.mjs). */
+    light: made(js, '.bin').filter((f) => STORIES[id].light?.some((n) => f.includes(`/light-${n}-`))).map(url),
   };
   writeFileSync(`.story/${id}.json`, JSON.stringify(out));
 

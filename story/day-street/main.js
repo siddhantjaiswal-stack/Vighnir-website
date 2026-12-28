@@ -12,6 +12,7 @@ import { form } from './src/form.js';
 import { plates } from './src/plates.js';
 import { page as soundPage } from '../sound/for/day-street.js';
 
+if (window.clubLate) { form(); await new Promise(() => {}); }
 const doc = document.documentElement; const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; const small = Math.min(innerWidth, innerHeight) < 600; doc.classList.add('js'); if (reduced) doc.classList.add('still');
 const FIX = parseFloat(doc.dataset.at ?? doc.dataset.plate) || null; // a held picture of a place that cannot be scrolled to
 const wait = () => new Promise((r) => setTimeout(r, 0));
@@ -19,6 +20,7 @@ const words = stage({ reduced }); const snd = soundPage(), done = document.query
 // until the world stands, and if it never can: held pictures of it, with the same words
 const held = plates(tall); let world3d = false; const flat = reduced || !document.createElement('canvas').getContext('webgl2'); if (flat) { snd.flat(); doc.classList.add('flat'); } const hold = () => { if (world3d) return; const p = stopAt(words.progress()); snd.at(p); snd.sent(done.classList.contains('is-done')); words.show(p); held.show(p === 0.2 && !flat && !scrollY ? OPENING : p); }; words.hold(true); words.measure(); hold(); addEventListener('scroll', hold, { passive: true }); addEventListener('resize', () => { if (!world3d) { words.measure(); hold(); } });
 
+window.clubFlat = () => { if (!world3d) doc.classList.add('nogl'); return true; };
 async function start() {
   const canvas = document.querySelector('#stage canvas'); const t0 = performance.now(), log = []; const lap = (n) => { log.push(n + ' ' + Math.round(performance.now() - t0)); };
   await Promise.all(['400 16px "Inter Variable"', '700 16px "Inter Variable"', '600 30px "Fraunces Variable"'].map((f) => document.fonts.load(f))); lap('fonts');
@@ -26,9 +28,9 @@ async function start() {
   let pic; try { pic = new Picture(canvas, { phone: small }); if (!pic.renderer.capabilities.isWebGL2) throw 0; } catch { doc.classList.add('nogl'); return; }
   make.taps = small ? 8 : 18; const T = paintSurfaces(pic.renderer, small); G.uNoise.value = T.noise; lap('paint'); const real = loadReal(); await wait();
   const M = makeMaterials(T); const world = new World(pic, M, small); await world.build(); lap('world'); await wait();
-  await real; const sh = sheet(Math.min(3, Math.max(1.5, (tall() ? 300 : (innerHeight * 0.72) / 2.1667) / LW * pic.ratio * 1.35))); const tex = new THREE.CanvasTexture(sh.canvas); tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; const phone = buildPhone(M, tex, -0.6); world.setPhone(phone);
-  world.state(0); pic.lens(40, 0, 0); pic.scene.environment = G.uEnvB.value = world.skyLight(); world.sun(new THREE.Vector3(2, 8, -3), new THREE.Vector3(2, 7.6, -3.7)); pic.renderer.setRenderTarget(pic.main); await pic.renderer.compileAsync(pic.scene, pic.camera); lap('shaders'); await wait();
-  const wide = cameraPath(WIDE), high = cameraPath(TALL); world.takeProbes(PROBES); lap('probes'); await wait(); const shots = await takePictures(pic, world, wide); if (window.DEBUG) window.SHOTS = shots; lap('pictures');
+  await real; if (window.clubLate) return; const sh = sheet(Math.min(3, Math.max(1.5, (tall() ? 300 : (innerHeight * 0.72) / 2.1667) / LW * pic.ratio * 1.35))); const tex = new THREE.CanvasTexture(sh.canvas); tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; const phone = buildPhone(M, tex, -0.6); world.setPhone(phone);
+  world.state(0); pic.lens(40, 0, 0); pic.scene.environment = G.uEnvB.value = world.skyLight(); world.sun(new THREE.Vector3(2, 8, -3), new THREE.Vector3(2, 7.6, -3.7)); pic.renderer.setRenderTarget(pic.main); await pic.renderer.compileAsync(pic.scene, pic.camera); lap('shaders'); await wait(); if (window.clubLate) return;
+  const wide = cameraPath(WIDE), high = cameraPath(TALL); world.takeProbes(PROBES); lap('probes'); await wait(); const shots = await takePictures(pic, world, wide); if (window.DEBUG) window.SHOTS = shots; lap('pictures'); if (window.clubLate) return;
    const calm = curve(CALM, (k) => k.y), deep = curve(DEPTH, (k) => k.y), reach = curve(REACH, (k) => k.y), over = curve(CALM_TALL, (k) => k.y), side = curve(SIDE, (k) => k.y); const cam = { pos: new THREE.Vector3(), at: new THREE.Vector3() }; let isTall;
   // on the phone page the words stand over the phone: where they need more room (small screens, large type), the picture gives way
   let yieldBy = () => 0, seen0 = new Array(12).fill(2622); const top = new THREE.Vector3(), low = new THREE.Vector3(); // seen0: per section, how many rows of the phone's 2622 the window shows
@@ -55,6 +57,6 @@ async function start() {
     const [name, st] = words.screen(p, now - born, { shots, tall: isTall, seen: seen0 }); if (sh.draw(name, st)) tex.needsUpdate = true; phone.glass.material.uniforms.uK.value = 0.35; phone.surface.uLight.value = 0.95 / world.h.expo; if (!warm) words.show(p); const c = words.calm(); if (c.at) b.uWords.value.set(...c.at); b.uWordsK.value = Math.min(1, c.k * 2.5); b.uSoft.value.set(isTall ? 0.2 : 0.17, isTall ? 0.09 : 0.24); pic.render();
   }
   { const at = p; warm = true; /* the words stand still meanwhile */ for (const q of [1.3, 1.86, 2.1, 2.5, 2.85, 3.3, 3.8, 4.2, 4.5, 4.8, 5.3, 6.1, 6.6, 7.4, 8.5, 9.4, 10.1, 10.45, 10.7, 11.3]) { p = q; draw(performance.now()); await wait(); } p = at; warm = false; lap('every place seen once'); } // behind the loading screen, so that nothing is made ready in the middle of a scroll
-  world3d = true; words.hold(reduced); if (reduced) p = stopAt(p); draw(performance.now()); lap('first'); doc.classList.add('ready'); if (window.DEBUG) console.warn(log.join(' | ') + ' | ' + JSON.stringify(pic.renderer.info.render) + ' prog ' + pic.renderer.info.programs.length + ' ' + words.anchors()); requestAnimationFrame(tick);
+  if (window.clubLate) return; world3d = true; words.hold(reduced); if (reduced) p = stopAt(p); draw(performance.now()); lap('first'); doc.classList.add('ready'); if (window.DEBUG) console.warn(log.join(' | ') + ' | ' + JSON.stringify(pic.renderer.info.render) + ' prog ' + pic.renderer.info.programs.length + ' ' + words.anchors()); requestAnimationFrame(tick);
 }
 start();

@@ -31,7 +31,7 @@ export default async function StoryLayout({ children, params }: Readonly<Props &
           <link key={href} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={href} />
         ))}
         {light.map((href) => (
-          <link key={href} rel="preload" as="fetch" crossOrigin="anonymous" href={href} />
+          <link key={href} rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="low" href={href} />
         ))}
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </head>

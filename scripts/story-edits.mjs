@@ -33,6 +33,12 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  *   as their pictures need; there are none then, and their empty frame would only tint the first screen.
  * early: styles for the time until the story's code runs. Nothing may be wider than the screen then: a phone would make
  *   the whole page wider, with the loading screen and the cookie question on it.
+ * changes: [file, [what stands there, what we put], …]. In all four, "too late": when the loading screen has given up after
+ *   30 seconds (scripts/story-build.mjs), the reader has a page, and that page stays. If the story's code is there by then,
+ *   clubFlat() shows the story's own page of still pictures, and its world is not built any more. If the code comes only
+ *   later (clubLate), it does nothing but the form: "await new Promise(() => {})" ends it there.
+ * light: only hosts-corridor, whose baked light is 3 MB: the sets one sees first. The page opens when their light is there;
+ *   the others get theirs while one reads. On a fast line all are there before it opens.
  */
 export const STORIES = {
   'day-street': {
@@ -42,6 +48,13 @@ export const STORIES = {
       ["f?.addEventListener('submit', (e) => {", "f?.addEventListener('submit', async (e) => {"],
       ['if (bad) { say(bad); el.focus(); return; } say(null);', 'if (bad) { say(bad); el.focus(); return; } say(null); if (!(await take(f, v))) return;']],
     skip: ['src/show.js', ["document.querySelector('#mail').focus({ preventScroll: true });", "arrive(document.querySelector('#mail'));"]],
+    changes: [['main.js',
+      ['const doc = document.documentElement;', 'if (window.clubLate) { form(); await new Promise(() => {}); }\nconst doc = document.documentElement;'],
+      ['async function start() {', "window.clubFlat = () => { if (!world3d) doc.classList.add('nogl'); return true; };\nasync function start() {"],
+      ['await real; const sh', 'await real; if (window.clubLate) return; const sh'],
+      ["lap('shaders'); await wait();", "lap('shaders'); await wait(); if (window.clubLate) return;"],
+      ["lap('pictures');", "lap('pictures'); if (window.clubLate) return;"],
+      ['world3d = true; words.hold(reduced);', 'if (window.clubLate) return; world3d = true; words.hold(reduced);']]],
     without: [
       ['There’s no date yet: leave your email and we’ll write when it opens.', 'There’s no date yet.'],
       ['The Club isn’t open yet. Leave your email and we’ll write to you when it is.', OPENS],
@@ -53,6 +66,15 @@ export const STORIES = {
     form: ['story/form.js',
       ["f.addEventListener('submit', (e) => {", "f.addEventListener('submit', async (e) => {"],
       ['if (r) return i.focus();', 'if (r) return i.focus(); if (!(await take(f, i.value))) return;']],
+    changes: [
+      ['main.js', ['form(); start();', 'form(); if (window.clubLate) await new Promise(() => {}); start();']],
+      /* On a phone the cream card and the bright table pass under the words here: one text goes before, the next comes after. */
+      ['index.html',
+        ['data-in="-0.005" data-out="0.515"', 'data-in="-0.005" data-out="0.515" data-tall="-0.005 0.465"'],
+        ['data-in="0.545" data-out="0.965"', 'data-in="0.545" data-out="0.965" data-tall="0.575 0.965"']],
+      /* The answers and the form are hidden by the stage; without it they have to be seen again. */
+      ['story/run.js', ['dead = true; snd.flat(); flat(); };', "dead = true; snd.flat(); flat(); for (const e of [stage.answers, stage.form]) e.style.opacity = ''; }; window.clubFlat = () => { if (!root.classList.contains('ready')) give(); return true; };"]],
+    ],
     without: [
       ['There’s no launch date yet. Leave your email and we’ll write when it opens.', 'There’s no launch date yet.'],
       ['The Club isn’t open yet. Leave your email and we’ll write to you when it is.', OPENS],
@@ -66,6 +88,13 @@ export const STORIES = {
       ["f.addEventListener('submit', (e) => {", "f.addEventListener('submit', async (e) => {"],
       ['if (!r.ok) { say(r); input.focus(); return; } clear();', 'if (!r.ok) { say(r); input.focus(); return; } clear(); if (!(await take(f, r.ok))) return;']],
     skip: ['story/story.js', ["document.getElementById('email').focus({ preventScroll: true });", "arrive(document.getElementById('email'));"]],
+    changes: [
+      ['main.js',
+        ['form(); const snd', 'form(); if (window.clubLate) await new Promise(() => {}); const snd'],
+        ["  root.classList.add('live');\n", "  root.classList.add('live');\n  window.clubFlat = () => { if (root.classList.contains('on')) return true; root.classList.remove('live'); root.classList.add('flat'); document.getElementById('track').style.height = ''; snd.flat(); import('./story/flat.js').then(({ flat }) => flat()); return true; };\n"],
+        ['await story(world,', 'if (window.clubLate) return; await story(world,']],
+      ['story/story.js', ["await world.ready(); lap('pictures loaded');", "await world.ready(); lap('pictures loaded'); if (window.clubLate) return;"]],
+    ],
     without: [
       ['Not open yet: join the waitlist.', 'Not open yet.'],
       ['There’s no launch date yet. Leave your email and we’ll write when it opens.', 'There’s no launch date yet.'],
@@ -78,6 +107,30 @@ export const STORIES = {
     form: ['form.js',
       ["form.addEventListener('submit', (e) => {", "form.addEventListener('submit', async (e) => {"],
       ['if (r.ok) { clear();', 'if (r.ok) { clear(); if (!(await take(form, r.ok))) return;']],
+    light: ['hostel', 'you', 'perch'],
+    changes: [
+      ['main.js',
+        ['const APP = {', "if (window.clubLate) { waitlist(document.querySelector('#waitlist')); await new Promise(() => {}); }\nconst APP = {"],
+        ["import { PLACE, FL, bayX }", "import { firstLight, giveUp } from './world/index.js'; import { PLACE, FL, bayX }"],
+        ['[n, picture(src).then(', "[n, (n === 'messages' || list0 || calm ? picture(src) : firstLight.then(() => picture(src))).then("],
+        ['const st = new Stage(r, { small, pics }); await st.build(); await st.warm();', 'if (window.clubLate) return; const st = new Stage(r, { small, pics }); await st.build(); if (window.clubLate) return; await st.warm(); if (window.clubLate) return;'],
+        ["root.classList.add('live'); describe(root);", "root.classList.add('live'); describe(root); st.relight().then((ok) => { fresh ||= ok; });"],
+        ['function flat() {', "window.clubFlat = () => { if (!root.matches('.live,.flat')) { giveUp(); flat(); } return true; };\nfunction flat() {"],
+        ['start().catch((e) => {', 'start().catch((e) => { if (window.clubLate) return;']],
+      ['world/index.js',
+        ['const inflate = ', "const FIRST = /*FIRST*/[]; let lit; /** the light of what one sees first is there */ export const firstLight = new Promise((ok) => { lit = ok; }); const stop = new AbortController(); export const giveUp = () => stop.abort();\nconst inflate = "],
+        ['const lights = {}; await Promise.all(Object.entries(this.light).map(async', 'const lights = {}, later = [], bring = (now) => Promise.all(Object.entries(this.light).filter(([n]) => FIRST.includes(n) === now).map(async'],
+        ['lights[n] = o; }));', 'lights[n] = o; })), t0 = performance.now(), paper = new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = crease; }); await Promise.all([bring(true), paper]); lit(); const rest = bring(false).then(() => true, () => false); if (performance.now() - t0 < 3000) await Promise.race([rest, new Promise((ok) => setTimeout(ok, 1500))]);'],
+        ['const im = await new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = crease; }), t =', 'const im = await paper, t ='],
+        ["if (L && !MATS[name].noBake) { for (let v = 0; v < n; v++) for (let c = 0; c < 4; c++) { a0[v * 4 + c] = L[(off + v) * 8 + c]; a1[v * 4 + c] = L[(off + v) * 8 + 4 + c]; } off += n; } else { a0.fill(80); a1.fill(80); }\n        if (name === 'shirt') healSeams(geo, [a0, a1]);",
+         "const at = off, lay = (L) => { for (let v = 0; v < n; v++) for (let c = 0; c < 4; c++) { a0[v * 4 + c] = L[(at + v) * 8 + c]; a1[v * 4 + c] = L[(at + v) * 8 + 4 + c]; } if (name === 'shirt') healSeams(geo, [a0, a1]); };\n        if (!B || MATS[name].noBake) { a0.fill(80); a1.fill(80); } else { off += n; if (L) lay(L); else { a0.fill(80); a1.fill(80); later.push(() => { lay(lights[S.name]); geo.attributes.aG0.needsUpdate = geo.attributes.aG1.needsUpdate = true; }); } }"],
+        ['    this.extras();\n  }', '    /** The light that was not there when the page opened. True when something has changed. */\n    this.relight = async () => { if (!later.length || !(await rest)) return false; for (const put of later) { put(); await yieldNow(); } return true; };\n    this.extras();\n  }']],
+      ['scene.js',
+        ["const O = ['hostel', 'town', 'trees'];", "this.env = env; const O = ['hostel', 'town', 'trees'];"],
+        ['  // lights and visible things for one view at time t\n', "  // the rest of the light has come: the two reflections that show rooms without it are taken again\n  async relight() { const w = this.w; if (!(await w.relight())) return false; const { A, still, tall, eHer, eLane } = this; this.A = {}; this.still = true; this.tall = false; this.eHer = this.env('hers', 6.2, her(0.2, 1.3, -2.0), ['her']); this.eLane = this.env('lane', 9.7, [LANE[0] - 2.2, 1.4, -1.2], ['kitchen']); for (const n in w.sets) { const e = w.sets[n].env; if (e === eHer) w.setEnv(n, this.eHer); else if (e === eLane) w.setEnv(n, this.eLane); } Object.assign(this, { A, still, tall }); return true; }\n  // lights and visible things for one view at time t\n"]],
+      /* On a small phone "One window is still dark." stopped under the fade of the bar. */
+      ['style.css', ['#waitlist { padding-top: 66px; }', '#waitlist { padding-top: 88px; }']],
+    ],
     without: [
       [' The waitlist is for the opening, not for the test: we’ll write to you when The Club opens.', ''],
       ['It’s waiting for you. The Club isn’t open yet: leave your email and we’ll write when it is.', `It’s waiting for you. ${OPENS}`],

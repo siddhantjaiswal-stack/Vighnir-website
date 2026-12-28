@@ -62,7 +62,11 @@ place that stores anything (after a yes: a random id); `card.ts` is the cookie q
 nothing is sent. Whatever changes here changes `/privacy` §16 too.
 
 To compare the designs in PostHog: a funnel from `home_opened` to `home_joined`, without `test = true`, broken down by
-`design`. `visit` and `seen_before` are there only for browsers that have said yes.
+`design`, with **Attribution type: All steps**. PostHog's own choice there is "First touchpoint", and that credits the
+wrong design: a browser that has said yes keeps its id, so somebody who is shown A, comes back, is shown B and joins there
+would count as a join for A. With "All steps" they count as shown both, and as joined only for B. The same goes for every
+saved funnel. (A plain count of `home_joined` and of `home_opened` by `design` is right as it is: every event carries the
+design that was on the screen.) `visit` and `seen_before` are there only for browsers that have said yes.
 
 ## What is where
 
@@ -83,6 +87,13 @@ The build stops when the page has not exactly one `<h1>`, when a link leads nowh
 
 If the story's code does not arrive, the page becomes what a browser without JavaScript gets: no loading screen, the
 plain layout, and words where the form was (`onerror` in `scripts/story-build.mjs`).
+
+If it is only slow, the loading screen gives up after 30 seconds, and what the reader gets then stays: the design's page of
+still pictures when its code is there, otherwise the plain layout, where the code, once it comes, only switches the form on.
+Nothing takes over while somebody reads (`late` in `scripts/story-build.mjs`, `changes` in `scripts/story-edits.mjs`).
+hosts-corridor needs 3 MB of baked light; it opens with the light of what one sees first and brings the rest afterwards.
+
+While the loading screen is there, everything behind it is `inert`, so the keyboard stays with it and the cookie question.
 
 ## Why the story is built beside Next, not by it
 

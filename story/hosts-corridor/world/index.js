@@ -3,27 +3,30 @@ import { Points, BufferGeometry, CustomBlending, OneFactor, ZeroFactor, Scene, G
 import { Kit, mat4 } from './kit.js'; import { SETS } from './sets.js'; import baked from './baked.js'; import { MATS } from './matdefs.js'; import { G, SKY, setUniforms, makeMaterial, noiseTexture } from './materials.js'; import { printSheet, sheetPrint } from './prints.js'; import crease from '../assets/crease.webp'; import { Phone } from '../phone/model.js'; import { WIRE } from './block.js';
 import { TubeGeometry, CatmullRomCurve3 } from 'three'; import { TRACK_X, TRACK_Z, TRACK_A, LAMPS } from './block.js';
 
-const inflate = async (b64) => { const bin = await (await fetch(b64)).arrayBuffer(); return new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); };
+const FIRST = ["hostel","you","perch"]; let lit; /** the light of what one sees first is there */ export const firstLight = new Promise((ok) => { lit = ok; }); const stop = new AbortController(); export const giveUp = () => stop.abort();
+const inflate = async (b64) => { const bin = await (await fetch(b64, { signal: stop.signal })).arrayBuffer(); return new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); };
 const yieldNow = () => new Promise((r) => (globalThis.scheduler?.postTask ? scheduler.postTask(r) : setTimeout(r, 0)));
 // Corners that lie in a seam were baked almost black, and where the seam opens to the eye they show as black dots: they take over the light of the cloth beside them.
 function healSeams(geo, L) { const I = geo.index.array; for (let it = 0; it < 3; it++) for (const A of L) { const B = A.slice(); for (let i = 0; i < I.length; i += 3) for (const [p, q] of [[0, 1], [1, 2], [2, 0]]) { const u = I[i + p] * 4, v = I[i + q] * 4; for (let c = 0; c < 4; c++) { const x = B[v + c] * 0.92, y = B[u + c] * 0.92; if (A[u + c] < x) A[u + c] = x; if (A[v + c] < y) A[v + c] = y; } } } }
 export class World {
   constructor(renderer, small, list = SETS, light = baked) { this.list = list; this.light = light; this.r = renderer; this.small = small; this.scene = new Scene(); this.scene.matrixWorldAutoUpdate = false; this.sets = {}; this.phones = {}; this.pm = new PMREMGenerator(renderer); this.env0 = this.pm.fromScene(new Scene(), 0, 0.1, 10, { size: 256 }).texture; }
   async build(step) {
-    const lights = {}; await Promise.all(Object.entries(this.light).map(async ([n, b]) => { const p = await inflate(b.data), o = new Uint8Array(b.n * 8); for (let c = 0; c < 8; c++) { let last = 0; for (let v = 0; v < b.n; v++) { last = (last + p[c * b.n + v]) & 255; o[v * 8 + c] = last; } } lights[n] = o; }));
+    const lights = {}, later = [], bring = (now) => Promise.all(Object.entries(this.light).filter(([n]) => FIRST.includes(n) === now).map(async ([n, b]) => { const p = await inflate(b.data), o = new Uint8Array(b.n * 8); for (let c = 0; c < 8; c++) { let last = 0; for (let v = 0; v < b.n; v++) { last = (last + p[c * b.n + v]) & 255; o[v * 8 + c] = last; } } lights[n] = o; })), t0 = performance.now(), paper = new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = crease; }); await Promise.all([bring(true), paper]); lit(); const rest = bring(false).then(() => true, () => false); if (performance.now() - t0 < 3000) await Promise.race([rest, new Promise((ok) => setTimeout(ok, 1500))]);
     G.uNoise.value = noiseTexture(this.small ? 256 : 512); const tx = (cv, srgb, rep) => { const t = new CanvasTexture(cv); t.colorSpace = srgb ? SRGBColorSpace : NoColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = RepeatWrapping; return t; }; G.uPrint.value = tx(printSheet(this.small ? 1536 : 2048), true); G.uSheet.value = tx(sheetPrint(), false, true); await yieldNow();
-    { const im = await new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = crease; }), t = tx(im, false, true); G.uCrease.value = t; }
+    { const im = await paper, t = tx(im, false, true); G.uCrease.value = t; }
     for (const S of this.list) {
       const kit = new Kit(S.seed ?? 1); S.build(kit); const { geos, spots } = kit.finish(), g = new Group(), u = setUniforms(), M = mat4(S.at, [0, S.turn ?? 0, 0]); g.matrixAutoUpdate = false; g.matrix.copy(M); g.matrixWorld.copy(M); const L = lights[S.name], B = this.light[S.name]; let off = 0; const set = { g, u, M, spots, mats: [], meshes: {} };
       if (B && B.order.join() !== Object.keys(geos).filter((n) => !MATS[n].noBake).join()) console.warn('light of', S.name, 'does not fit its form');
       for (const [name, geo] of Object.entries(geos)) {
-        const n = geo.attributes.position.count, a0 = new Uint8Array(n * 4), a1 = new Uint8Array(n * 4); if (L && !MATS[name].noBake) { for (let v = 0; v < n; v++) for (let c = 0; c < 4; c++) { a0[v * 4 + c] = L[(off + v) * 8 + c]; a1[v * 4 + c] = L[(off + v) * 8 + 4 + c]; } off += n; } else { a0.fill(80); a1.fill(80); }
-        if (name === 'shirt') healSeams(geo, [a0, a1]);
+        const n = geo.attributes.position.count, a0 = new Uint8Array(n * 4), a1 = new Uint8Array(n * 4); const at = off, lay = (L) => { for (let v = 0; v < n; v++) for (let c = 0; c < 4; c++) { a0[v * 4 + c] = L[(at + v) * 8 + c]; a1[v * 4 + c] = L[(at + v) * 8 + 4 + c]; } if (name === 'shirt') healSeams(geo, [a0, a1]); };
+        if (!B || MATS[name].noBake) { a0.fill(80); a1.fill(80); } else { off += n; if (L) lay(L); else { a0.fill(80); a1.fill(80); later.push(() => { lay(lights[S.name]); geo.attributes.aG0.needsUpdate = geo.attributes.aG1.needsUpdate = true; }); } }
         geo.setAttribute('aG0', new BufferAttribute(a0, 4, true)); geo.setAttribute('aG1', new BufferAttribute(a1, 4, true)); const c = geo.attributes.color, c8 = new Uint8Array(c.array.length); for (let i = 0; i < c8.length; i++) c8[i] = Math.min(255, Math.sqrt(c.array[i]) * 255); void c8;
         const m = makeMaterial(name, u, this.env0); if (!m) continue; const mesh = new Mesh(geo, m); mesh.matrixAutoUpdate = false; mesh.matrixWorld.copy(M); mesh.name = S.name + '.' + name; if (m.transparent) mesh.renderOrder = 2; g.add(mesh); set.mats.push(m); set.meshes[name] = mesh;
       }
       if (L && off !== B.n) console.warn('light of', S.name, off, 'corners, baked', B.n); this.sets[S.name] = set; this.scene.add(g); g.visible = false; await yieldNow(); step?.();
     }
+    /** The light that was not there when the page opened. True when something has changed. */
+    this.relight = async () => { if (!later.length || !(await rest)) return false; for (const put of later) { put(); await yieldNow(); } return true; };
     this.extras();
   }
   extras() {
