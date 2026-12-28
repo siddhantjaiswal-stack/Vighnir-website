@@ -199,7 +199,7 @@ export default function Technology() {
                 <tr><td>MSG91</td><td>Sends sign-in codes by SMS.</td></tr>
                 <tr><td>Zoho ZeptoMail</td><td>Sends sign-in codes and account emails.</td></tr>
                 <tr><td>Sentry</td><td>Crash reports from the app, only if you switch them on, sent through our own relay.</td></tr>
-                <tr><td>PostHog</td><td>App usage analytics, only if you switch them on, without your name, phone number, email or location.</td></tr>
+                <tr><td>PostHog</td><td>App usage analytics, only if you switch them on, without your name, phone number, email or location. It also counts visits to this website.</td></tr>
                 <tr><td>Cashfree</td><td>Payments and host payouts, when paid sessions open.</td></tr>
                 <tr><td>Google (Firebase and Play)</td><td>Firebase Cloud Messaging delivers Android notifications, Sign in with Google is one of the sign-in options, and Play Integrity checks that the Android app is genuine.</td></tr>
                 <tr><td>Vercel</td><td>Hosts this website.</td></tr>

@@ -122,6 +122,11 @@ export default function PrivacyPolicy() {
                   (<a href="#collect">§3</a>).
                 </li>
                 <li>
+                  <strong>On this website</strong> we count visits. We recognise
+                  your browser when it comes back only if you say yes to that
+                  (<a href="#website">§16</a>).
+                </li>
+                <li>
                   <strong>We do not run ads, and we do not sell your data.</strong>{" "}
                   There is no advertising SDK and no advertising identifier in
                   the app.
@@ -889,6 +894,8 @@ export default function PrivacyPolicy() {
                   face check (needed to finish signing up), when you book a paid
                   voice or video session (which is recorded), and when you switch on
                   an optional feature: contact sync, Nearby or location at signup.
+                  On this website you give it by answering yes to the cookie
+                  question (<a href="#website">§16</a>).
                 </li>
                 <li>
                   <strong>A legal duty.</strong> Some data we must keep because
@@ -917,7 +924,8 @@ export default function PrivacyPolicy() {
                 You can also withdraw the optional parts on their own and keep
                 the account. Delete your contact matches, switch Nearby off,
                 switch Personalised feed, usage analytics or crash reports off, or ask us to remove your photo, your
-                interests or your location.
+                interests or your location. On this website, “Cookie choice” at
+                the foot of every page takes your yes back.
               </p>
             </section>
 
@@ -1097,7 +1105,9 @@ export default function PrivacyPolicy() {
                   <dt>PostHog Inc. (United States)</dt>
                   <dd>
                     Product analytics, as described in <a href="#collect">§3</a>.
-                    Also used on this website (<a href="#website">§16</a>).
+                    Also counts the visits to this website, with a random id for
+                    your browser if you have said yes to that (
+                    <a href="#website">§16</a>).
                   </dd>
                 </div>
                 <div>
@@ -1237,7 +1247,8 @@ export default function PrivacyPolicy() {
                 <div>
                   <dt>Usage analytics</dt>
                   <dd>
-                    <strong>United States</strong> (PostHog).
+                    <strong>United States</strong> (PostHog), from the app and from
+                    this website.
                   </dd>
                 </div>
                 <div>
@@ -1451,7 +1462,7 @@ export default function PrivacyPolicy() {
                   </dd>
                 </div>
                 <div>
-                  <dt>Usage analytics and error reports</dt>
+                  <dt>Usage analytics and error reports from the app</dt>
                   <dd>
                     They exist only if you turned usage analytics or crash
                     reports on. They carry only an internal account id, with no
@@ -1461,6 +1472,18 @@ export default function PrivacyPolicy() {
                     too, write to{" "}
                     <a href={`mailto:${LEGAL.privacyEmail}`}>{LEGAL.privacyEmail}</a>
                     {" "}and we will delete them.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Measuring on this website</dt>
+                  <dd>
+                    In your browser: your answer to the cookie question and, after
+                    a yes, the random id, for six months from your answer. A yes
+                    you take back is removed at once. At PostHog: the counted
+                    visits, without your name, email or IP address, until we delete
+                    them or PostHog’s own storage time ends. Taking your yes back
+                    does not remove them there; <a href="#website">§16</a> says how
+                    to have them erased.
                   </dd>
                 </div>
                 <div>
@@ -1713,22 +1736,99 @@ export default function PrivacyPolicy() {
             <section id="website">
               <h2>16. This website</h2>
               <p>
-                vighnir.com uses Vercel Web Analytics and Vercel Speed Insights in
-                their default configuration, to count page views and measure how
-                quickly pages load. These are cookieless and aggregate. We do not
-                use advertising cookies, we do not track you across other sites,
-                and we do not build a profile of you from this website.
+                This website has <strong>no advertising and no advertising
+                cookies</strong>. We do not follow you to other websites or apps,
+                and we give nothing from here to anyone who would.
               </p>
               <p>
-                vighnir.com also sends page views to PostHog Inc. (United
-                States), to show us how many people visit and which sites send
-                them. This is set up without cookies: nothing is stored on your
-                device, so the site cannot recognise you from one visit to the
-                next, and we do not identify you. PostHog receives the page
-                address, the site that referred you, and your browser and device
-                type. Your IP address is discarded and not used to locate you. If
-                your browser sends a “Do Not Track” signal, nothing is sent.
+                Our <strong>home page has four designs</strong>. Each time you open
+                it, one of them is chosen at random. The choice has nothing to do
+                with who you are. We want to see which design brings more people to
+                the waitlist, so we measure what happens on it.
               </p>
+
+              <h3>What we count for everyone</h3>
+              <p>
+                Vercel, which hosts this website, counts page views and measures how
+                quickly pages load (Vercel Web Analytics and Speed Insights in their
+                default configuration). These work without cookies and give us totals.
+              </p>
+              <p>
+                PostHog Inc. (United States) receives the address of the page you
+                open, without anything that stands behind a “?” in it; the website
+                you came from; the name of the campaign, if the link you followed
+                carries one; and your browser, its language, your kind of device and
+                the size of its screen. From the home page it also receives which
+                design you saw, whether you entered with sound, which scenes you
+                reached, which of our links you pressed, that you saw the waitlist
+                form, began to fill it in, joined or got an error, and how long you
+                stayed.
+              </p>
+              <p>
+                It never receives your email address or anything you type. Your IP
+                address is discarded and not used to locate you. Without a yes from
+                you, <strong>nothing is stored on your device</strong> for this. The
+                visit has a random number that exists only while the page is open, so
+                we cannot recognise you the next time.
+              </p>
+
+              <h3>What your yes adds</h3>
+              <p>
+                With the home page comes a question: may we recognise this browser
+                when it comes back? If you say <strong>yes</strong>, your browser
+                keeps a random id, and PostHog receives it with what is listed above,
+                for the visit in which you say yes and for later visits to any page of
+                this website, together with how many times you have opened the home
+                page and which designs you have seen. So we can see, for example, that
+                someone came back twice before joining. The id is not linked to your
+                name, your email address, the waitlist or an account in the app. Say
+                yes only if you are 18 or over.
+              </p>
+              <p>
+                If you say <strong>no</strong>, we keep only that answer, so that we
+                do not ask at every visit. If you do not answer, nothing is kept. The
+                website works the same whatever you say.
+              </p>
+
+              <h3>What is kept in your browser</h3>
+              <dl className="legal-dl">
+                <div>
+                  <dt>club-cookie-choice</dt>
+                  <dd>
+                    Your answer to that question and, after a yes, the random id, the
+                    number of times you opened the home page and the designs you were
+                    shown. It is in your browser’s local storage, which works like a
+                    cookie but is not sent along with every request. Only this website
+                    can read it. It counts for six months from your answer; after that
+                    it is removed at your next visit and we ask again.
+                  </dd>
+                </div>
+                <div>
+                  <dt>the-club-sound</dt>
+                  <dd>
+                    Only if you switch the sound of the home page on: that you did.
+                    It is not used for measuring and is gone when you close the tab.
+                  </dd>
+                </div>
+              </dl>
+
+              <h3>How to change your answer</h3>
+              <p>
+                Press <strong>“Cookie choice”</strong> at the foot of any page. If you
+                take a yes back, the id is removed from your browser at once, and
+                nothing connects later visits with earlier ones. What PostHog has
+                already received stays there under the old id. To have that erased,
+                note the id that “Cookie choice” shows you before you take your yes
+                back, and send it to{" "}
+                <a href={`mailto:${LEGAL.privacyEmail}`}>{LEGAL.privacyEmail}</a>.
+              </p>
+              <p>
+                If your browser sends a <strong>“Do Not Track”</strong> or{" "}
+                <strong>“Global Privacy Control”</strong> signal, we do not ask, we keep
+                nothing for measuring, and nothing is sent to PostHog.
+              </p>
+
+              <h3>If you write to us</h3>
               <p>
                 If you email us from the address on this site, we hold that email
                 in our mailbox for as long as we need it to deal with what you
