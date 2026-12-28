@@ -51,14 +51,15 @@ let waiting: { name: string; properties: Record<string, unknown>; at: Date }[] =
 
 /** One event. now: send it at once (the conversion). leaving: the page may be gone in a moment, so with a beacon. */
 export function track<N extends keyof Events>(name: N, properties: Events[N], how?: "now" | "leaving"): void {
-  const all = { ...properties, ...common };
   if (posthog) {
+    const all = { ...properties, ...common };
     /* Without options the library collects events for three seconds, and sends them when the page goes. */
     if (how) posthog.capture(name, all, { send_instantly: true, ...(how === "leaving" && { transport: "sendBeacon" as const }) });
     else posthog.capture(name, all);
     return;
   }
-  waiting.push({ name, properties: all, at: new Date() });
+  /* "common" is added when it is sent: a yes that is taken back until then leaves nothing behind. */
+  waiting.push({ name, properties, at: new Date() });
   if (how === "leaving") goodbye();
 }
 
@@ -98,10 +99,10 @@ export async function load(): Promise<void> {
   });
   library.register(common);
   posthog = library;
-  for (const { name, properties, at } of waiting) library.capture(name, properties, { timestamp: at });
+  for (const { name, properties, at } of waiting) library.capture(name, { ...properties, ...common }, { timestamp: at });
   waiting = [];
 
-  /* A no after a yes: the rest of this page is somebody new. A yes keeps the id the page has already. */
+  /* A yes was taken back, here or in another tab: the rest of this page is somebody new. Every other answer keeps the id. */
   addEventListener(CHANGED, () => {
     const { id } = visitor();
     if (library.get_distinct_id() === id) return;
@@ -123,7 +124,7 @@ function goodbye(): void {
   const events = waiting.map(({ name, properties, at }) => ({
     event: name,
     timestamp: at.toISOString(),
-    properties: { ...properties, token: KEY, distinct_id: id, $device_id: id, $process_person_profile: false, $lib: "web", $host: location.host, $pathname: location.pathname, $current_url: location.origin + location.pathname },
+    properties: { ...properties, ...common, token: KEY, distinct_id: id, $device_id: id, $process_person_profile: false, $lib: "web", $host: location.host, $pathname: location.pathname, $current_url: location.origin + location.pathname },
   }));
   waiting = [];
   const data = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(events))));
