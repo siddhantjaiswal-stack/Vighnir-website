@@ -1,29 +1,62 @@
-# The home page is a story
+# The home page is a story, and one of four
 
-`/` shows one story design: words from the server, and behind them a 3D scene that follows the scroll. The other
-pages are the normal site. They have two separate root layouts (`app/(story)` and `app/(site)`), so going from one to
-the other loads the page anew and no style of one reaches the other. An unknown address belongs
-to neither, so `app/global-not-found.tsx` is the whole 404 page, built from the site's layout.
+`/` shows one of the designs named in `story/which.mjs`, chosen anew at every visit: words from the server, and behind
+them a 3D scene that follows the scroll. The other pages are the normal site. They have two separate root layouts
+(`app/(story)` and `app/(site)`), so going from one to the other loads the page anew and no style of one reaches the
+other. An unknown address belongs to neither, so `app/global-not-found.tsx` is the whole 404 page, built from the site's
+layout.
 
-## Show another story
+`/?design=day-things` shows that one, for us: its events carry `test: true`.
 
-One word in one place: `story/which.mjs`. The whole swap, for example from `day-street` to `hosts-table`:
+## Take a design, or take it again
 
 ```bash
-git rm -rq story/day-street                                   # the one no longer shown
 node scripts/story-take.mjs hosts-table <folder of the designs>
-# write "hosts-table" into story/which.mjs
 npm run build && npx next start
 git add -A story && git commit                                # the sounds in story/sound/out are part of it
 ```
 
+A new one also gets its name in `story/which.mjs` and its lines in `scripts/story-edits.mjs`. One that is no longer
+shown: take its name out of `which.mjs`, `git rm -rq story/<id>`, and take any other once more, which removes the shared
+files nobody uses now.
+
+`story-take` copies only the files the page really reads, applies `scripts/story-edits.mjs` and looks after the shared
+files. Look at `git diff` afterwards. If it stops with "found 0 times", a sentence it edits has changed in the design, or
+the page has another number of scenes: correct those lines in `story-edits.mjs`. Do not take while somebody is still
+writing in the folder of the designs.
+
 To be sure that nothing is missing in git, build what is committed: `git archive HEAD | tar -x -C <empty folder>`, then
 `npm ci && npm run build` there.
 
-`story-take` copies only the files the page really reads, applies `scripts/story-edits.mjs` and removes shared files
-nobody uses any more. After a design was repaired: run the same `story-take` line again and look at `git diff`. If it
-stops with "found 0 times", a sentence it edits has changed in the design: correct that line in `story-edits.mjs`.
-`STORY=<id> npm run build` tries another story that lies here without touching `which.mjs`.
+## One of four: how it is chosen
+
+`middleware.ts` answers `/`: it draws a design and hands out that design's page, `/home/<design>`, which was rendered at
+build time. The address in the browser stays `/`, and there is no flash, because the browser never sees another page.
+
+| | (a) middleware and four static pages, what we do | (b) one page rendered at every visit |
+|---|---|---|
+| what runs per visit | a few lines that draw a number (under 1 ms) and no rendering | the whole page, about 100 KB of HTML |
+| where, for somebody in India | in the Vercel region nearest to them, and the page comes from the cache there | in the one region the project's functions run in; the first visit after a pause also waits for the start |
+| Vercel's free plan | 1 invocation of the 1,000,000 a month, next to nothing of the 4 hours of CPU | the same invocation, much more CPU, and every page also counts as Fast Origin Transfer (10 GB a month) |
+| what is cached | `/home/<design>` inside Vercel until the next deployment; the story's files in the browser for good | only the files |
+
+(A third way, choosing in the browser, was out from the start: it means a flash, or the code of more than one design.)
+Never cached is the answer for `/` (`private, no-store`): otherwise a browser, or anything in between, would show one
+design again and again. `/home/<design>` itself is not for visitors: opened by hand it leads to `/?design=<design>`, says
+`noindex`, and is not in the sitemap. For search engines there is one page with one title, description and canonical
+(`lib/meta.ts`), and they get a random design like everybody.
+
+## What is measured
+
+`lib/measure/`: `events.ts` is the whole list of events and properties, with a remark for each; `choice.ts` is the only
+place that stores anything (after a yes: a random id); `card.ts` is the cookie question; `home.ts` watches the page;
+`index.ts` talks to PostHog. The question stands in the page right after the loading screen (`ask.ts`, bundled by
+`story-build`), so a new take keeps it. A design needs nothing for this: `story-take` gives every scene its name
+(`data-scene`) and the foot its "Cookie choice". Without `NEXT_PUBLIC_POSTHOG_KEY` at build time nothing is asked and
+nothing is sent. Whatever changes here changes `/privacy` §16 too.
+
+To compare the designs in PostHog: a funnel from `home_opened` to `home_joined`, without `test = true`, broken down by
+`design`. `visit` and `seen_before` are there only for browsers that have said yes.
 
 ## What is where
 
@@ -34,12 +67,13 @@ stops with "found 0 times", a sentence it edits has changed in the design: corre
 | `story/sound/`, `story/fonts/`, `story/assets/` | shared parts, also copies |
 | `story/shared/waitlist.ts` | the waitlist: the check by Cloudflare, the request, every honest message. Ours, edited here |
 | `story/shared/arrive.ts` | where the keyboard goes after "Skip to the end": into the field, or without one to the last heading. Ours, edited here |
-| `scripts/story-edits.mjs` | what is changed in a design: consent sentence, "18+", texts without the form, missing links of the foot |
-| `scripts/story-build.mjs` | runs before `next build` and `next dev`; makes `public/story/a/*` and `.story/page.json` (both not in git) |
-| `lib/story.ts`, `app/(story)/` | put the words, styles, title and description into the page |
+| `scripts/story-edits.mjs` | what is changed in a design: consent sentence, "18+", the names of the scenes, texts without the form, missing links of the foot |
+| `scripts/story-build.mjs` | runs before `next build` and `next dev`; makes `public/story/a/*` and `.story/<id>.json` for every design in `which.mjs` (both not in git) |
+| `middleware.ts` | chooses the design |
+| `lib/story.ts`, `app/(story)/home/[design]/` | put the words and styles of each design into its page |
 
 The build stops when the page has not exactly one `<h1>`, when a link leads nowhere, when the foot lacks a link of
-`components/SiteFooter.tsx` or the company's details, or when the page speaks of the waitlist while there is none.
+`components/SiteFooter.tsx`, "Cookie choice" or the company's details, or when the page speaks of the waitlist while there is none.
 
 If the story's code does not arrive, the page becomes what a browser without JavaScript gets: no loading screen, the
 plain layout, and words where the form was (`onerror` in `scripts/story-build.mjs`).
