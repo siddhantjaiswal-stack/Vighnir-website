@@ -1,4 +1,3 @@
-// Written by sound/pack.mjs, do not change by hand. 138 sounds.
 import { mount } from '../mount.js';
 import map, { stops } from '../map-day-street.js';
 import aapp_message from '../app/app-message.m4a';

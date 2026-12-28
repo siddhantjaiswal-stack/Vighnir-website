@@ -1,5 +1,4 @@
 // The app, redrawn in today's look on a 360 x 780 sheet: black ground, clear glass with a light rim, lilac marks, Inter.
-// Every function draws one state. What is redrawn here, and from which real screen, stands in NOTES.md.
 export const LW = 360, LH = 780;
 const LILAC = '#D9CEFF', DIM = '#A6A5AF', INK = '#FFFFFF', VIO = '#7E6FEA';
 let g, S = 2;

@@ -1,4 +1,3 @@
-// The held pictures (stills/): taken from the world itself by `node story/day-street/plates.mjs`.
 import { PLATES } from './plates.list.js';
 export function plates(tall) {
   const img = [...document.querySelectorAll('.plates img')]; let now = '', top = 0; const src = (p) => { const e = PLATES.find((x) => x.p === p) ?? PLATES[0]; return e && (tall() ? e.t : e.w); };

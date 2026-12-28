@@ -1,4 +1,3 @@
-// What is heard where in day-street. Written by sound/tools/score.py from make/more/score.json (FULL-SCORE.md): change it there, not here.
 // Levels in dB against levels.js, null = silent; two points at one place are a step.
 /** The quiet thread of music between the scenes. false = the page without it; nothing else depends on it. */
 export const MUSIC = true;

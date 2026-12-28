@@ -56,6 +56,8 @@ const moved = new Map(files.map((f) => [f, place(f)]).filter(([, to]) => to));
 
 /* 2. Their text, with the paths as they are here and without remarks that only concern the workshop. */
 const INTERNAL = /\bowner(?:’s|'s)? (?:order|takes|asked|said|wants)\b|\bIn (?:this|the) mock\b/i;
+/* A whole-line remark that names a tool or a note of the workshop goes too: none of those files is here. */
+const WORKSHOP = /\.(?:py|md)\b|\bsound\/(?:tools\/|pack\.mjs)|\bmake\/|\bnode mocks\//;
 const text = (file) => {
   const to = moved.get(file);
   return wired(file)
@@ -66,7 +68,7 @@ const text = (file) => {
       return open + (rel.startsWith('.') ? rel : `./${rel}`);
     })
     .replace(/\/\*(?:(?!\*\/)[\s\S])*\*\//g, (c) => (INTERNAL.test(c) ? '' : c))
-    .replace(/^\/\/.*\n/gm, (c) => (INTERNAL.test(c) ? '' : c))
+    .replace(/^\/\/.*\n/gm, (c) => (INTERNAL.test(c) || WORKSHOP.test(c) ? '' : c))
     .replaceAll('mocks/', 'story/');
 };
 const out = new Map();
