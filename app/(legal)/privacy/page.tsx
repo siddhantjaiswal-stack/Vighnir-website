@@ -86,7 +86,14 @@ export default function PrivacyPolicy() {
                 <p>
                   The Club has <strong>not yet been released</strong> on the App
                   Store or Google Play. This policy takes effect with its first
-                  release. It describes the app as it is built for that release:
+                  release.{" "}
+                  {process.env.NEXT_PUBLIC_WAITLIST_TURNSTILE_SITE_KEY?.trim() && (
+                    <>
+                      The parts about this website, the waitlist included (
+                      <a href="#waitlist">§16</a>), apply now.{" "}
+                    </>
+                  )}
+                  It describes the app as it is built for that release:
                   posts and Minis, messages, The Floor, Nearby, voice and video
                   calls, and paid bookings with hosts. Where something is decided
                   but not switched on, it is listed in <a href="#not-yet">§17</a>.
