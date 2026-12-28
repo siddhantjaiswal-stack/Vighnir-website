@@ -73,10 +73,13 @@ const out = new Map();
 for (const [file, to] of moved) out.set(to, ['.js', '.css', '.json', '.glsl', '.svg'].includes(extname(file)) ? text(file) : readFileSync(file));
 
 /* 3. The page, the form and the foot. */
-const [formFile, ...changes] = STORIES[id].form;
-let form = out.get(`${id}/${formFile}`);
-for (const [a, b] of changes) form = swap(form, a, () => b, `${id}/${formFile}`);
-out.set(`${id}/${formFile}`, `import { take } from '${relative(dirname(`${id}/${formFile}`), 'shared/waitlist.ts')}';\n${form}`);
+const uses = (name, shared, [file, ...changes]) => {
+  const at = `${id}/${file}`;
+  const code = changes.reduce((t, [a, b]) => swap(t, a, () => b, at), out.get(at));
+  out.set(at, `import { ${name} } from '${relative(dirname(at), shared)}';\n${code}`);
+};
+uses('take', 'shared/waitlist.ts', STORIES[id].form);
+if (STORIES[id].skip) uses('arrive', 'shared/arrive.ts', STORIES[id].skip);
 out.set(`${id}/index.html`, editFoot(editPage(readFileSync(join(design, 'index.html'), 'utf8'), id), id));
 
 /* hosts-corridor carries its baked light as text inside the code (3 MB). Here it is files of their own. */

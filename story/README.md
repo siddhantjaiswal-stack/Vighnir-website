@@ -13,7 +13,11 @@ git rm -rq story/day-street                                   # the one no longe
 node scripts/story-take.mjs hosts-table <folder of the designs>
 # write "hosts-table" into story/which.mjs
 npm run build && npx next start
+git add -A story && git commit                                # the sounds in story/sound/out are part of it
 ```
+
+To be sure that nothing is missing in git, build what is committed: `git archive HEAD | tar -x -C <empty folder>`, then
+`npm ci && npm run build` there.
 
 `story-take` copies only the files the page really reads, applies `scripts/story-edits.mjs` and removes shared files
 nobody uses any more. After a design was repaired: run the same `story-take` line again and look at `git diff`. If it
@@ -28,6 +32,7 @@ stops with "found 0 times", a sentence it edits has changed in the design: corre
 | `story/veil/` | the loading screen, "Enter with sound / without sound" |
 | `story/sound/`, `story/fonts/`, `story/assets/` | shared parts, also copies |
 | `story/shared/waitlist.ts` | the waitlist: the check by Cloudflare, the request, every honest message. Ours, edited here |
+| `story/shared/arrive.ts` | where the keyboard goes after "Skip to the end": into the field, or without one to the last heading. Ours, edited here |
 | `scripts/story-edits.mjs` | what is changed in a design: consent sentence, "18+", texts without the form, missing links of the foot |
 | `scripts/story-build.mjs` | runs before `next build` and `next dev`; makes `public/story/a/*` and `.story/page.json` (both not in git) |
 | `lib/story.ts`, `app/(story)/` | put the words, styles, title and description into the page |

@@ -24,6 +24,8 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
 
 /**
  * form: the story's own form code. The two replacements make it ask the real waitlist before it says thank you.
+ * skip: the line that moves the focus into the address field when somebody follows a link to the end. There may be no field
+ *   (story/shared/arrive.ts). The two hosts stories leave these links to the browser, which does it right by itself.
  * without: sentences that ask for an address, and what stands there while there is no form.
  * plain: styles for a browser without JavaScript. The story's sections are as high as their pictures need; there are none then.
  */
@@ -33,6 +35,7 @@ export const STORIES = {
     form: ['src/form.js',
       ["f?.addEventListener('submit', (e) => {", "f?.addEventListener('submit', async (e) => {"],
       ['if (bad) { say(bad); el.focus(); return; } say(null);', 'if (bad) { say(bad); el.focus(); return; } say(null); if (!(await take(f, v))) return;']],
+    skip: ['src/show.js', ["document.querySelector('#mail').focus({ preventScroll: true });", "arrive(document.querySelector('#mail'));"]],
     without: [
       ['There’s no date yet: leave your email and we’ll write when it opens.', 'There’s no date yet.'],
       ['The Club isn’t open yet. Leave your email and we’ll write to you when it is.', OPENS],
@@ -53,6 +56,7 @@ export const STORIES = {
     form: ['form.js',
       ["f.addEventListener('submit', (e) => {", "f.addEventListener('submit', async (e) => {"],
       ['if (!r.ok) { say(r); input.focus(); return; } clear();', 'if (!r.ok) { say(r); input.focus(); return; } clear(); if (!(await take(f, r.ok))) return;']],
+    skip: ['story/story.js', ["document.getElementById('email').focus({ preventScroll: true });", "arrive(document.getElementById('email'));"]],
     without: [
       ['Not open yet: join the waitlist.', 'Not open yet.'],
       ['There’s no launch date yet. Leave your email and we’ll write when it opens.', 'There’s no launch date yet.'],
