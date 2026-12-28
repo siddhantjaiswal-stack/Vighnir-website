@@ -1418,6 +1418,16 @@ export default function PrivacyPolicy() {
                     are used.
                   </dd>
                 </div>
+                {process.env.NEXT_PUBLIC_WAITLIST_TURNSTILE_SITE_KEY?.trim() && (
+                  <div>
+                    <dt>Waitlist email address</dt>
+                    <dd>
+                      Until we have told you The Club is open, and at the longest
+                      12 months. Removed sooner when you ask (
+                      <a href="#waitlist">§16</a>).
+                    </dd>
+                  </div>
+                )}
                 <div>
                   <dt>Request logs</dt>
                   <dd>
@@ -1717,6 +1727,41 @@ export default function PrivacyPolicy() {
                 in our mailbox for as long as we need it to deal with what you
                 wrote about.
               </p>
+              {/* Shown only when the waitlist form is (components/WaitlistForm.tsx). */}
+              {process.env.NEXT_PUBLIC_WAITLIST_TURNSTILE_SITE_KEY?.trim() && (
+                <>
+                  <h3 id="waitlist">The waitlist</h3>
+                  <p>
+                    If you join the waitlist on this website, we keep the email
+                    address you type, the date, and which wording of the sentence
+                    under the field you saw. We keep nothing else about you with
+                    it. We use the address once: to tell you The Club is open.
+                  </p>
+                  <p>
+                    We may use it because you consent, by pressing “Join the
+                    waitlist”. We keep it until we have sent that email, and at
+                    the longest 12 months (<a href="#retention">§10</a>). To have
+                    it removed sooner, write to{" "}
+                    <a href={`mailto:${LEGAL.privacyEmail}`}>
+                      {LEGAL.privacyEmail}
+                    </a>{" "}
+                    from that address, and we remove it. If you delete an account
+                    that uses the same email, it is removed with the account. The
+                    waitlist is for people 18 or over.
+                  </p>
+                  <p>
+                    The address is stored in our database in India (Mumbai). To
+                    stop automated scripts, the form runs a check from Cloudflare
+                    (Turnstile), which loads only when you use the field; the{" "}
+                    <a href="https://www.cloudflare.com/turnstile-privacy-policy/">
+                      Cloudflare Turnstile Privacy Addendum
+                    </a>{" "}
+                    applies to it. To limit repeated sending, we also count
+                    attempts by IP address, and delete those counts after about a
+                    month.
+                  </p>
+                </>
+              )}
               {/* Shown only when the complaint form is (app/(legal)/grievance/page.tsx). */}
               {process.env.NEXT_PUBLIC_COMPLAINT_TURNSTILE_SITE_KEY?.trim() && (
                 <p>

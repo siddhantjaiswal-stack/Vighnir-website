@@ -31,7 +31,7 @@ export const LEGAL = {
 
   effective: "3 August 2026",
   effectiveIso: "2026-08-03",
-  /** The privacy page alone was revised on this date (rewritten from what the app collects, D-347; 16 Nov: edited and unsent messages kept 180 days, D-432; 28 Nov: one grievance timeline, opt-in feed, analytics and crash reports, no partner names; 25 Dec: database backups are kept 35 days, not 7); terms and account deletion keep the date above. */
+  /** The privacy page alone was revised on this date (rewritten from what the app collects, D-347; 16 Nov: edited and unsent messages kept 180 days, D-432; 28 Nov: one grievance timeline, opt-in feed, analytics and crash reports, no partner names; 25 Dec: database backups are kept 35 days, not 7; 28 Dec: the website's waitlist, shown only when the form is); terms and account deletion keep the date above. */
   privacyEffective: "28 December 2026",
   privacyEffectiveIso: "2026-12-28",
   version: "1.1",
