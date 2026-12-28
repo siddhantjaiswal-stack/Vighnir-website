@@ -46,6 +46,12 @@ design again and again. `/home/<design>` itself is not for visitors: opened by h
 `noindex`, and is not in the sitemap. For search engines there is one page with one title, description and canonical
 (`lib/meta.ts`), and they get a random design like everybody.
 
+A reload, or a "back" that loads the page anew, shows another design too, so such a page begins at the top
+(`FROM_THE_TOP` in `scripts/story-build.mjs`): the old place would be the middle of a story nobody has begun. We weighed
+showing the same design again: the server would have to be told which one it was, so something would have to be kept in
+the browser, or a second page fetched. "Back" to a page the browser still has in its memory, the usual case, keeps
+design and place.
+
 ## What is measured
 
 `lib/measure/`: `events.ts` is the whole list of events and properties, with a remark for each; `choice.ts` is the only

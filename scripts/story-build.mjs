@@ -28,6 +28,15 @@ const FRAME = `
 .bar .brand,.bar .btn-bar{white-space:nowrap}
 @media (max-width:374px){.bar{padding-left:14px;padding-right:14px}.bar .brand{gap:7px;font-size:18px}.bar .btn-bar{padding:0 11px;font-size:13.5px}}
 @media (max-width:700px) and (orientation:portrait){.cookie-question #veil .in{translate:0 min(0px,calc(50svh - 368px));transition:translate .3s}}`;
+
+/*
+ * A reload, or a "back" that loads the page anew, shows another design (middleware.ts), and the browser would put the old
+ * place back: the middle of a story nobody has begun. So a page that is loaded begins at the top. Chrome asks how the
+ * page was left, not how it is loaded, so "manual" holds for the whole visit; only while a link inside the page is
+ * followed the browser remembers the place, for "back". A page the browser still has in its memory does not come by here:
+ * same design, same place.
+ */
+const FROM_THE_TOP = `<script>(()=>{const keep=(v)=>{history.scrollRestoration=v},soon=()=>setTimeout(keep,300,'manual');keep('manual');addEventListener('click',(e)=>{if(e.target.closest?.('a[href^="#"]')){keep('auto');soon()}},true);addEventListener('hashchange',soon)})()</script>`;
 const NOSCRIPT = (plain = '') => `<noscript><style>.waitlist :is(label,.field,.row,.err){display:none!important}${plain}</style></noscript>`;
 
 /*
@@ -87,7 +96,7 @@ async function design(id, ask) {
     const body = only(text, /<body>([\s\S]*?)<\/body>/g, '<body>').replace('<!--SCRIPT-->', '').replace(/<!--[\s\S]*?-->/g, '').trim();
     check(body, waitlist);
     /* <!--ASK-->: lib/story.ts puts the cookie question there when there is something to measure. */
-    return `${opening}<!--ASK-->${NOSCRIPT(STORIES[id].plain)}\n${waitlist ? body : body.replace('class="waitlist ', 'class="no-waitlist ')}\n<script type="module" src="${url(script)}" onerror="${FAILED}"></script>`;
+    return `${FROM_THE_TOP}${opening}<!--ASK-->${NOSCRIPT(STORIES[id].plain)}\n${waitlist ? body : body.replace('class="waitlist ', 'class="no-waitlist ')}\n<script type="module" src="${url(script)}" onerror="${FAILED}"></script>`;
   };
   const all = [...made(js, ''), ...made(css, '.woff2')].filter((f) => existsSync(f));
   const out = {
@@ -95,7 +104,7 @@ async function design(id, ask) {
     withWaitlist: page(true),
     without: page(false),
     ask,
-    css: `${curtain.css}\n${styles}\n${FRAME}`.replaceAll('</', '<\\/'),
+    css: `${curtain.css}\n${styles}\n${FRAME}\n${STORIES[id].early ?? ''}`.replaceAll('</', '<\\/'),
     script: url(script),
     fonts: [...new Set([...styles.matchAll(/url\("?([^")]+\.woff2)"?\)/g)].map((m) => m[1]))].filter((f) => /latin-(?!ext)/.test(f)).slice(0, 2),
     light: made(js, '.bin').map(url),
