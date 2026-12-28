@@ -67,8 +67,8 @@ const text = (file) => {
       const rel = relative(dirname(to), target);
       return open + (rel.startsWith('.') ? rel : `./${rel}`);
     })
-    .replace(/\/\*(?:(?!\*\/)[\s\S])*\*\//g, (c) => (INTERNAL.test(c) || WORKSHOP.test(c) ? '' : c))
-    .replace(/^\/\/.*\n/gm, (c) => (INTERNAL.test(c) || WORKSHOP.test(c) ? '' : c))
+    /* Both kinds in one go, lines that belong together as one: a block sign inside a line of // (a path with a star) opens nothing. */
+    .replace(/(?:^\/\/.*\n)+|\/\*(?:(?!\*\/)[\s\S])*\*\//gm, (c) => (INTERNAL.test(c) || WORKSHOP.test(c) ? '' : c))
     .replaceAll('mocks/', 'story/');
 };
 const out = new Map();
