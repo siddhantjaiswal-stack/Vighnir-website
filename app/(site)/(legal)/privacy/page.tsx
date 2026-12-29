@@ -703,10 +703,11 @@ export default function PrivacyPolicy() {
                 <strong>Reset my feed</strong>.
               </p>
               <p>
-                While your personalised feed is on, we also keep the words you
-                search for, for up to 30 days, and may use them to help choose the
-                Minis you see. Turning Personalised feed off or choosing Reset my
-                feed deletes them.
+                While your personalised feed is on, we may also keep a list of the
+                words you search for, for up to 30 days, and use it to help choose
+                the Minis you see. Turning Personalised feed off or choosing Reset
+                my feed deletes that list. Our request logs keep their own copy{" "}
+                (<a href="#retention">§10</a>).
               </p>
               <p>
                 Your city may also be used to show your Minis to people in or near
@@ -715,8 +716,10 @@ export default function PrivacyPolicy() {
                 is on and if you agree to it there, the one you are in now.
                 Turning Personalised feed off or resetting your feed removes the
                 city learned from your internet connection, not the one you gave
-                at sign-up, which can still be used to show your Minis to people
-                near you; you can ask us to remove it (<a href="#consent">§5</a>).
+                at sign-up or, while Nearby is on, the one from Nearby. Those can
+                still be used to show your Minis to people near you. You can switch
+                Nearby off, and you can ask us to remove the sign-up city{" "}
+                (<a href="#consent">§5</a>).
               </p>
 
               <h3>How you use the app</h3>
