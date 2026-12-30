@@ -26,6 +26,8 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  * form: the story's own form code. The two replacements make it ask the real waitlist before it says thank you.
  * skip: the line that moves the focus into the address field when somebody follows a link to the end. There may be no field
  *   (story/shared/arrive.ts). The two hosts stories leave these links to the browser, which does it right by itself.
+ * rests: [file, [what stands there, what we put], …]: where the story tells the page its resting places
+ *   (story/shared/rests.ts). Applied after "changes".
  * without: sentences that ask for an address, and what stands there while there is no form.
  * scenes: a short name for every <section> of <main>, in order; the last two are always "answers" and "end". They become
  *   data-scene, which is what lib/measure counts. With another number of sections the taking stops: name them anew.
@@ -55,6 +57,12 @@ export const STORIES = {
       ["lap('shaders'); await wait();", "lap('shaders'); await wait(); if (window.clubLate) return;"],
       ["lap('pictures');", "lap('pictures'); if (window.clubLate) return;"],
       ['world3d = true; words.hold(reduced);', 'if (window.clubLate) return; world3d = true; words.hold(reduced);']]],
+    rests: [
+      ['main.js', ['async function start() {', 'rests(() => words.places(AT.street));\nasync function start() {']],
+      ['src/show.js',
+        ["import { pace } from './pace.js';", "import { pace, unpace } from './pace.js';"],
+        ['anchors() {', 'places(list) { const tops = scenes.map((s) => s.offsetTop); return { at: list.map((p) => { const u = unpace(p), i = Math.floor(u); return tops[i] + (u - i) * (tops[i + 1] - tops[i]); }), free: tops[10] }; },\n    anchors() {']],
+    ],
     without: [
       ['There’s no date yet: leave your email and we’ll write when it opens.', 'There’s no date yet.'],
       ['The Club isn’t open yet. Leave your email and we’ll write to you when it is.', OPENS],
@@ -75,6 +83,10 @@ export const STORIES = {
       /* The answers and the form are hidden by the stage; without it they have to be seen again. */
       ['story/run.js', ['dead = true; snd.flat(); flat(); };', "dead = true; snd.flat(); flat(); for (const e of [stage.answers, stage.form]) e.style.opacity = ''; }; window.clubFlat = () => { if (!root.classList.contains('ready')) give(); return true; };"]],
     ],
+    rests: [
+      ['story/run.js',
+        ["document.querySelector('.foot').style.visibility = 'hidden';", "document.querySelector('.foot').style.visibility = 'hidden';\n  if (!stills && !look) rests(() => ({ at: AT.table.map(([k, o]) => (S[k] + o) * stage.u), free: stage.secs.answers.offsetTop }));"]],
+    ],
     without: [
       ['There’s no launch date yet. Leave your email and we’ll write when it opens.', 'There’s no launch date yet.'],
       ['The Club isn’t open yet. Leave your email and we’ll write to you when it is.', OPENS],
@@ -94,6 +106,10 @@ export const STORIES = {
         ["  root.classList.add('live');\n", "  root.classList.add('live');\n  window.clubFlat = () => { if (root.classList.contains('on')) return true; root.classList.remove('live'); root.classList.add('flat'); document.getElementById('track').style.height = ''; snd.flat(); import('./story/flat.js').then(({ flat }) => flat()); return true; };\n"],
         ['await story(world,', 'if (window.clubLate) return; await story(world,']],
       ['story/story.js', ["await world.ready(); lap('pictures loaded');", "await world.ready(); lap('pictures loaded'); if (window.clubLate) return;"]],
+    ],
+    rests: [
+      ['story/story.js',
+        ["await world.ready(); lap('pictures loaded');", "if (!still) rests(() => ({ at: AT.things.map((t) => along(PACE, t) * vh), free: m.ansIn }));\n  await world.ready(); lap('pictures loaded');"]],
     ],
     without: [
       ['Not open yet: join the waitlist.', 'Not open yet.'],
@@ -133,12 +149,19 @@ export const STORIES = {
       /* On a small phone "One window is still dark." stopped under the fade of the bar. */
       ['style.css', ['#waitlist { padding-top: 66px; }', '#waitlist { padding-top: 88px; }']],
     ],
+    rests: [
+      ['main.js',
+        ['measure(); words(timeAt(scrollY)); ', "measure(); words(timeAt(scrollY)); if (!calm) rests(() => { const far = track.offsetHeight - $('#stage').offsetHeight, line = PACE.map(([t], i) => [t, SUM[i] / LONG]); return { at: stops.map((t) => along(line, t) * far), free: $('#answers').getBoundingClientRect().top + scrollY }; }); "]],
+    ],
     without: [
       [' The waitlist is for the opening, not for the test: we’ll write to you when The Club opens.', ''],
       ['It’s waiting for you. The Club isn’t open yet: leave your email and we’ll write when it is.', `It’s waiting for you. ${OPENS}`],
     ],
   },
 };
+
+/** What each file of "rests" takes from story/shared/rests.ts: only the names it uses. */
+export const restNames = (code) => ['rests', 'AT', 'along'].filter((n) => new RegExp(`\\b${n}\\b[(.]`).test(code)).join(', ');
 
 /** Replaces what is there exactly `times` times (or at least once), or stops. */
 export function swap(text, find, put, where, times = 1) {

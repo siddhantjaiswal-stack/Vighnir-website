@@ -1,7 +1,7 @@
 import { arrive } from '../../shared/arrive.ts';
 // Words and screens: which lines stand on the picture at p, and what the phone shows then.
 import { WORDS } from './story.js';
-import { pace } from './pace.js';
+import { pace, unpace } from './pace.js';
 const doc = document.documentElement;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)); const ramp = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** The box round the lines themselves, in parts of the window: middle and half size, y upwards. */
@@ -39,6 +39,7 @@ export function stage({ reduced: held }) {
       if (p < 6.94) return ['off']; if (p < 7.995) return ['call', { on: ramp(p, 7.24, 7.3), left: '29:41 left' }]; if (p < 8.93) return ['call', { time: '9:06', left: '23:40 left' }]; if (p < 9.0) return ['off'];
       if (p < 9.49) return ['story', { dial: s.dial, part: clamp((p - 9.03) / 0.46) }]; if (p < 10.4) return ['shirinNight', { n: 1 + ramp(p, 9.58, 9.62), seen }]; return ['off'];
     },
+    places(list) { const tops = scenes.map((s) => s.offsetTop); return { at: list.map((p) => { const u = unpace(p), i = Math.floor(u); return tops[i] + (u - i) * (tops[i + 1] - tops[i]); }), free: tops[10] }; },
     anchors() { return JSON.stringify({ tops, max: document.documentElement.scrollHeight - innerHeight }); },
   };
 }

@@ -1,3 +1,4 @@
+import { rests, along } from '../shared/rests.ts';
 // The page: scroll becomes time, time becomes the picture and the words that stand in it.
 import { WebGLRenderer, Vector3 } from 'three'; import { Stage } from './scene.js'; import { END, tr } from './director.js'; import { firstLight, giveUp, otherLight } from './world/index.js'; import { PLACE, FL, bayX } from './world/block.js'; import { waitlist } from './form.js'; import { shades } from './shade.js'; import flatPage, { first, describe } from './stills.js'; import { page as soundPage } from '../sound/for/hosts-corridor.js';
 // the app's own pictures
@@ -38,4 +39,4 @@ async function start() {
 }
 window.clubFlat = () => { if (!root.matches('.live,.flat')) { giveUp(); flat(); } return true; };
 function flat() { root.classList.add('flat'); snd.flat(); measure(); flatPage(root); }
-if (ask.has('lit')) end.sent = true; if (ask.has('form')) { const f = $('form'); f.email.value = ask.get('form'); f.requestSubmit(); if (ask.has('foc')) end.focus = true; } if (bare) root.classList.add('bare'); measure(); words(timeAt(scrollY)); start().catch((e) => { if (window.clubLate) return; console.error(e.stack ?? e); flat(); });
+if (ask.has('lit')) end.sent = true; if (ask.has('form')) { const f = $('form'); f.email.value = ask.get('form'); f.requestSubmit(); if (ask.has('foc')) end.focus = true; } if (bare) root.classList.add('bare'); measure(); words(timeAt(scrollY)); if (!calm) rests(() => { const far = track.offsetHeight - $('#stage').offsetHeight, line = PACE.map(([t], i) => [t, SUM[i] / LONG]); return { at: stops.map((t) => along(line, t) * far), free: $('#answers').getBoundingClientRect().top + scrollY }; }); start().catch((e) => { if (window.clubLate) return; console.error(e.stack ?? e); flat(); });

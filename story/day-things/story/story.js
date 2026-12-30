@@ -1,3 +1,4 @@
+import { rests, AT, along } from '../../shared/rests.ts';
 import { arrive } from '../../shared/arrive.ts';
 // Scroll to story time, words on the table, the loop.
 import { clamp, lerp, smooth, smoother, span } from '../gfx/util.js';
@@ -25,6 +26,7 @@ export async function story(world, { small, lap, snd }) {
   /** scroll position in pixels -> story time */
   const time = (y) => { if (y <= m.end) return toTime(y / vh); if (y <= m.ansIn) return lerp(LAST, 11.7, (y - m.end) / Math.max(1, m.ansIn - m.end)); const up = m.up, dawn = vw / vh < .8 ? Math.max(vh * .1, Math.min(vh * .30, m.joinTop - up)) : vh * .32; /* on a phone it is day when the form has reached its place */ if (y <= up) return lerp(11.7, 13.0, (y - m.ansIn) / Math.max(1, up - m.ansIn)); return lerp(13.0, 13.9, clamp((y - up) / dawn)); };
   if (still) root.classList.add('bare'); measure(); let t = time(scrollY);
+  if (!still) rests(() => ({ at: AT.things.map((t) => along(PACE, t) * vh), free: m.ansIn }));
   await world.ready(); lap('pictures loaded'); if (window.clubLate) return;
   addEventListener('resize', () => { if (innerWidth !== vw || Math.abs(innerHeight - vh) > 120) measure(); });
   addEventListener('load', measure); setTimeout(measure, 300);
