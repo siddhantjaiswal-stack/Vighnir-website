@@ -14,7 +14,7 @@ export function stage({ reduced: held }) {
   // a link that is reached with the keyboard brings its picture with it
   blocks.forEach((b, i) => b?.addEventListener('focusin', () => { if (shown[i] < 0.5 && tops.length) scrollTo(0, tops[i] + 0.45 * (tops[i + 1] - tops[i])); }));
   document.querySelectorAll('a[href="#answers"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const h = answers.querySelector('h2'); h.tabIndex = -1; scrollTo(0, scrollY + h.getBoundingClientRect().top - innerHeight * 0.14); h.focus({ preventScroll: true }); }));
-  document.querySelectorAll('a[href="#join"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); scrollTo(0, tops[11] ?? 1e9); arrive(document.querySelector('#mail')); }));
+  document.querySelectorAll('a[href="#join"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (location.hash !== '#join') history.pushState(null, '', '#join'); scrollTo(0, tops[11] ?? 1e9); arrive(document.querySelector('#mail')); }));
   // where the page is cut into still pictures, a picture changes when its heading comes into the window, not when it reaches the top; between the answers and the end the street stands alone
   const cuts = () => { const y = scrollY, h = innerHeight, end = answers.getBoundingClientRect().bottom + y; if (y >= tops[11] || y < tops[10] - 0.3 * h) return null; return y > tops[11] - 0.5 * h ? 11.001 : y > end - 0.16 * h ? 10.9 : 10.001 + 0.7 * clamp((y - tops[10]) / (end - tops[10])); };
   const lift = (b) => (b && [b[0], b[1] - lifted / innerHeight, b[2], b[3]]);

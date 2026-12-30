@@ -1,4 +1,5 @@
 import { rests, along } from '../shared/rests.ts';
+import { stretch, onDevice } from '../shared/length.ts';
 // The page: scroll becomes time, time becomes the picture and the words that stand in it.
 import { WebGLRenderer, Vector3 } from 'three'; import { Stage } from './scene.js'; import { END, tr } from './director.js'; import { firstLight, giveUp, otherLight } from './world/index.js'; import { PLACE, FL, bayX } from './world/block.js'; import { waitlist } from './form.js'; import { shades } from './shade.js'; import flatPage, { first, describe } from './stills.js'; import { page as soundPage } from '../sound/for/hosts-corridor.js';
 // the app's own pictures
@@ -11,7 +12,7 @@ const PACE = [[0, 1.0], [0.5, 0.72], [1.36, 1.2], [2.0, 0.66], [2.88, 1.35], [3.
 const paced = (k) => { const x = k * LONG; let i = 0; while (i < SUM.length - 2 && x > SUM[i + 1]) i++; return Math.min(END, PACE[i][0] + (x - SUM[i]) / PACE[i][1]); };
 const UNIT = 0.52, root = document.documentElement, $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ask = new URLSearchParams(), dev = ask.get('ts'), bare = ask.has('bare');
 const track = $('#track'), canvas = $('#world'), blocks = $$('[data-in]').map((e) => ({ e, i: e.dataset.in.split(',').map(Number) })), stops = $$('.s').map((e) => +e.dataset.k), names = $$('#names span:not(.room)'), rooms = $$('#names .room');
-track.style.height = `calc(${(LONG * UNIT * 100).toFixed(1)}vh + 100vh)`;
+const size = () => { track.style.height = `calc(${(LONG * UNIT * stretch() * 100).toFixed(1)}vh + 100vh)`; }; size(); onDevice(() => { size(); measure(); });
 let geo = {}; const measure = () => { const vh = $('#stage').offsetHeight, y = scrollY, top = (e) => e.getBoundingClientRect().top + y; geo = { vh, stage: track.offsetHeight - vh, end: top($('#waitlist')), foot: root.scrollHeight - vh }; };
 const timeAt = (y) => { const { vh, stage, end, foot } = geo; if (y <= stage) return paced(y / stage); const a = end - vh * 0.8, b = end - vh * 0.16; if (y < a) return 16.2; if (y < b) return 16.2 + 0.8 * ((y - a) / (b - a)); const f = end + Math.min(vh * 0.3, (foot - end) * 0.35); if (y < f) return 17; return 17.5 + 0.5 * Math.min(1, (y - f) / Math.max(1, foot - f)); };
 // Words are there or not there; they never stand half faded where a reader stops (the short change between is in style.css)

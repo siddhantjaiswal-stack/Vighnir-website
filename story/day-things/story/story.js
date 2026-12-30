@@ -1,4 +1,5 @@
 import { rests, AT, along } from '../../shared/rests.ts';
+import { stretch, onDevice } from '../../shared/length.ts';
 import { arrive } from '../../shared/arrive.ts';
 // Scroll to story time, words on the table, the loop.
 import { clamp, lerp, smooth, smoother, span } from '../gfx/util.js';
@@ -17,19 +18,19 @@ const SCRIM_TALL = { hero: .80, s1: .88, s2: .4, s3: .62, s4: .82, s5: .5, s6: .
 export async function story(world, { small, lap, snd }) {
   const root = document.documentElement, $ = (q) => document.querySelector(q), track = $('#track'), ans = $('#answers'), join = $('#join'), bar = $('#bar');
   const scenes = Object.keys(WORDS).map((id) => ({ id, el: $('#' + id), w: $('#' + id + ' .words'), k: WORDS[id], x: null, o: null })); const waits = [...document.querySelectorAll('[data-at]')].map((el) => ({ el, at: +el.dataset.at })), ask = { el: $('#ask'), at: 8.86 }; waits.push(ask);
-  let vh = innerHeight, vw = innerWidth, ratio = 1, m = {}; const still = location.hash === '#still';
+  let vh = innerHeight, vw = innerWidth, ratio = 1, m = {}, u = vh; /* u: the pixels of scrolling for one screen of the scenes */ const still = location.hash === '#still';
   const cap = small ? 2 : 2; let q = 1, empty = true; // empty: the canvas has a new size and nothing on it yet
   function measure() {
-    vh = innerHeight; vw = innerWidth; track.style.height = `${Math.round((LONG + 1) * vh)}px`; const y = scrollY; m = { end: LONG * vh, ansIn: ans.getBoundingClientRect().top + y, joinTop: join.getBoundingClientRect().top + y, lastLine: ans.querySelector('dl').getBoundingClientRect().bottom + y - 16, max: root.scrollHeight - vh }; m.up = Math.max(m.joinTop - vh * .8, m.lastLine - vh * .13); // the morning comes when the last answer has gone, never under it
+    vh = innerHeight; vw = innerWidth; u = vh * stretch(); track.style.height = `${Math.round(LONG * u + vh)}px`; const y = scrollY; m = { end: LONG * u, ansIn: ans.getBoundingClientRect().top + y, joinTop: join.getBoundingClientRect().top + y, lastLine: ans.querySelector('dl').getBoundingClientRect().bottom + y - 16, max: root.scrollHeight - vh }; m.up = Math.max(m.joinTop - vh * .8, m.lastLine - vh * .13); // the morning comes when the last answer has gone, never under it
     ratio = Math.min(devicePixelRatio || 1, cap) * q; const big = (vw * vh * ratio * ratio) / 5.4e6; if (big > 1) ratio /= Math.sqrt(big); const H = $('#world').clientHeight || vh; world.st.words = Object.fromEntries(['hero', 's1'].map((k) => { const w = $(`#${k} .words`), foot = w.offsetTop + w.offsetHeight; return [k, { foot, seen: vh, end: 1 - foot / H }]; })); /* the pictures of the phone begin under the words, see fit in world.js */ world.resize(vw, H, ratio); empty = true;
   }
   /** scroll position in pixels -> story time */
-  const time = (y) => { if (y <= m.end) return toTime(y / vh); if (y <= m.ansIn) return lerp(LAST, 11.7, (y - m.end) / Math.max(1, m.ansIn - m.end)); const up = m.up, dawn = vw / vh < .8 ? Math.max(vh * .1, Math.min(vh * .30, m.joinTop - up)) : vh * .32; /* on a phone it is day when the form has reached its place */ if (y <= up) return lerp(11.7, 13.0, (y - m.ansIn) / Math.max(1, up - m.ansIn)); return lerp(13.0, 13.9, clamp((y - up) / dawn)); };
+  const time = (y) => { if (y <= m.end) return toTime(y / u); if (y <= m.ansIn) return lerp(LAST, 11.7, (y - m.end) / Math.max(1, m.ansIn - m.end)); const up = m.up, dawn = vw / vh < .8 ? Math.max(vh * .1, Math.min(vh * .30, m.joinTop - up)) : vh * .32; /* on a phone it is day when the form has reached its place */ if (y <= up) return lerp(11.7, 13.0, (y - m.ansIn) / Math.max(1, up - m.ansIn)); return lerp(13.0, 13.9, clamp((y - up) / dawn)); };
   if (still) root.classList.add('bare'); measure(); let t = time(scrollY);
-  if (!still) rests(() => ({ at: AT.things.map((t) => along(PACE, t) * vh), free: m.ansIn }));
+  if (!still) rests(() => ({ at: AT.things.map((t) => along(PACE, t) * u), free: m.ansIn }));
   await world.ready(); lap('pictures loaded'); if (window.clubLate) return;
   addEventListener('resize', () => { if (innerWidth !== vw || Math.abs(innerHeight - vh) > 120) measure(); });
-  addEventListener('load', measure); setTimeout(measure, 300);
+  addEventListener('load', measure); setTimeout(measure, 300); onDevice(() => { if (root.classList.contains('live')) measure(); });
 
   // Words stand on the table and travel with it. They are there or not there: when their place has come they show within a quarter of a second,
   // when it goes they are gone at once. So nobody who stops on the way finds half a heading, or yesterday's over today's picture.
@@ -57,14 +58,14 @@ export async function story(world, { small, lap, snd }) {
     // At rest every second picture is left out on purpose (above): those do not count as slow.
     if (now > 4000 && !resting) { n++; if (dt > .031) slow++; if (n > 90) { /* only when it really stutters, never under .7, and it comes back */ if (slow > 50 && q > .7) { q = Math.max(.7, q * .87); good = -4; measure(); } else if (slow < 4 && q < 1 && ++good > 3) { q = Math.min(1, q / .87); good = 0; measure(); } n = slow = 0; } }
     const goal = time(scrollY); t = Math.abs(goal - t) > 3 ? goal : t + (goal - t) * (1 - Math.exp(-dt * 11)); if (Math.abs(goal - t) < .0004) t = goal; snd.measure({ pace: PACE, ans: [(m.ansIn - m.end) / vh, (m.up - m.end) / vh] }); snd.at(t); snd.sent(state.joined); snd.focus(state.focus);
-    const cur = words(t, scrollY); scrim(t, cur, scrollY); bar.classList.toggle('first', scrollY < vh * .35); const [ma, mb, mc, md] = WORDS.s2, isDark = t > 13.38 || (t > lerp(ma, mb, .62) && t < lerp(mc, md, .5)); calmly += ((scenes.some((q) => q.o) ? 1 : 0) - calmly) * (1 - Math.exp(-dt * 9)); const calmNow = calmly; world.st.cap = t > 13.0 ? (isDark ? lerp(.70, .30, smooth(t, 13.45, 13.9)) : .6 * smooth(t, 13.0, 13.1)) : t > 11.26 ? 0 : lerp(isDark ? .55 : .60, isDark ? .30 : .22, calmNow); world.st.capC = isDark ? [.86, .87, .86] : [.012, .008, .018]; if (isDark !== dark) { bar.classList.toggle('dark', isDark); dark = isDark; } bar.classList.toggle('over', scrollY > m.end + 4 && (scrollY < m.lastLine || scrollY > m.joinTop + 40));
+    const cur = words(t, scrollY); scrim(t, cur, scrollY); bar.classList.toggle('first', scrollY < u * .35); const [ma, mb, mc, md] = WORDS.s2, isDark = t > 13.38 || (t > lerp(ma, mb, .62) && t < lerp(mc, md, .5)); calmly += ((scenes.some((q) => q.o) ? 1 : 0) - calmly) * (1 - Math.exp(-dt * 9)); const calmNow = calmly; world.st.cap = t > 13.0 ? (isDark ? lerp(.70, .30, smooth(t, 13.45, 13.9)) : .6 * smooth(t, 13.0, 13.1)) : t > 11.26 ? 0 : lerp(isDark ? .55 : .60, isDark ? .30 : .22, calmNow); world.st.capC = isDark ? [.86, .87, .86] : [.012, .008, .018]; if (isDark !== dark) { bar.classList.toggle('dark', isDark); dark = isDark; } bar.classList.toggle('over', scrollY > m.end + 4 && (scrollY < m.lastLine || scrollY > m.joinTop + 40));
     const jo = world.tall || t > 13.42; if (jo !== joinO) { joinWords.classList.toggle('wait', !jo); joinO = jo; } // the last words wait for the daylight they stand in
     world.st.joined = state.joined; if (t > 13.2) { const g = state.joined ? .70 : state.focus ? .115 : .115 + .012 * Math.sin(now / 1900) + .006 * Math.sin(now / 700); needle += (g - needle) * (1 - Math.exp(-dt * (state.joined ? 2.2 : 6))); world.st.needle = needle; } else { needle = .115; world.st.needle = undefined; }
     const d0 = performance.now(); world.draw(t, now); empty = false; if (location.hash === '#debug' && (dt > .05 || performance.now() - d0 > 30)) lap(`slow at ${t.toFixed(2)}: frame ${Math.round(dt * 1000)}, draw ${Math.round(performance.now() - d0)}, at`);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { prev = performance.now(); next(); } });
-  document.querySelectorAll('a[href="#join"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); scrollTo(0, m.joinTop + 2); history.replaceState(null, '', '#join'); arrive(document.getElementById('email')); }));
+  document.querySelectorAll('a[href="#join"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); if (location.hash !== '#join') history.pushState(null, '', '#join'); scrollTo(0, m.joinTop + 2); arrive(document.getElementById('email')); }));
   document.querySelectorAll('a[href="#answers"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); scrollTo(0, m.ansIn + ans.querySelector('h2').offsetTop - 112); const h = ans.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); }));
-  document.querySelector('.logo').addEventListener('click', (e) => { e.preventDefault(); scrollTo(0, 0); }); $('#hero .btn').addEventListener('focus', () => { if (scrollY > vh * .4) scrollTo(0, 0); });
+  document.querySelector('.logo').addEventListener('click', (e) => { e.preventDefault(); scrollTo(0, 0); }); $('#hero .btn').addEventListener('focus', () => { if (scrollY > u * .4) scrollTo(0, 0); });
   if (location.hash === '#join') scrollTo(0, m.joinTop); requestAnimationFrame((n) => { frame(n); lap('first frame'); root.classList.add('on'); const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 40)); const more = () => { if (document.hidden) return setTimeout(more, 500); if (world.work()) idle(more, { timeout: 160 }); else lap('everything ready'); }; setTimeout(more, 350); });
 }

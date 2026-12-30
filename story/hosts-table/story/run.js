@@ -1,4 +1,5 @@
 import { rests, AT } from '../../shared/rests.ts';
+import { stretch, onDevice } from '../../shared/length.ts';
 // Ties the scroll to the play, and decides when to draw: only when something changed, never when the page is hidden.
 import * as THREE from 'three';
 import { patchShadows, shared } from '../gfx/materials.js';
@@ -22,12 +23,15 @@ const told = new Set(), tell = (n, words) => { if (told.has(n)) return; told.add
 
 /** the page as a stage: how high a stop is, where the end begins, which words belong where */
 class Stage {
-  constructor() { this.secs = Object.fromEntries(all('[data-s]').map((s) => [s.dataset.s, s])); this.box = document.querySelector('.world'); this.answers = document.querySelector('.answers .inner'); this.form = document.querySelector('.end .inner'); this.words = []; this.measure(); document.addEventListener('focusin', (e) => { const o = this.words.find((q) => q.e.contains(e.target)); if (o && o.v !== 1) scrollTo(0, Math.max(0, ((Math.max(0, o.a) + o.b) / 2) * this.u)); }); }
+  constructor() { this.secs = Object.fromEntries(all('[data-s]').map((s) => [s.dataset.s, s])); this.box = document.querySelector('.world'); this.answers = document.querySelector('.answers .inner'); this.form = document.querySelector('.end .inner'); this.words = []; this.measure(); document.addEventListener('focusin', (e) => { const o = this.words.find((q) => q.e.contains(e.target)); if (o && o.v !== 1) scrollTo(0, this.y(Math.max(0, (Math.max(0, o.a) + o.b) / 2))); }); }
   measure() {
-    this.u = innerHeight; this.w = root.clientWidth; this.tall = this.w / this.u < 0.85; this.h = Math.max(this.u, this.box.clientHeight); this.words = [];
-    for (const k of ORDER) { this.secs[k].style.height = `${LEN[k] * this.u}px`; for (const e of this.secs[k].querySelectorAll('.words')) { const [a, b] = this.tall && e.dataset.tall ? e.dataset.tall.split(' ').map(Number) : e.dataset.in ? [+e.dataset.in, +e.dataset.out] : WORDS[k]; this.words.push({ e, a: S[k] + a, b: S[k] + b }); } }
-    this.end = (this.secs.end.getBoundingClientRect().top + scrollY) / this.u;
+    this.u = innerHeight; this.long = stretch(); this.w = root.clientWidth; this.tall = this.w / this.u < 0.85; this.h = Math.max(this.u, this.box.clientHeight); this.words = [];
+    for (const k of ORDER) { this.secs[k].style.height = `${LEN[k] * this.u * this.long}px`; for (const e of this.secs[k].querySelectorAll('.words')) { const [a, b] = this.tall && e.dataset.tall ? e.dataset.tall.split(' ').map(Number) : e.dataset.in ? [+e.dataset.in, +e.dataset.out] : WORDS[k]; this.words.push({ e, a: S[k] + a, b: S[k] + b }); } }
+    this.end = this.at(this.secs.end.getBoundingClientRect().top + scrollY);
   }
+  /** where the scroll is, in screens of the play; and back. A screen of the scenes is "long" screens of scrolling, one of the questions and the form is one */
+  at(y) { const far = S.answers * this.u * this.long; return y <= far ? y / (this.u * this.long) : S.answers + (y - far) / this.u; }
+  y(P) { return P <= S.answers ? P * this.u * this.long : (S.answers * this.long + P - S.answers) * this.u; }
   /** cuts the words in and out, like titles */
   title(P) { for (const o of this.words) { const v = step(P, o.a, o.a + 0.03) * (1 - step(P, o.b, o.b + 0.03)); if (v === o.v) continue; o.v = v; o.e.style.opacity = v; o.e.classList.toggle('on', v > 0.5); } const E = this.end, up = step(P, S.answers - 0.09, S.answers - 0.055) * (1 - step(P, E - 0.47, E - 0.42)), last = step(P, E - 0.28, E - 0.18); if (up !== this.up) { this.up = up; this.answers.style.opacity = up; } if (last !== this.last) { this.last = last; this.form.style.opacity = last; }
     const c = root.classList; c.toggle('onwall', P > S.answers - 0.09 && P < E - (this.tall ? 0.36 : 0.44)); /* on a tall screen the wall is behind the name for longer */ c.toggle('past', P > E + (this.tall ? 0.015 : 0.16)); c.toggle('nobtn', (!this.tall && P < 0.42) || P > E - 0.36); }
@@ -40,16 +44,16 @@ export function start() {
   const canvas = document.getElementById('world'); let gl = null; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) try { gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch { /* none */ }
   if (!gl) { snd.flat(); return flat(); } root.classList.add('stage');
   const stage = new Stage(), small = Math.min(innerWidth, innerHeight) < 700 || (matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 860);
-  let show = null, dead = false, P = scrollY / stage.u; const give = () => { if (dead) return; dead = true; snd.flat(); flat(); for (const e of [stage.answers, stage.form]) e.style.opacity = ''; }; window.clubFlat = () => { if (!root.classList.contains('ready')) give(); return true; }; canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); give(); });
+  let show = null, dead = false, P = stage.at(scrollY); const give = () => { if (dead) return; dead = true; snd.flat(); flat(); for (const e of [stage.answers, stage.form]) e.style.opacity = ''; }; window.clubFlat = () => { if (!root.classList.contains('ready')) give(); return true; }; canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); give(); });
   const stills = query.has('stills'), look = query.get('look')?.split('|').map((q) => q.split(':')); if (stills) root.classList.add('clean'); if (look) document.querySelector('.foot').style.visibility = 'hidden';
-  if (!stills && !look) rests(() => ({ at: AT.table.map(([k, o]) => (S[k] + o) * stage.u), free: stage.secs.answers.offsetTop }));
+  if (!stills && !look) rests(() => ({ at: AT.table.map(([k, o]) => stage.y(S[k] + o)), free: stage.secs.answers.offsetTop }));
   let last = -1, prev = performance.now(), pace = 16.7, slow = 16.7, calm = 0, since = 0, beat = 16.7, good = 0, hold = 3000, stepped = 0;
   const tick = (now) => {
     if (dead) return; requestAnimationFrame(tick); if (document.hidden) return; const dt = now - prev; prev = now;
-    let target = scrollY / stage.u; if (stills) { const n = NAMES[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (NAMES.length - 1))], [k, o] = TAKEN_AT[n]; target = (k === 'end' ? stage.end : S[k]) + o; if (show) { const c = n === 'taken' ? 0.999 : 0; if (show.play.claimed !== c) { show.play.claimed = c; show.dirty = true; } } }
+    let target = stage.at(scrollY); if (stills) { const n = NAMES[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (NAMES.length - 1))], [k, o] = TAKEN_AT[n]; target = (k === 'end' ? stage.end : S[k]) + o; if (show) { const c = n === 'taken' ? 0.999 : 0; if (show.play.claimed !== c) { show.play.claimed = c; show.dirty = true; } } }
     if (look) { const [k, o] = look[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (look.length - 1))]; target = (k === 'end' ? stage.end : S[k]) + +o; if (!show) return; P = target; }
     if (Math.abs(target - P) > 2.2) P = target - Math.sign(target - P) * 0.3; // a jump (a link, the End key) is a cut, not a race through the film
-    const d = target - P; P = stills || look || Math.abs(d) * stage.u < 0.6 ? target : P + d * (1 - Math.pow(0.81, dt / 16.7)); snd.measure({ end: stage.end }); snd.at(P); if (!show) { stage.title(P); stage.poster(P); return; }
+    const d = target - P; P = stills || look || Math.abs(d) * stage.u * stage.long < 0.6 ? target : P + d * (1 - Math.pow(0.81, dt / 16.7)); snd.measure({ end: stage.end }); snd.at(P); if (!show) { stage.title(P); stage.poster(P); return; }
     const { play, pipe } = show; since ||= now; const msg = stills || now - since > 1500 ? 1 : 0; let moved = P !== last || show.dirty || (!stills && live(play, now)); if (msg !== play.msg) { play.msg = msg; moved ||= P < 0.4; }
     // at rest the picture is refined; as many exposures per frame as this graphics card does without slowing down
     if (pipe.n > 1 && dt < 200) { pace += (dt - pace) * 0.2; if (pace < 17.6 && calm++ > 6) { pipe.reps = Math.min(small ? 2 : 3, pipe.reps + 1); calm = 0; } else if (pace > 21) { pipe.reps = 1; calm = -20; } }
@@ -61,6 +65,7 @@ export function start() {
     if (moved) { play.cam = play.at(P, stage.w / stage.h); grade(pipe.look, P, stage.end, stage.tall, play.claimed); if (pipe.sense(show.world.scene)) show.world.touch(); stage.title(P); if (stills && query.has('boxes')) tell(NAMES[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (NAMES.length - 1))], stage.words); }
     if (moved || pipe.busy) pipe.frame(show.world.scene, play.cam, moved, show.lens, dt); last = P; if (show.dirty) { show.dirty = false; if (!root.classList.contains('ready')) { root.classList.add('ready'); stage.box.style.background = ''; } }
   };
+  onDevice(() => { if (dead) return; stage.measure(); if (show) { show.play.end = stage.end; show.dirty = true; } });
   requestAnimationFrame(tick);
   build(gl, canvas, stage, small).then((s) => { if (dead) return; show = s; let was = stage.w; addEventListener('resize', () => { if (small && root.clientWidth === was) return; was = root.clientWidth; s.fit(); }); document.fonts.ready.then(() => s.fit()); if (query.has('dbg')) window.show = s; }).catch((e) => { console.error(e); give(); });
 }

@@ -1,4 +1,5 @@
 import { rests, AT } from '../shared/rests.ts';
+import { stretch, onDevice } from '../shared/length.ts';
 import * as THREE from 'three';
 import { Picture, G } from './src/gl.js';
 import { paintSurfaces } from './src/textures.js';
@@ -17,10 +18,11 @@ if (window.clubLate) { form(); await new Promise(() => {}); }
 const doc = document.documentElement; const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; const small = Math.min(innerWidth, innerHeight) < 600; doc.classList.add('js'); if (reduced) doc.classList.add('still');
 const FIX = parseFloat(doc.dataset.at ?? doc.dataset.plate) || null; // a held picture of a place that cannot be scrolled to
 const wait = () => new Promise((r) => setTimeout(r, 0));
-const words = stage({ reduced }); const snd = soundPage(), done = document.querySelector('.end-words'), heights = () => snd.measure({ high: [...document.querySelectorAll('.scene')].map((e) => e.offsetHeight / innerHeight) }); addEventListener('resize', heights); addEventListener('load', heights); done.querySelector('input').addEventListener('focus', () => snd.focus(true)); const ui = form(); const tall = () => innerWidth / innerHeight < 0.9;
+const words = stage({ reduced }); const snd = soundPage(), done = document.querySelector('.end-words'), heights = () => snd.measure({ high: [...document.querySelectorAll('.scene')].map((e, i) => e.offsetHeight / innerHeight / (i < 10 ? stretch() : 1)) }); addEventListener('resize', heights); addEventListener('load', heights); done.querySelector('input').addEventListener('focus', () => snd.focus(true)); const ui = form(); const tall = () => innerWidth / innerHeight < 0.9;
 // until the world stands, and if it never can: held pictures of it, with the same words
 const held = plates(tall); let world3d = false; const flat = reduced || !document.createElement('canvas').getContext('webgl2'); if (flat) { snd.flat(); doc.classList.add('flat'); } const hold = () => { if (world3d) return; const p = stopAt(words.progress()); snd.at(p); snd.sent(done.classList.contains('is-done')); words.show(p); held.show(p === 0.2 && !flat && !scrollY ? OPENING : p); }; words.hold(true); words.measure(); hold(); addEventListener('scroll', hold, { passive: true }); addEventListener('resize', () => { if (!world3d) { words.measure(); hold(); } });
 
+const long = () => document.querySelector('main').style.setProperty('--long', stretch()); long(); onDevice(() => { long(); words.measure(); });
 window.clubFlat = () => { if (!world3d) { doc.classList.add('flat'); snd.flat(); words.measure(); hold(); } return true; };
 rests(() => words.places(AT.street));
 async function start() {

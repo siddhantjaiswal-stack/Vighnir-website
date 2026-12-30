@@ -52,22 +52,28 @@ showing the same design again: the server would have to be told which one it was
 the browser, or a second page fetched. "Back" to a page the browser still has in its memory, the usual case, keeps
 design and place.
 
-## One swipe, one step: the resting places
+## One swipe, one step: the resting places, and a longer story on computers
 
-A fast swipe on a phone runs over about four screens of scrolling, which was half of the story. So each design tells the
-page where it rests (`story/shared/rests.ts`, about one place per screen or less), and the browser's own scroll snapping
-(`scroll-snap-type: y mandatory`, `scroll-snap-stop: always`) lets a fling go to the next place and no further. No
-wheel or touch event is caught. Between two places lie steps of 24 pixels without a stop (`.rest.soft`): a slow drag, a
-wheel notch or an arrow key stays about where it went. Without them the browser pulls every small move back to where it
-began, and a slow reader does not get past the first screen (`scroll-snap-type: y proximity` did the same in Chrome).
-From the questions down the page scrolls freely; there are no resting places with "reduce motion" or on the page of still
-pictures.
+A fast swipe or flick runs over about four screens of scrolling, which was half of the story. A phone and a computer get
+different answers (`story/shared/length.ts`; a phone or tablet is "pointer: coarse" and "hover: none").
 
-The places are numbers in each story's own measure (`AT`), and `rests` in `scripts/story-edits.mjs` hands them over.
-After a design is taken again, look at them: at every place the words stand whole, every line of the story is seen at
-some place, every scene is counted at some place (`lib/measure/home.ts`), and no two neighbours are much more than a
-screen apart. We weighed a longer story (to hold a fast swipe to two scenes it would have to be more than twice as long,
-and reading slowly twice the work) and a speed limit on the picture (the swipe still lands half a day further).
+**Phone, tablet:** each design tells the page where it rests (`story/shared/rests.ts`, about one place per screen or
+less), and the browser's own scroll snapping (`scroll-snap-type: y mandatory`, `scroll-snap-stop: always`) lets a fling go
+to the next place and no further. No wheel or touch event is caught. Between two places lie steps of 24 pixels without a
+stop (`.rest.soft`): a slow drag stays about where it went. Without them the browser pulls every small move back to where
+it began, and a slow reader does not get past the first screen (`scroll-snap-type: y proximity` did the same in Chrome).
+From the questions down the page scrolls freely.
+
+**Computer:** no snapping (with it a held arrow key crawled and small wheel ticks moved nothing). The scenes are longer
+instead, by `LONGER` in `length.ts`, the one number for all four: the same flick moves less of the story. Questions, form
+and foot are as long as on a phone. With "reduce motion", and on the page of still pictures, nothing is stretched and
+there are no resting places.
+
+The places are numbers in each story's own measure (`AT`), and `rests` in `scripts/story-edits.mjs` hands them over,
+together with the lines that stretch the scenes. After a design is taken again, look at them: at every place the words
+stand whole, every line of the story is seen at some place, every scene is counted at some place (`lib/measure/home.ts`),
+and no two neighbours are much more than a screen apart. A design must turn scroll pixels into story time through the
+length, never through the window's height alone.
 
 ## What is measured
 
@@ -92,7 +98,8 @@ design that was on the screen.) `visit` and `seen_before` are there only for bro
 | `story/<id>/` | the design: `index.html` (all words), `style.css`, `main.js` and what they use. A copy: change the design, or `scripts/story-edits.mjs`, not this |
 | `story/veil/` | the loading screen, "Enter with sound / without sound" |
 | `story/sound/`, `story/fonts/`, `story/assets/` | shared parts, also copies |
-| `story/shared/rests.ts` | where the scroll settles after a swipe. Ours, edited here |
+| `story/shared/rests.ts` | where the scroll settles after a swipe on a phone; keeps the reader's place when the screen changes. Ours, edited here |
+| `story/shared/length.ts` | phone or computer, and how much longer the story is on a computer. Ours, edited here |
 | `story/shared/waitlist.ts` | the waitlist: the check by Cloudflare, the request, every honest message. Ours, edited here |
 | `story/shared/arrive.ts` | where the keyboard goes after "Skip to the end": into the field, or without one to the last heading. Ours, edited here |
 | `scripts/story-edits.mjs` | what is changed in a design: consent sentence, "18+", the names of the scenes, texts without the form, missing links of the foot |

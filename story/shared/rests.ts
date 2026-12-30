@@ -1,8 +1,9 @@
 /**
- * Resting places: one swipe, one step of the story. Without them a fast swipe on a phone, or a flick on a trackpad, runs
- * over several screens of scrolling, and so through half of the day.
+ * Resting places: one swipe, one step of the story. Without them a fast swipe on a phone runs over several screens of
+ * scrolling, and so through half of the day. Only on a phone or a tablet (length.ts). On a computer the snapping brought
+ * faults of its own with a held arrow key and small wheel ticks, so there is none; there the story is longer instead.
  *
- * It is the browser's own scroll snapping and nothing else. No wheel or touch event is caught, so the keyboard, the
+ * It is the browser's own scroll snapping and nothing else. No wheel or touch event is held back, so the keyboard, the
  * scroll bar, screen readers, links and "back" do what they always did. "scroll-snap-stop" makes a fling end at the next
  * place it meets. Between two places lie small steps without a stop, so that a slow drag, a notch of the wheel or an arrow
  * key leaves the page about where it was taken: with the places alone, the browser pulls such a small move back. From
@@ -14,8 +15,9 @@
  * When the screen changes its shape (a phone is turned, a window is made shorter) every place moves to another position.
  * A browser holds on to the mark it rests at and goes where that mark goes, which may be far from where the reader was.
  * So the reader's place is kept in the story's own terms, and the page is taken back to it once the story has been laid
- * out anew.
+ * out anew. That is done on a computer too. Safari on an iPhone needs it twice, with snapping off in between (TURN).
  */
+import { onDevice, touchOnly } from "./length";
 
 /**
  * Where a fast swipe stops in each story, in its own measure. A place is one where the words stand whole and the camera
@@ -39,6 +41,13 @@ const STEP = 24;
 
 /** How long the page has to hold still after a change of its size before the places are measured again, in ms. */
 const CALM = 250;
+
+/**
+ * Safari finishes turning a phone some hundred ms after the page has its new size, and then puts its own position back.
+ * So the reader's place is set a second time this much later, and snapping comes on only after that; in ms.
+ */
+const TURN = 600;
+const AFTER = 300;
 
 /** The value at x on a line through the points [x, value], x rising. */
 export function along(points: number[][], x: number): number {
@@ -72,6 +81,8 @@ export function rests(measure: () => { at: number[]; free: number }): void {
   let place = [0, 0];
   /* Where we ourselves last took the page. So near to it the reader has not moved, and "place" stays exact. */
   let taken = -Infinity;
+  /* Set while a turned phone settles: no snapping, and a scroll is the browser's doing. */
+  let turning = 0;
   const read = () => {
     const y = Math.max(0, scrollY);
     const i = keys.findLastIndex((k) => k <= y);
@@ -80,8 +91,9 @@ export function rests(measure: () => { at: number[]; free: number }): void {
   const spot = ([i, part]: number[]) => keys[i] + part * (i === keys.length - 1 ? 1 : keys[i + 1] - keys[i]);
   const put = () => {
     was = still();
-    root.classList.toggle("rests", !was);
-    box.hidden = was;
+    const stops = !was && touchOnly();
+    root.classList.toggle("rests", stops && !turning);
+    box.hidden = !stops;
     if (was) return;
     const { at, free } = measure();
     const next = [0, ...at.map((y) => Math.min(y, free)), free];
@@ -91,7 +103,7 @@ export function rests(measure: () => { at: number[]; free: number }): void {
     keys = next;
     const places: { y: number; soft: boolean }[] = [];
     let from = 0;
-    for (const y of [...at.filter((y) => y < free - 1), free]) {
+    for (const y of stops ? [...at.filter((y) => y < free - 1), free] : []) {
       const steps = Math.ceil((y - from) / STEP);
       /* The top of the page is a place too, should the first one of a story lie lower. */
       for (let i = from ? 1 : 0; i < steps; i++) places.push({ y: from + ((y - from) * i) / steps, soft: true });
@@ -100,7 +112,7 @@ export function rests(measure: () => { at: number[]; free: number }): void {
     }
     /* The height of the page's own content: the marks do not count, or they could never get fewer. */
     const end = root.offsetHeight - 1;
-    for (let y = free + STEP; y < end + STEP; y += STEP) places.push({ y: Math.min(y, end), soft: true });
+    if (stops) for (let y = free + STEP; y < end + STEP; y += STEP) places.push({ y: Math.min(y, end), soft: true });
     while (box.children.length < places.length) box.append(Object.assign(document.createElement("i"), { className: "rest" }));
     while (box.children.length > places.length) box.lastElementChild!.remove();
     const marks = [...box.children] as HTMLElement[];
@@ -111,11 +123,25 @@ export function rests(measure: () => { at: number[]; free: number }): void {
     if (moved) {
       scrollTo({ top: spot(place), behavior: "instant" });
       taken = scrollY;
-      root.classList.add("rests");
-    } else place = read();
+      if (stops) settle();
+    } else if (!turning) place = read();
     width = innerWidth;
     height = innerHeight;
     full = root.scrollHeight;
+  };
+  const settle = () => {
+    clearTimeout(turning);
+    root.classList.remove("rests");
+    turning = window.setTimeout(() => {
+      scrollTo({ top: spot(place), behavior: "instant" });
+      taken = scrollY;
+      turning = window.setTimeout(settled, AFTER);
+    }, TURN);
+  };
+  const settled = () => {
+    clearTimeout(turning);
+    turning = 0;
+    root.classList.toggle("rests", !still() && touchOnly());
   };
   put();
   /* The story lays itself out after the same events we hear, so wait until it is done. */
@@ -126,10 +152,12 @@ export function rests(measure: () => { at: number[]; free: number }): void {
   };
   new ResizeObserver(later).observe(document.body);
   addEventListener("resize", later);
+  onDevice(later);
+  for (const touched of ["touchstart", "pointerdown", "keydown", "wheel"]) addEventListener(touched, () => turning && settled(), { passive: true });
   addEventListener("scroll", () => {
     /* On a page whose size has just changed, a scroll is the browser's doing, not the reader's. */
     if (innerWidth !== width || innerHeight !== height || root.scrollHeight !== full) return;
-    if (Math.abs(scrollY - taken) <= STEP) return;
+    if (turning || Math.abs(scrollY - taken) <= STEP) return;
     taken = -Infinity;
     place = read();
   }, { passive: true });

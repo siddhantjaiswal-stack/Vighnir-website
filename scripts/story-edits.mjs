@@ -27,7 +27,8 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  * skip: the line that moves the focus into the address field when somebody follows a link to the end. There may be no field
  *   (story/shared/arrive.ts). The two hosts stories leave these links to the browser, which does it right by itself.
  * rests: [file, [what stands there, what we put], …]: where the story tells the page its resting places
- *   (story/shared/rests.ts). Applied after "changes".
+ *   (story/shared/rests.ts), and where it makes its scenes longer on a computer (story/shared/length.ts). Applied after
+ *   "changes".
  * without: sentences that ask for an address, and what stands there while there is no form.
  * scenes: a short name for every <section> of <main>, in order; the last two are always "answers" and "end". They become
  *   data-scene, which is what lib/measure counts. With another number of sections the taking stops: name them anew.
@@ -56,10 +57,19 @@ export const STORIES = {
       ['await real; const sh', 'await real; if (window.clubLate) return; const sh'],
       ["lap('shaders'); await wait();", "lap('shaders'); await wait(); if (window.clubLate) return;"],
       ["lap('pictures');", "lap('pictures'); if (window.clubLate) return;"],
-      ['world3d = true; words.hold(reduced);', 'if (window.clubLate) return; world3d = true; words.hold(reduced);']]],
+      ['world3d = true; words.hold(reduced);', 'if (window.clubLate) return; world3d = true; words.hold(reduced);']],
+      ['style.css',
+        ['.scene { position: relative; min-height: calc(var(--h, 100) * 1vh); }', '.scene { position: relative; min-height: calc(var(--h, 100) * var(--long, 1) * 1vh); } .scene-answers, .scene-end, .flat .scene, .nogl .scene { --long: 1; }'],
+        ['.scene { min-height: calc(var(--t, 100) * 1vh); }', '.scene { min-height: calc(var(--t, 100) * var(--long, 1) * 1vh); }']]],
     rests: [
-      ['main.js', ['async function start() {', 'rests(() => words.places(AT.street));\nasync function start() {']],
+      ['main.js',
+        ['async function start() {', 'rests(() => words.places(AT.street));\nasync function start() {'],
+        ["window.clubFlat = () => { if (!world3d) {", "const long = () => document.querySelector('main').style.setProperty('--long', stretch()); long(); onDevice(() => { long(); words.measure(); });\nwindow.clubFlat = () => { if (!world3d) {"],
+        /* The sound goes by the story, not by the pixels. */
+        ["high: [...document.querySelectorAll('.scene')].map((e) => e.offsetHeight / innerHeight)", "high: [...document.querySelectorAll('.scene')].map((e, i) => e.offsetHeight / innerHeight / (i < 10 ? stretch() : 1))"]],
       ['src/show.js',
+        /* "Back" after the button to the form goes to where one was, as in the other designs. */
+        ["scrollTo(0, tops[11] ?? 1e9);", "if (location.hash !== '#join') history.pushState(null, '', '#join'); scrollTo(0, tops[11] ?? 1e9);"],
         ["import { pace } from './pace.js';", "import { pace, unpace } from './pace.js';"],
         ['anchors() {', 'places(list) { const tops = scenes.map((s) => s.offsetTop); return { at: list.map((p) => { const u = unpace(p), i = Math.floor(u); return tops[i] + (u - i) * (tops[i + 1] - tops[i]); }), free: tops[10] }; },\n    anchors() {']],
     ],
@@ -85,7 +95,16 @@ export const STORIES = {
     ],
     rests: [
       ['story/run.js',
-        ["document.querySelector('.foot').style.visibility = 'hidden';", "document.querySelector('.foot').style.visibility = 'hidden';\n  if (!stills && !look) rests(() => ({ at: AT.table.map(([k, o]) => (S[k] + o) * stage.u), free: stage.secs.answers.offsetTop }));"]],
+        ["document.querySelector('.foot').style.visibility = 'hidden';", "document.querySelector('.foot').style.visibility = 'hidden';\n  if (!stills && !look) rests(() => ({ at: AT.table.map(([k, o]) => stage.y(S[k] + o)), free: stage.secs.answers.offsetTop }));"],
+        ["scrollTo(0, Math.max(0, ((Math.max(0, o.a) + o.b) / 2) * this.u))", "scrollTo(0, this.y(Math.max(0, (Math.max(0, o.a) + o.b) / 2)))"],
+        ["this.u = innerHeight;", "this.u = innerHeight; this.long = stretch();"],
+        ["style.height = `${LEN[k] * this.u}px`", "style.height = `${LEN[k] * this.u * this.long}px`"],
+        ["this.end = (this.secs.end.getBoundingClientRect().top + scrollY) / this.u;", "this.end = this.at(this.secs.end.getBoundingClientRect().top + scrollY);"],
+        ["  /** cuts the words in and out, like titles */", "  /** where the scroll is, in screens of the play; and back. A screen of the scenes is \"long\" screens of scrolling, one of the questions and the form is one */\n  at(y) { const far = S.answers * this.u * this.long; return y <= far ? y / (this.u * this.long) : S.answers + (y - far) / this.u; }\n  y(P) { return P <= S.answers ? P * this.u * this.long : (S.answers * this.long + P - S.answers) * this.u; }\n  /** cuts the words in and out, like titles */"],
+        ["P = scrollY / stage.u;", "P = stage.at(scrollY);"],
+        ["let target = scrollY / stage.u;", "let target = stage.at(scrollY);"],
+        ["Math.abs(d) * stage.u < 0.6", "Math.abs(d) * stage.u * stage.long < 0.6"],
+        ["  requestAnimationFrame(tick);\n  build(gl,", "  onDevice(() => { if (dead) return; stage.measure(); if (show) { show.play.end = stage.end; show.dirty = true; } });\n  requestAnimationFrame(tick);\n  build(gl,"]],
     ],
     without: [
       ['There’s no launch date yet. Leave your email and we’ll write when it opens.', 'There’s no launch date yet.'],
@@ -109,7 +128,16 @@ export const STORIES = {
     ],
     rests: [
       ['story/story.js',
-        ["await world.ready(); lap('pictures loaded');", "if (!still) rests(() => ({ at: AT.things.map((t) => along(PACE, t) * vh), free: m.ansIn }));\n  await world.ready(); lap('pictures loaded');"]],
+        ["await world.ready(); lap('pictures loaded');", "if (!still) rests(() => ({ at: AT.things.map((t) => along(PACE, t) * u), free: m.ansIn }));\n  await world.ready(); lap('pictures loaded');"],
+        ["let vh = innerHeight, vw = innerWidth, ratio = 1, m = {};", "let vh = innerHeight, vw = innerWidth, ratio = 1, m = {}, u = vh; /* u: the pixels of scrolling for one screen of the scenes */"],
+        ["vh = innerHeight; vw = innerWidth; track.style.height = `${Math.round((LONG + 1) * vh)}px`;", "vh = innerHeight; vw = innerWidth; u = vh * stretch(); track.style.height = `${Math.round(LONG * u + vh)}px`;"],
+        ["m = { end: LONG * vh,", "m = { end: LONG * u,"],
+        ["return toTime(y / vh);", "return toTime(y / u);"],
+        ["addEventListener('load', measure); setTimeout(measure, 300);", "addEventListener('load', measure); setTimeout(measure, 300); onDevice(() => { if (root.classList.contains('live')) measure(); });"],
+        ["bar.classList.toggle('first', scrollY < vh * .35);", "bar.classList.toggle('first', scrollY < u * .35);"],
+        ["if (scrollY > vh * .4) scrollTo(0, 0);", "if (scrollY > u * .4) scrollTo(0, 0);"],
+        /* "Back" after the button to the form goes to where one was, as in the other designs. */
+        ["scrollTo(0, m.joinTop + 2); history.replaceState(null, '', '#join');", "if (location.hash !== '#join') history.pushState(null, '', '#join'); scrollTo(0, m.joinTop + 2);"]],
     ],
     without: [
       ['Not open yet: join the waitlist.', 'Not open yet.'],
@@ -151,7 +179,8 @@ export const STORIES = {
     ],
     rests: [
       ['main.js',
-        ['measure(); words(timeAt(scrollY)); ', "measure(); words(timeAt(scrollY)); if (!calm) rests(() => { const far = track.offsetHeight - $('#stage').offsetHeight, line = PACE.map(([t], i) => [t, SUM[i] / LONG]); return { at: stops.map((t) => along(line, t) * far), free: $('#answers').getBoundingClientRect().top + scrollY }; }); "]],
+        ['measure(); words(timeAt(scrollY)); ', "measure(); words(timeAt(scrollY)); if (!calm) rests(() => { const far = track.offsetHeight - $('#stage').offsetHeight, line = PACE.map(([t], i) => [t, SUM[i] / LONG]); return { at: stops.map((t) => along(line, t) * far), free: $('#answers').getBoundingClientRect().top + scrollY }; }); "],
+        ["track.style.height = `calc(${(LONG * UNIT * 100).toFixed(1)}vh + 100vh)`;", "const size = () => { track.style.height = `calc(${(LONG * UNIT * stretch() * 100).toFixed(1)}vh + 100vh)`; }; size(); onDevice(() => { size(); measure(); });"]],
     ],
     without: [
       [' The waitlist is for the opening, not for the test: we’ll write to you when The Club opens.', ''],
@@ -160,8 +189,10 @@ export const STORIES = {
   },
 };
 
-/** What each file of "rests" takes from story/shared/rests.ts: only the names it uses. */
-export const restNames = (code) => ['rests', 'AT', 'along'].filter((n) => new RegExp(`\\b${n}\\b[(.]`).test(code)).join(', ');
+/** What a file of "rests" takes from story/shared/: [file, the names of it the code uses]. */
+export const restImports = (code) => [['rests.ts', ['rests', 'AT', 'along']], ['length.ts', ['stretch', 'onDevice']]]
+  .map(([file, names]) => [file, names.filter((n) => new RegExp(`\\b${n}\\b[(.]`).test(code)).join(', ')])
+  .filter(([, names]) => names);
 
 /** Replaces what is there exactly `times` times (or at least once), or stops. */
 export function swap(text, find, put, where, times = 1) {
