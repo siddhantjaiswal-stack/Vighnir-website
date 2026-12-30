@@ -57,8 +57,11 @@ design and place.
 A fast swipe on a phone runs over about four screens of scrolling, which was half of the story. So each design tells the
 page where it rests (`story/shared/rests.ts`, about one place per screen or less), and the browser's own scroll snapping
 (`scroll-snap-type: y mandatory`, `scroll-snap-stop: always`) lets a fling go to the next place and no further. No
-wheel or touch event is caught. From the questions down the page scrolls freely; there are no resting places with
-"reduce motion" or on the page of still pictures.
+wheel or touch event is caught. Between two places lie steps of 24 pixels without a stop (`.rest.soft`): a slow drag, a
+wheel notch or an arrow key stays about where it went. Without them the browser pulls every small move back to where it
+began, and a slow reader does not get past the first screen (`scroll-snap-type: y proximity` did the same in Chrome).
+From the questions down the page scrolls freely; there are no resting places with "reduce motion" or on the page of still
+pictures.
 
 The places are numbers in each story's own measure (`AT`), and `rests` in `scripts/story-edits.mjs` hands them over.
 After a design is taken again, look at them: at every place the words stand whole, every line of the story is seen at
