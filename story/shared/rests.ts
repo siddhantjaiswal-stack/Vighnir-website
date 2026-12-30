@@ -6,8 +6,15 @@
  * scroll bar, screen readers, links and "back" do what they always did. "scroll-snap-stop" makes a fling end at the next
  * place it meets. Between two places lie small steps without a stop, so that a slow drag, a notch of the wheel or an arrow
  * key leaves the page about where it was taken: with the places alone, the browser pulls such a small move back. From
- * `free` down (questions, form, foot) the page scrolls freely. With "reduce motion", and on the page of still pictures,
- * there are no resting places at all.
+ * `free` down (questions, form, foot) nothing stops a fling: there are only the small steps, all the way to the end. (One
+ * mark as high as all of that part would be simpler, but a browser goes back to the top of such a mark when the page
+ * changes its height, and so from the form to the first question.) With "reduce motion", and on the page of still
+ * pictures, there are no resting places at all.
+ *
+ * When the screen changes its shape (a phone is turned, a window is made shorter) every place moves to another position.
+ * A browser holds on to the mark it rests at and goes where that mark goes, which may be far from where the reader was.
+ * So the reader's place is kept in the story's own terms, and the page is taken back to it once the story has been laid
+ * out anew.
  */
 
 /**
@@ -29,6 +36,9 @@ export const AT = {
  * here 12 pixels. Keep it small: it is how far the page moves on its own after the finger has left it.
  */
 const STEP = 24;
+
+/** How long the page has to hold still after a change of its size before the places are measured again, in ms. */
+const CALM = 250;
 
 /** The value at x on a line through the points [x, value], x rising. */
 export function along(points: number[][], x: number): number {
@@ -55,12 +65,30 @@ export function rests(measure: () => { at: number[]; free: number }): void {
   document.body.append(box);
   const still = () => root.matches(".flat,.nogl");
   let was = false;
+  /* The page as it was when the marks were last put: the positions of the places between top and free part, its size. */
+  let keys = [0, 0];
+  let width = 0, height = 0, full = 0;
+  /* The reader: [the key passed, the part of the way to the next one], or [the last key, pixels past it]. */
+  let place = [0, 0];
+  /* Where we ourselves last took the page. So near to it the reader has not moved, and "place" stays exact. */
+  let taken = -Infinity;
+  const read = () => {
+    const y = Math.max(0, scrollY);
+    const i = keys.findLastIndex((k) => k <= y);
+    return [i, i === keys.length - 1 ? y - keys[i] : (y - keys[i]) / (keys[i + 1] - keys[i])];
+  };
+  const spot = ([i, part]: number[]) => keys[i] + part * (i === keys.length - 1 ? 1 : keys[i + 1] - keys[i]);
   const put = () => {
     was = still();
     root.classList.toggle("rests", !was);
     box.hidden = was;
     if (was) return;
     const { at, free } = measure();
+    const next = [0, ...at.map((y) => Math.min(y, free)), free];
+    const moved = width > 0 && (innerWidth !== width || next.some((y, i) => Math.abs(y - keys[i]) > 1));
+    /* No snapping while the marks move, or the browser goes with the one it holds. */
+    if (moved) root.classList.remove("rests");
+    keys = next;
     const places: { y: number; soft: boolean }[] = [];
     let from = 0;
     for (const y of [...at.filter((y) => y < free - 1), free]) {
@@ -70,20 +98,41 @@ export function rests(measure: () => { at: number[]; free: number }): void {
       places.push({ y, soft: false });
       from = y;
     }
+    /* The height of the page's own content: the marks do not count, or they could never get fewer. */
+    const end = root.offsetHeight - 1;
+    for (let y = free + STEP; y < end + STEP; y += STEP) places.push({ y: Math.min(y, end), soft: true });
     while (box.children.length < places.length) box.append(Object.assign(document.createElement("i"), { className: "rest" }));
     while (box.children.length > places.length) box.lastElementChild!.remove();
     const marks = [...box.children] as HTMLElement[];
     marks.forEach((mark, i) => {
       mark.className = places[i].soft ? "rest soft" : "rest";
       mark.style.top = `${Math.round(places[i].y)}px`;
-      mark.style.height = "1px";
     });
-    /* One place as high as all that is left: inside something higher than the screen, the browser leaves the reader be. */
-    marks[marks.length - 1].style.height = `${Math.max(1, root.scrollHeight - Math.round(free))}px`;
+    if (moved) {
+      scrollTo({ top: spot(place), behavior: "instant" });
+      taken = scrollY;
+      root.classList.add("rests");
+    } else place = read();
+    width = innerWidth;
+    height = innerHeight;
+    full = root.scrollHeight;
   };
   put();
-  new ResizeObserver(put).observe(document.body);
-  addEventListener("resize", put);
+  /* The story lays itself out after the same events we hear, so wait until it is done. */
+  let soon = 0;
+  const later = () => {
+    clearTimeout(soon);
+    soon = window.setTimeout(put, CALM);
+  };
+  new ResizeObserver(later).observe(document.body);
+  addEventListener("resize", later);
+  addEventListener("scroll", () => {
+    /* On a page whose size has just changed, a scroll is the browser's doing, not the reader's. */
+    if (innerWidth !== width || innerHeight !== height || root.scrollHeight !== full) return;
+    if (Math.abs(scrollY - taken) <= STEP) return;
+    taken = -Infinity;
+    place = read();
+  }, { passive: true });
   /* The story may give up and become the page of still pictures. */
   new MutationObserver(() => still() !== was && put()).observe(root, { attributeFilter: ["class"] });
 }
