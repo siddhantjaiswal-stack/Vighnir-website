@@ -281,8 +281,9 @@ export default function PrivacyPolicy() {
                     <strong>city and the country</strong>, and the latitude and
                     longitude <strong>rounded to two decimal places</strong>{" "}
                     (about a kilometre). We never store your phone’s exact
-                    position here. Your city is used to suggest people near you. You
-                    can skip this step, and change your city later in Edit profile.
+                    position here. Your city is used to suggest people near you, and
+                    may be used for Minis (see “How your feeds are ordered” below).
+                    You can skip this step, and change your city later in Edit profile.
                   </dd>
                 </div>
               </dl>
@@ -693,13 +694,32 @@ export default function PrivacyPolicy() {
                 it is on, your Home feed and your Minis are personalised from how
                 you use them and from the interests you picked. We use what you
                 watch, for how long, and whether you finish or skip a Mini. We use
-                what you like, comment on, save or hide, whose profiles and posts
+                what you like, comment on, save, share or hide, whose profiles and posts
                 you open, whom you follow and, if you synced your contacts, who is
                 in them. We keep a short memory built from this. In Settings you can
                 turn{" "}
                 <strong>Personalised feed</strong> off, which deletes what was
                 learned and shows a plain order, or choose{" "}
                 <strong>Reset my feed</strong>.
+              </p>
+              <p>
+                While your personalised feed is on, we may also keep a list of the
+                words you search for, for up to 30 days, and use it to help choose
+                the Minis you see. Turning Personalised feed off or choosing Reset
+                my feed deletes that list. Our request logs keep their own copy{" "}
+                (<a href="#retention">§10</a>).
+              </p>
+              <p>
+                Your city may also be used to show your Minis to people in or near
+                it, and theirs to you: the city you gave at sign-up, the one your
+                internet connection suggests you are usually in or, while Nearby
+                is on and if you agree to it there, the one you are in now.
+                Turning Personalised feed off or resetting your feed removes the
+                city learned from your internet connection, not the one you gave
+                at sign-up or, while Nearby is on, the one from Nearby. Those can
+                still be used to show your Minis to people near you. You can switch
+                Nearby off, and you can ask us to remove the sign-up city{" "}
+                (<a href="#consent">§5</a>).
               </p>
 
               <h3>How you use the app</h3>
@@ -786,7 +806,8 @@ export default function PrivacyPolicy() {
                       the response code, the device’s user-agent string, the
                       country and network it came from, and a request identifier
                     </strong>
-                    . We keep them for one year in India. A direction of CERT-In
+                    . When you search, what you type is part of that address, so
+                    these logs hold it too. We keep them for one year in India. A direction of CERT-In
                     requires at least 180 days. They are used for security and to answer
                     a lawful request.
                   </dd>
@@ -1384,6 +1405,27 @@ export default function PrivacyPolicy() {
                     While Personalised feed is on (it is when you join) and your
                     account is active. It is deleted if it is not used for 180 days,
                     or when you turn Personalised feed off.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Search words</dt>
+                  <dd>
+                    Up to 30 days after you last searched for them. Reset my feed,
+                    turning Personalised feed off or deleting your account removes
+                    them sooner. We also count how many times a word was searched
+                    for in a day, without who searched, and keep those counts for
+                    up to 180 days. The request logs below also hold what you typed,
+                    for one year.
+                  </dd>
+                </div>
+                <div>
+                  <dt>City used for Minis</dt>
+                  <dd>
+                    The city from sign-up and the one learned from your internet
+                    connection: while your account exists. The learned one goes
+                    sooner if you reset your feed or turn Personalised feed off.
+                    The city from Nearby counts only for a short time, and is
+                    removed when you switch Nearby off.
                   </dd>
                 </div>
                 <div>
