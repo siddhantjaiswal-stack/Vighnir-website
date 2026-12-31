@@ -14,6 +14,7 @@ export function mount(host, { reduced = false } = {}) {
     gap = Math.round(Math.max(58, Math.min(100, .11 * H)));
     D = Math.round(V < H ? V - 12 : H - Math.max(52, Math.min(120, .1 * H)));
   };
+  /* The sign goes up with the door, so its place is the middle of the door that is left, counted from before it has moved. */
   const s = scene(host, 'lsh', `
 .lsh{background:${night('radial-gradient(60vmax 40vmax at 50% 90%,rgba(242,166,90,.16),rgba(242,166,90,0) 70%)')}}
 .lsh .up{left:0;right:0;top:0;background:repeating-linear-gradient(#3A2A66 0 2px,#2B1D50 2px 11px,#160D2C 11px 13px)}
@@ -25,7 +26,7 @@ export function mount(host, { reduced = false } = {}) {
 .lsh .fl i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,200,140,.09) 0 1px,rgba(255,200,140,0) 1px 72px);-webkit-mask-image:linear-gradient(#000,transparent 130px);mask-image:linear-gradient(#000,transparent 130px)}
 .lsh .sp{left:-10%;right:-10%;top:0;height:200px;background:radial-gradient(52% 100% at 50% 0,rgba(255,196,124,.66),rgba(242,166,90,.24) 52%,rgba(242,166,90,0))}
 .lsh .rail{left:0;right:0;bottom:0;height:11px;z-index:1;background:linear-gradient(#6553A8,#3A2A66 45%,#1C1238)}
-.lsh .rail i{position:absolute;left:50%;top:3px;width:52px;height:5px;margin-left:-26px;border-radius:3px;background:#A99BFF}`, 360, 92, (size) => { edge(size); return (D - gap) * .48; }, 1.8);
+.lsh .rail i{position:absolute;left:50%;top:3px;width:52px;height:5px;margin-left:-26px;border-radius:3px;background:#A99BFF}`, 360, 92, (size) => { edge(size); return (D - gap) * .46 + gap; }, Math.min(1.8, Math.max(1, (host.clientHeight || innerHeight) / 360)));
   const { W } = s.size();
   const room = mk(s.root, 'in', `height:${D}px`);
   const floor = mk(s.root, 'fl', `top:${D}px`, '<i></i>');
