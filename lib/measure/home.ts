@@ -29,7 +29,7 @@ export function home(design: string): void {
   const enter = () => {
     if (entered || closed()) return;
     entered = true;
-    track("home_entered", { sound: false, auto: true, seconds: seconds() });
+    track("home_entered", { auto: true, seconds: seconds() });
     look();
     timer = window.setInterval(look, 500);
   };

@@ -1811,8 +1811,8 @@ export default function PrivacyPolicy() {
                 operating system and its version; your kind of device; and the size
                 of its screen and of the browser window. From the home page it also
                 receives which design you saw, how long it took until you entered and
-                whether the page opened by itself, whether you entered with sound,
-                whether you switched the sound on or off, which scenes you reached,
+                whether the page opened by itself, whether you switched the sound
+                on or off, which scenes you reached,
                 which of our links you pressed, that you saw the waitlist form, began
                 to fill it in, joined or got an error, and how long it took until you
                 left or first switched to something else.

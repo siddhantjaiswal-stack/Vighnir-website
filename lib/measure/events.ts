@@ -26,8 +26,6 @@ export type Events = {
 
   /** The loading screen has opened. */
   home_entered: {
-    /** Always false: the page opens silent. The sound button is counted by home_sound. */
-    sound: boolean;
     /** Always true: the loading screen opens by itself. */
     auto: boolean;
     /** Seconds from the opening of the page. A design that takes longer loses more people here. */
@@ -96,6 +94,6 @@ type AllProperties = keyof Common | { [N in keyof Events]: Events[N] extends Rec
 /** All names of the properties above. TypeScript complains when one is missing here. */
 export const OWN: Record<AllProperties, true> = {
   design: true, screen: true, test: true, visit: true, seen_before: true,
-  sound: true, auto: true, seconds: true, number: true, name: true, kind: true, to: true, place: true, on: true,
+  auto: true, seconds: true, number: true, name: true, kind: true, to: true, place: true, on: true,
   deepest: true, of: true,
 };
