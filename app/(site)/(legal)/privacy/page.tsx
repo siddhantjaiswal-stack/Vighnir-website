@@ -1491,7 +1491,9 @@ export default function PrivacyPolicy() {
                     <dt>Waitlist email address</dt>
                     <dd>
                       Until we have told you The Club is open, and at the longest
-                      12 months. Removed sooner when you ask (
+                      12 months. Removed sooner when you ask. If you take it off
+                      the list yourself, a scrambled code made from it is kept
+                      until the day after that email, at the longest 12 months (
                       <a href="#waitlist">§16</a>).
                     </dd>
                   </div>
@@ -1897,22 +1899,59 @@ export default function PrivacyPolicy() {
                   <h3 id="waitlist">The waitlist</h3>
                   <p>
                     If you join the waitlist on this website, we keep the email
-                    address you type, the date, and which wording of the sentence
-                    under the field you saw. We keep nothing else about you with
-                    it. We use the address once: to tell you The Club is open.
+                    address you type, the date, which wording of the sentence
+                    under the field you saw, and whether our confirmation email
+                    was sent. We keep nothing else about you with it. We may use
+                    the address because you consent, by pressing “Join the
+                    waitlist”. The waitlist is for people 18 or over.
                   </p>
-                  <p>
-                    We may use it because you consent, by pressing “Join the
-                    waitlist”. We keep it until we have sent that email, and at
-                    the longest 12 months (<a href="#retention">§10</a>). To have
-                    it removed sooner, write to{" "}
-                    <a href={`mailto:${LEGAL.privacyEmail}`}>
-                      {LEGAL.privacyEmail}
-                    </a>{" "}
-                    from that address, and we remove it. If you delete an account
-                    that uses the same email, it is removed with the account. The
-                    waitlist is for people 18 or over.
-                  </p>
+                  <dl className="legal-dl">
+                    <div>
+                      <dt>What we send</dt>
+                      <dd>
+                        Two emails. The first goes to a new address soon after it
+                        joins: it says that your request has arrived, what The
+                        Club is, and that we write once more when it opens. We
+                        send only so many of these a day, so some people get only
+                        the second, which tells you that The Club is open. Zoho
+                        (ZeptoMail) sends the email for us and receives your
+                        address to deliver it.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>How to leave the list</dt>
+                      <dd>
+                        Press the link at the end of the first email, and then
+                        the button on the page that opens. Or write to{" "}
+                        <a href={`mailto:${LEGAL.privacyEmail}`}>
+                          {LEGAL.privacyEmail}
+                        </a>{" "}
+                        from that address, and we remove it. If somebody else
+                        typed your address, the same link takes it off.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>When the address is deleted</dt>
+                      <dd>
+                        When you take it off the list. Otherwise once we have
+                        sent the email that The Club is open, and at the longest
+                        12 months after you joined (
+                        <a href="#retention">§10</a>). If you delete an account
+                        that uses the same email, it is removed with the account.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>What stays after you leave</dt>
+                      <dd>
+                        Only a scrambled code made from your address (a keyed
+                        hash), so that nobody can have us email it again. The
+                        code is deleted the day after we send the email that The
+                        Club is open, and at the longest after 12 months. If you
+                        join again yourself, you are back on the list, without a
+                        second confirmation email.
+                      </dd>
+                    </div>
+                  </dl>
                   <p>
                     The address is stored in our database in India (Mumbai). To
                     stop automated scripts, the form runs a check from Cloudflare
