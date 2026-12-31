@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STORIES } from './story-edits.mjs';
+import { SENTENCE } from '../story/shared/sentence.mjs';
 
 export const LOADER = {
   '.webp': 'file', '.jpg': 'file', '.png': 'file', '.avif': 'file', '.woff2': 'file', '.m4a': 'file', '.bin': 'file',
@@ -27,7 +28,8 @@ const FRAME = `
 html{overflow-anchor:none}
 .waitlist-check:not(:empty){margin:.6em 0}
 .waitlist[data-state=waiting] .err,.waitlist[data-state=box] .err{color:inherit}
-.waitlist [aria-disabled=true]{cursor:default;opacity:.62}
+.waitlist [aria-disabled=true]{cursor:default}
+.waitlist[data-state=box] [aria-disabled=true]{opacity:.62}
 .waitlist :is(noscript,.noscript) p{margin-top:.6em}
 .no-waitlist :is(label,.field,.row,.err,noscript,[id=mail-note],[id=note],[id=small]){display:none!important}
 .bar .brand,.bar .btn-bar{white-space:nowrap}
@@ -122,7 +124,8 @@ async function design(id, ask) {
     [VEIL_FOCUS, `document.activeElement?.id==='cookie-card'||${VEIL_FOCUS}`],
   ].reduce((t, [a, b]) => (t.split(a).length === 2 ? t.replace(a, () => b) : say(`story/veil has changed, correct story-build.mjs: ${a}`)), curtain.html);
   const page = (waitlist) => {
-    const text = source.replace(/<!--IF WAITLIST-->([\s\S]*?)<!--ELSE-->([\s\S]*?)<!--END-->/g, (_, a, b) => (waitlist ? a : b));
+    if (source.split('<!--SENTENCE-->').length !== 2) say(`${dir}/index.html needs <!--SENTENCE--> once, under the field`);
+    const text = source.replace('<!--SENTENCE-->', () => SENTENCE.words).replace(/<!--IF WAITLIST-->([\s\S]*?)<!--ELSE-->([\s\S]*?)<!--END-->/g, (_, a, b) => (waitlist ? a : b));
     const body = only(text, /<body>([\s\S]*?)<\/body>/g, '<body>').replace('<!--SCRIPT-->', '').replace(/<!--[\s\S]*?-->/g, '').trim();
     check(body, waitlist);
     /* <!--ASK-->: lib/story.ts puts the cookie question there when there is something to measure. */

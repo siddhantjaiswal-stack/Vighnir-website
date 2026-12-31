@@ -8,8 +8,8 @@
 /** Two texts for one place: with the waitlist (its site key is set), and without. scripts/story-build.mjs reads it. */
 export const either = (withList, without) => `<!--IF WAITLIST-->${withList}<!--ELSE-->${without}<!--END-->`;
 
-/* The first sentence is the consent text: a key of WAITLIST_SENTENCES in the app repository, see story/shared/waitlist.ts. */
-export const NOTE = 'We use it once: to tell you The Club is open. For people 18+. <a href="/privacy#waitlist">Privacy</a>';
+/* <!--SENTENCE--> is the consent text: scripts/story-build.mjs puts the words of story/shared/sentence.mjs there. */
+export const NOTE = '<!--SENTENCE--> For people 18+. <a href="/privacy#waitlist">Privacy</a>';
 
 /** Links every page's foot carries (components/SiteFooter.tsx). Those a story's own foot does not have are added to it. */
 export const FOOT = [
@@ -29,7 +29,8 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  * rests: [file, [what stands there, what we put], …]: where the story tells the page its resting places
  *   (story/shared/rests.ts), and where it makes its scenes longer on a computer (story/shared/length.ts). Applied after
  *   "changes".
- * without: sentences that ask for an address, and what stands there while there is no form.
+ * without: sentences that ask for an address, and what stands there while there is no form. A third text, if there is one,
+ *   stands there with the form, instead of the design's own.
  * scenes: a short name for every <section> of <main>, in order; the last two are always "answers" and "end". They become
  *   data-scene, which is what lib/measure counts. With another number of sections the taking stops: name them anew.
  * plain: styles for a browser without JavaScript, or when the story's code does not arrive. The story's sections are as high
@@ -142,7 +143,8 @@ export const STORIES = {
     without: [
       ['Not open yet: join the waitlist.', 'Not open yet.'],
       ['There’s no launch date yet. Leave your email and we’ll write when it opens.', 'There’s no launch date yet.'],
-      ['The Club isn’t open yet, and we won’t guess a date. Leave your email and you’ll get one message from us, when it opens.', OPENS],
+      ['The Club isn’t open yet, and we won’t guess a date. Leave your email and you’ll get one message from us, when it opens.', OPENS,
+        'The Club isn’t open yet, and we won’t guess a date. Leave your email and we’ll write to you when it opens.'],
     ],
   },
   'hosts-corridor': {
@@ -206,7 +208,7 @@ export function editPage(html, id) {
   const at = `${id}/index.html`;
   const form = /<form\b[\s\S]*?<\/form>/;
   let page = html;
-  for (const [a, b] of STORIES[id].without) page = swap(page, a, () => either(a, b), at);
+  for (const [a, b, withList = a] of STORIES[id].without) page = swap(page, a, () => either(withList, b), at);
   page = swap(page, />(?:Go|Skip) to the waitlist</g, (t) => `>${either(t.slice(1, -1), 'Skip to the end')}<`, at);
   page = swap(page, />Join the waitlist</g, `>${either('Join the waitlist', 'Opens soon')}<`, at, 'all');
   if (page.includes('>Waitlist<')) page = swap(page, '>Waitlist<', `>${either('Waitlist', 'Soon')}<`, at);

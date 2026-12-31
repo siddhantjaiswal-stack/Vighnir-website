@@ -101,6 +101,8 @@ design that was on the screen.) `visit` and `seen_before` are there only for bro
 | `story/shared/rests.ts` | where the scroll settles after a swipe on a phone; keeps the reader's place when the screen changes. Ours, edited here |
 | `story/shared/length.ts` | phone or computer, and how much longer the story is on a computer. Ours, edited here |
 | `story/shared/waitlist.ts` | the waitlist: the check by Cloudflare, the request, every honest message. Ours, edited here |
+| `story/shared/sentence.mjs` | the sentence under the field and its version |
+| `story/shared/busy.ts` | what the button shows while it waits, and how the thank-you comes up |
 | `story/shared/arrive.ts` | where the keyboard goes after "Skip to the end": into the field, or without one to the last heading. Ours, edited here |
 | `scripts/story-edits.mjs` | what is changed in a design: consent sentence, "18+", the names of the scenes, texts without the form, missing links of the foot |
 | `scripts/story-build.mjs` | runs before `next build` and `next dev`; makes `public/story/a/*` and `.story/<id>.json` for every design in `which.mjs` (both not in git) |
@@ -134,8 +136,9 @@ there is one rule for each file that exists, so the answer for a missing file is
 
 Shown only when `NEXT_PUBLIC_WAITLIST_TURNSTILE_SITE_KEY` is set at build time (the words on `/privacy` follow the same
 switch). Without it there is no field: the buttons say "Opens soon" and the last scene says the same.
-The first sentence under the field is a consent text with a version (`WORDING` in `waitlist.ts`): the server must know a new
-one before the page shows it. To try the form use one of Cloudflare's published test keys and your own
+The first sentence under the field is a consent text with a version. Words and version stand in one place,
+`story/shared/sentence.mjs`: the server must know a new version before the page shows it. Cloudflare's check starts when
+the form comes near the screen; while the press waits for an answer, `story/shared/busy.ts` draws it in the button. To try the form use one of Cloudflare's published test keys and your own
 `NEXT_PUBLIC_WAITLIST_ENDPOINT`; never try it against the real address.
 
 ## Sounds

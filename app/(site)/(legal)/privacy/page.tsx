@@ -1916,7 +1916,8 @@ export default function PrivacyPolicy() {
                   <p>
                     The address is stored in our database in India (Mumbai). To
                     stop automated scripts, the form runs a check from Cloudflare
-                    (Turnstile), which loads only when you use the field; the{" "}
+                    (Turnstile), which loads when you come near the form or use
+                    the field; the{" "}
                     <a href="https://www.cloudflare.com/turnstile-privacy-policy/">
                       Cloudflare Turnstile Privacy Addendum
                     </a>{" "}
