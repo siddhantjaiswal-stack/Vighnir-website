@@ -705,9 +705,10 @@ export default function PrivacyPolicy() {
               <p>
                 While your personalised feed is on, we may also keep a list of the
                 words you search for, for up to 30 days, and use it to help choose
-                the Minis you see. Turning Personalised feed off or choosing Reset
-                my feed deletes that list. Our request logs keep their own copy{" "}
-                (<a href="#retention">§10</a>).
+                the Minis you see. After you search for somebody, Home can show you
+                a few more posts and Minis from them. Turning Personalised feed off
+                or choosing Reset my feed deletes that list. Our request logs keep
+                their own copy (<a href="#retention">§10</a>).
               </p>
               <p>
                 Your city may also be used to show your Minis to people in or near
