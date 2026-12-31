@@ -44,6 +44,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
     play(person, [{ transform: 'translate(-30px,0)' }, { transform: 'translate(-15px,-1.5px)' }, { transform: 'translate(0,0)' }, { transform: 'translate(15px,-1.5px)' }, { transform: 'translate(30px,0)' }], { duration: 2200, delay: -550, iterations: Infinity });
   }
   const u = lit[U];
+  s.say(170, light);
   return {
     destroy: s.destroy,
     finish: s.finish(() => {
@@ -59,6 +60,11 @@ export function mount(host, { light = false, reduced = false } = {}) {
       if (glow) play(glow, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.15)' }], { duration: 420, delay: 90, easing: 'cubic-bezier(.16,1,.3,1)' });
       /* The whole house comes towards us, the lit window into the middle of the screen. */
       play(all, [{ transform: 'none' }, { transform: 'translate(-97.5px,10px) scale(2.6)' }], { duration: 420, delay: 230, easing: GO });
+      /* Only our window grows. The rest of the house and the letters are gone before it is big, or giant cut-off letters would lie over the page. */
+      const ours = u.parentNode;
+      for (const e of all.children) if (e !== ours && e !== glow) fade(e, getComputedStyle(e).opacity, 0, 120, 250);
+      ours.querySelectorAll('svg').forEach((e) => fade(e, 1, 0, 110, 280));
+      fade(ours, 1, 0, 200, 340);
       return fade(s.root, 1, 0, 340, 280, 'ease-in-out');
     }),
   };

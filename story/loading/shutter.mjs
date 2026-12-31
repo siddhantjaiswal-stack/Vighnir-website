@@ -17,7 +17,11 @@ export function mount(host, { light = false, reduced = false } = {}) {
 .lsh .rail i{position:absolute;left:50%;top:3px;width:52px;height:5px;margin-left:-26px;border-radius:3px;background:#A99BFF}`, 360, 92, .34, 1.8);
   const { W, H } = s.size();
   /* The lower edge of the shutter. On a phone it stays above the cookie question. */
-  const D = Math.round(W < 700 ? Math.min(.72 * H, Math.max(.6 * H, H - 196)) : .74 * H);
+  const edge = () => {
+    const { W, H } = s.size();
+    return Math.round(W < 700 ? Math.min(.72 * H, Math.max(.6 * H, H - 196)) : .74 * H);
+  };
+  let D = edge();
   const gap = Math.round(Math.max(52, Math.min(96, .09 * H)));
   const room = mk(s.root, 'in', `height:${D}px`);
   const floor = mk(s.root, 'fl', `top:${D}px`);
@@ -58,8 +62,16 @@ export function mount(host, { light = false, reduced = false } = {}) {
       play(foot, walk.map((offset, i) => ({ offset, ...(offset !== .36 && offset !== .58 && offset < 1 && (i + n) % 2 ? lifted : down) })), o);
     });
   }
+  s.say(90, light, up);
+  /* A phone that is turned while it loads: the edge moves with the screen, or it would run through the name. */
+  const turned = () => {
+    D = edge();
+    room.style.height = up.style.height = `${D}px`;
+    floor.style.top = by.style.top = `${D}px`;
+  };
+  addEventListener('resize', turned);
   return {
-    destroy: s.destroy,
+    destroy() { removeEventListener('resize', turned); s.destroy(); },
     finish: s.finish(() => {
       if (reduced) return fade(s.root, 1, 0, 320);
       hold(up);

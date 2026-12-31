@@ -31,21 +31,33 @@ export const angle = (el) => { const m = new DOMMatrix(getComputedStyle(el).tran
 export function scene(host, p, css, w, h, at = .4, most = 1.5) {
   const root = mk(host, p);
   root.setAttribute('aria-hidden', 'true');
-  root.innerHTML = `<style>.${p},.${p} *{box-sizing:border-box;margin:0;padding:0;border:0}.${p}{position:absolute;inset:0;overflow:hidden;text-align:left;pointer-events:none;contain:strict}.${p} div{position:absolute;display:block}.${p} svg{position:absolute;display:block;max-width:none;overflow:visible}${css}</style>`;
+  root.innerHTML = `<style>.${p},.${p} *{box-sizing:border-box;margin:0;padding:0;border:0}.${p}{position:absolute;inset:0;overflow:hidden;text-align:left;pointer-events:none;contain:strict}.${p} div{position:absolute;display:block}.${p} svg{position:absolute;display:block;max-width:none;overflow:visible}.${p} .club-say{left:0;right:0;text-align:center;font:500 16px/24px 'Inter Variable',system-ui,sans-serif}${css}</style>`;
   const size = () => ({ W: host.clientWidth || innerWidth, H: host.clientHeight || innerHeight });
   const box = mk(root, '');
   const fit = () => {
     const { W, H } = size(), k = Math.min(most, W / w, H * .52 / h), top = Math.max(H * at - h / 2, (h * k - h) / 2 + H * .06);
     box.style.cssText = `left:${(W - w) / 2}px;top:${top}px;width:${w}px;height:${h}px;transform:scale(${k})`;
+    if (under) under.n.style.top = `${top + h / 2 + (under.y - h / 2) * k}px`;
   };
+  let under = null;
   fit();
   addEventListener('resize', fit);
   let done = null, timer = 0, free = null;
   return {
     root, box, size,
+    /* The design's line of words under the picture (host's data-say), at its own size on every screen. y: in the picture's own
+       px. into: the layer it stands on, and moves with; that layer starts at the top left of the screen. */
+    say(y, light, into = root) {
+      if (!host.dataset.say) return;
+      const n = mk(into, 'club-say', `color:${light ? '#4A2352' : '#C9BFE0'}`);
+      n.textContent = host.dataset.say;
+      under = { n, y };
+      fit();
+    },
     /* The end: "last" is the animation after which nothing is to be seen. In a hidden tab it never ends by itself. */
     finish: (run) => () => done || (done = new Promise((res) => {
       free = res;
+      if (under) fade(under.n, 1, 0, 150);
       const last = run();
       timer = setTimeout(res, 2000);
       last.finished.then(() => { clearTimeout(timer); res(); }, res);

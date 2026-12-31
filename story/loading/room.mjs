@@ -59,6 +59,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
       play(c.i, [...steps[i], { offset: 1, transform: 'none' }], o);
     });
   }
+  s.say(330, light);
   return {
     destroy: s.destroy,
     finish: s.finish(() => {

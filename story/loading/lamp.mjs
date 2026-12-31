@@ -36,6 +36,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
     play(back, [{ transform: `rotate(${-SWING}deg)` }, { transform: `rotate(${SWING}deg)` }], o);
     [[-16, 150], [9, 168], [-4, 200], [20, 226], [-26, 246]].forEach(([x, y], i) => play(mk(cut, 'dust', `left:${180 + x}px;top:${y}px`), [{ opacity: 0, transform: 'translateY(0)' }, { opacity: .7, offset: .5 }, { opacity: 0, transform: 'translateY(-24px)' }], { duration: 5000, delay: -i * 1000, iterations: Infinity }));
   }
+  s.say(268, light);
   return {
     destroy: s.destroy,
     finish: s.finish(() => {
@@ -49,6 +50,8 @@ export function mount(host, { light = false, reduced = false } = {}) {
       dim.firstChild.setAttribute('fill', light ? '#2A1430' : '#FFE9C9');
       fade(dim, getComputedStyle(dim).opacity, 1, 220, 80);
       fade(pool, 0, 1, 260, 80);
+      /* The name in the light would go up with the lamp and be read twice: it is out before the lamp moves. */
+      fade(cut, getComputedStyle(cut).opacity, 0, 100, 200);
       play(turn, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-150px)', opacity: 0 }], { duration: 280, delay: 300, easing: 'ease-in', fill: 'forwards' });
       const sun = mk(all, 'sun');
       const { W, H } = s.size();
