@@ -10,7 +10,7 @@ const chair = (seat, edge, more = '') => `<svg width="56" height="60" viewBox="0
 const CANE = '<path d="M16 24l24 20M26 20l18 15M12 32l20 17M40 24L16 44M30 20L12 35M44 32L24 49" stroke="#C8933F" stroke-width="1.3" fill="none"/>';
 
 export function mount(host, { reduced = false } = {}) {
-  const s = scene(host, 'lro', `
+  const s = scene(host, 'lro', '#432830', `
 .lro{background:${night('radial-gradient(80vmax 56vmax at 50% 48%,rgba(150,82,56,.34),rgba(150,82,56,0) 70%)')}}
 .lro .boards{inset:0;background:repeating-linear-gradient(90deg,rgba(255,214,170,.12) 0 1px,rgba(255,214,170,0) 1px 47px,rgba(10,4,12,.3) 47px 48px,rgba(255,214,170,0) 48px 64px);-webkit-mask-image:radial-gradient(95% 62% at 50% 56%,#000 20%,transparent 78%);mask-image:radial-gradient(95% 62% at 50% 56%,#000 20%,transparent 78%)}
 .lro .warm{left:-120px;top:170px;width:600px;height:420px;background:radial-gradient(closest-side,rgba(242,166,90,.28),rgba(242,166,90,.1) 55%,rgba(242,166,90,0))}

@@ -10,7 +10,7 @@ const BREAK = [{ offset: 0, opacity: 1 }, { offset: .02, opacity: 0 }, { offset:
 
 export function mount(host, { reduced = false } = {}) {
   const wall = '#3A2A63', dark = '#1A1030', ink = '#5C4994';
-  const s = scene(host, 'ldu', `
+  const s = scene(host, 'ldu', '#38223A', `
 .ldu{background:${night('radial-gradient(75vmax 42vmax at 50% 40%,rgba(124,86,196,.3),rgba(124,86,196,0) 70%)')}}
 .ldu .st{left:-700px;top:204px;width:1760px;height:900px;background:linear-gradient(rgba(150,118,214,.34) 0 1px,rgba(10,5,22,.5) 1px,rgba(10,5,22,0) 190px)}
 .ldu .spill{left:-90px;top:148px;width:540px;height:380px;background:radial-gradient(closest-side,rgba(242,166,90,.2),rgba(242,166,90,.08) 55%,rgba(242,166,90,0))}

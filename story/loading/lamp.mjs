@@ -11,7 +11,7 @@ const cone = (stops) => `conic-gradient(from 160deg at 180px 40px,${stops})`;
 const both = (v) => `-webkit-mask-image:${v};mask-image:${v}`;
 
 export function mount(host, { reduced = false } = {}) {
-  const s = scene(host, 'lla', `
+  const s = scene(host, 'lla', '#3A2236', `
 .lla{background:${night('radial-gradient(70vmax 40vmax at 50% 36%,rgba(176,104,96,.24),rgba(176,104,96,0) 70%)')}}
 .lla .fl{left:-700px;top:356px;width:1760px;height:900px;background:linear-gradient(rgba(150,118,214,.3) 0 1px,rgba(52,28,58,.55) 1px,rgba(30,16,44,0) 170px)}
 .lla .lit{left:-30px;top:348px;width:420px;height:190px;background:radial-gradient(closest-side,rgba(255,190,112,.5),rgba(242,166,90,.2) 50%,rgba(242,166,90,0))}

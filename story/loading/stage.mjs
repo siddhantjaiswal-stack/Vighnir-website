@@ -1,11 +1,12 @@
 // What the four loading animations share: a full screen layer that brings its own styles, a box in the middle that fits
 // any screen, and a clean end. Everything moves by transform and opacity only, so it goes on evenly while the page builds.
 export const OUT = 'cubic-bezier(.2,.8,.2,1)', GO = 'cubic-bezier(.6,0,.2,1)';
-/* The night every loading screen stands on, in every design. GROUND is its colour at the upper and lower edge: the page and the browser's own bars
-   take it too (story/veil), so that nothing ends in a band behind the clock or behind a toolbar. */
+/* The night every loading screen stands on, in every design. GROUND is its colour at the upper edge: the page and the browser's own bars take it
+   too (story/veil), so that nothing ends in a band behind the clock. The lower edge ends in each animation's own "foot", the warm colour of its
+   floor (scene() below). */
 export const GROUND = '#140B27';
 /* glow: the animation's own light, as background layers that lie on the night. */
-export const night = (glow) => `${glow},linear-gradient(${GROUND},#1C1036 34%,#24142F 66%,#1D102C 84%,${GROUND})`;
+export const night = (glow) => `${glow},linear-gradient(${GROUND},#1C1036 34%,#24142F 66%,var(--foot) 90%)`;
 
 export const mk = (parent, cls, css, html) => {
   const n = document.createElement('div');
@@ -35,13 +36,25 @@ const seen = (H) => {
 };
 
 /**
- * p: the prefix of this animation's class names. w, h: the size the picture is drawn in. at: where its middle stands, as a part of the height that
+ * p: the prefix of this animation's class names. foot: the colour of its lower edge. w, h: the size the picture is drawn in. at: where its middle stands, as a part of the height that
  * is seen (above the cookie question while that is there), or a function of the screen that gives it in pixels.
+ *
+ * Safari on an iPhone does not draw a fixed layer behind its own bar at the lower edge: it fills that part with one colour, the background colour of a
+ * fixed element that stands at the edge. That is "sill", a thin strip beside the loading screen in the colour of its foot, and the last lines of the
+ * picture run into that colour from edge to edge, so that the floor goes on behind the bar.
+ *
+ * Safari keeps that colour when the strip is only taken away and the page behind has a picture at its edge, and it does not look again at a strip
+ * whose colour changes. So at the end, on an iPhone, a new strip in the night's GROUND takes its place and stays a moment longer than the screen.
+ * It has to be as high as the first: Safari did not take the colour of one of 4 px.
  */
-export function scene(host, p, css, w, h, at = .45, most = 1.5) {
+export function scene(host, p, foot, css, w, h, at = .45, most = 1.5) {
   const root = mk(host, p);
   root.setAttribute('aria-hidden', 'true');
-  root.innerHTML = `<style>.${p},.${p} *{box-sizing:border-box;margin:0;padding:0;border:0}.${p}{position:absolute;inset:0;overflow:hidden;text-align:left;pointer-events:none;contain:strict}.${p} div{position:absolute;display:block}.${p} svg{position:absolute;display:block;max-width:none;overflow:visible}.${p} .club-say{left:0;right:0;text-align:center;font:500 16px/24px 'Inter Variable',system-ui,sans-serif;color:#E2DAF5}${css}</style>`;
+  root.innerHTML = `<style>.${p},.${p} *{box-sizing:border-box;margin:0;padding:0;border:0}.${p}{--foot:${foot};position:absolute;inset:0;overflow:hidden;text-align:left;pointer-events:none;contain:strict}.${p} div{position:absolute;display:block}.${p} svg{position:absolute;display:block;max-width:none;overflow:visible}.${p} .club-say{left:0;right:0;text-align:center;font:500 16px/24px 'Inter Variable',system-ui,sans-serif;color:#E2DAF5}.${p}:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(${foot}00,${foot} calc(100% - 12px))}${css}</style>`;
+  const sill = document.createElement('div');
+  sill.setAttribute('aria-hidden', 'true');
+  sill.style.cssText = `position:fixed;left:0;right:0;bottom:0;height:12px;z-index:2147483000;pointer-events:none;background-color:${foot}`;
+  host.after(sill);
   const size = () => { const W = host.clientWidth || innerWidth, H = host.clientHeight || innerHeight; return { W, H, V: seen(H) }; };
   const box = mk(root, '');
   const fit = () => {
@@ -70,6 +83,7 @@ export function scene(host, p, css, w, h, at = .45, most = 1.5) {
     finish: (run) => () => done || (done = new Promise((res) => {
       free = res;
       if (under) fade(under.n, 1, 0, 150);
+      fade(sill, 1, 0, 300, 250);
       const last = run();
       timer = setTimeout(res, 2000);
       last.finished.then(() => { clearTimeout(timer); res(); }, res);
@@ -79,6 +93,12 @@ export function scene(host, p, css, w, h, at = .45, most = 1.5) {
       removeEventListener('resize', fit);
       root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
       root.remove();
+      if (CSS.supports('-webkit-touch-callout', 'none')) {
+        const last = sill.cloneNode();
+        last.style.backgroundColor = GROUND;
+        sill.replaceWith(last);
+        setTimeout(() => last.remove(), 1200);
+      } else sill.remove();
       free?.();
     },
   };
