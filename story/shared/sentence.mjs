@@ -5,6 +5,6 @@
  * sends it goes live. Other words are a new version, never a change to an old one.
  */
 export const SENTENCE = {
-  version: "2026-12-28",
-  words: "We use it once: to tell you The Club is open.",
+  version: "2026-12-31",
+  words: "We write to you twice: now to confirm, and once when The Club opens.",
 };
