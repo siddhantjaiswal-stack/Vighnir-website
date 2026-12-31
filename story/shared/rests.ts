@@ -17,20 +17,43 @@
  * So the reader's place is kept in the story's own terms, and the page is taken back to it once the story has been laid
  * out anew. That is done on a computer too. Safari on an iPhone needs it twice, with snapping off in between (TURN).
  */
-import { onDevice, touchOnly } from "./length";
+import { onDevice, onPhone, touchOnly } from "./length";
 
 /**
  * Where a fast swipe stops in each story, in its own measure. A place is one where the words stand whole and the camera
  * holds still. Between two neighbours lies about one screen of scrolling, never much more: check that after a design is
  * taken anew.
+ *
+ * A phone leaves out the places marked "twice": the same words stand at a neighbouring place, which shows them to the
+ * same reader, and only the picture behind them has moved on in between. A swipe passes that picture on its way. A place
+ * with words of its own is never left out.
  */
-export const AT = {
+type Twice<T> = { twice: T };
+const twice = <T>(place: T): Twice<T> => ({ twice: place });
+type Stop = [string, number];
+const PLACES = {
   /* [stop, screens after its start] (story/stops.js) */
-  table: [["first", 0], ["letter", 0.26], ["host", 0.3], ["host", 0.94], ["ask", 0.7], ["nine", 0.2], ["nine", 0.72], ["pune", 0.4], ["others", 0.2], ["others", 0.7], ["floor", 0.66], ["shirt", 0.34], ["mini", 0.4], ["club", 0.4]],
+  table: [["first", 0], ["letter", 0.26], ["host", 0.3], ["host", 0.94], ["ask", 0.7], ["nine", 0.2], ["nine", 0.72], ["pune", 0.4], ["others", 0.2], twice<Stop>(["others", 0.7]), ["floor", 0.66], ["shirt", 0.34], ["mini", 0.4], ["club", 0.4]] as (Stop | Twice<Stop>)[],
   /* story time (story/keys.js) */
-  things: [0, 0.92, 1.65, 2.4, 3.1, 3.82, 4.4, 5.2, 5.92, 6.75, 8, 9, 10.05, 10.55, 11.1],
+  things: [0, 0.92, twice(1.65), twice(2.4), 3.1, twice(3.82), 4.4, twice(5.2), 5.92, 6.75, 8, 9, 10.05, twice(10.55), 11.1],
   /* place in the story (src/story.js) */
-  street: [0, 1.4, 1.8, 2.3, 2.78, 3.2, 3.7, 4.3, 4.8, 5.78, 6.2, 6.84, 7.6, 8.8, 9.4, 9.72],
+  street: [0, 1.4, twice(1.8), twice(2.3), 2.78, 3.2, 3.7, twice(4.3), 4.8, 5.78, twice(6.2), 6.84, 7.6, 8.8, twice(9.4), 9.72],
+};
+
+const here = <T>(places: (T | Twice<T>)[]): T[] =>
+  places.flatMap((p) => (typeof p === "object" && p !== null && "twice" in p ? (onPhone() ? [] : [p.twice]) : [p as T]));
+
+/** The places of this device, asked for each time the page is measured. */
+export const AT = {
+  get table() {
+    return here<Stop>(PLACES.table);
+  },
+  get things() {
+    return here<number>(PLACES.things);
+  },
+  get street() {
+    return here<number>(PLACES.street);
+  },
 };
 
 /**

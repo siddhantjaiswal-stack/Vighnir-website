@@ -84,13 +84,15 @@ const css = (o, v) => `#veil{position:fixed;inset:0;z-index:2147483000;overflow:
 html.veiled,html.veiled body{background-color:${GROUND}!important}
 html.veil-early:not(.stage,.flat,.live,.ready) main{padding:88px 6vw;max-width:46rem}
 html.first{--club-long:${v.longer}}@media (pointer:coarse) and (hover:none){html.first{--club-long:1}}
+@media ${v.phone}{html.first{--club-long:${v.shorter}}}
 ${o.css(v)}`.replace(/\n/g, '');
 
 const attribute = (value) => JSON.stringify(value).replaceAll('&', '&amp;').replaceAll("'", '&#39;').replaceAll('<', '&lt;');
 
 /**
  * id: the design. v: wide, tall (the addresses of its still pictures), long (screens of scrolling of its scenes), heights (hosts-table:
- * each scene's), longer (how much longer on a computer), plain (styles of the plain page), script (boot.js, bundled).
+ * each scene's), longer (how much longer on a computer), shorter and phone (how much shorter on a phone, and what a phone is: length.ts),
+ * plain (styles of the plain page), script (boot.js, bundled).
  */
 export const veil = (id, v) => {
   const o = VEIL[id];

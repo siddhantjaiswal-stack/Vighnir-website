@@ -52,7 +52,7 @@ showing the same design again: the server would have to be told which one it was
 the browser, or a second page fetched. "Back" to a page the browser still has in its memory, the usual case, keeps
 design and place.
 
-## One swipe, one step: the resting places, and a longer story on computers
+## One swipe, one step: the resting places, a shorter way on phones, a longer story on computers
 
 A fast swipe or flick runs over about four screens of scrolling, which was half of the story. A phone and a computer get
 different answers (`story/shared/length.ts`; a phone or tablet is "pointer: coarse" and "hover: none").
@@ -63,6 +63,12 @@ to the next place and no further. No wheel or touch event is caught. Between two
 stop (`.rest.soft`): a slow drag stays about where it went. Without them the browser pulls every small move back to where
 it began, and a slow reader does not get past the first screen (`scroll-snap-type: y proximity` did the same in Chrome).
 From the questions down the page scrolls freely.
+
+**Phone alone** (`PHONE` in `length.ts`): the way to the form is shorter than on a tablet. The scenes are `SHORTER` times as
+long, and a place that only showed the same words as its neighbour again is left out (`twice` in `rests.ts`). Where empty
+space lay between the questions and the form, a design's `phone` styles in `story-edits.mjs` take it out. The number of
+resting places is the number of swipes; the length only says how far apart they stand. Do not shorten further to save
+swipes: places closer than a finger's drag let one hard swipe pass two of them.
 
 **Computer:** no snapping (with it a held arrow key crawled and small wheel ticks moved nothing). The scenes are longer
 instead, by `LONGER` in `length.ts`, the one number for all four: the same flick moves less of the story. Questions, form
@@ -134,6 +140,10 @@ it stands the design's first view, made of HTML and CSS alone (`story/veil/veil.
 words. The design builds its 3D world only after the screen has gone (`window.clubOpen`), so the animation does not stand
 still, and the world fades in over the picture. A key press opens the page at once. The screen is hidden from screen
 readers and takes no focus.
+
+All four stand on the same night in every design (`GROUND` and `night` in `story/loading/stage.mjs`), filled down to the
+lower edge; the page behind them and the browser's bars take `GROUND` while the screen is up. Where the cookie question lies
+over the lower part, the picture stands in what is left above it, and the shutter's light stays in sight.
 
 After a design is taken again, look at its first second with its code blocked: the picture and the words must stand where
 the story then puts them.

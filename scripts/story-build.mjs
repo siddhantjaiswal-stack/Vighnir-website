@@ -128,19 +128,22 @@ async function waitButtons(designs) {
 function lengths(id) {
   const read = (file, re) => only(readFileSync(file, 'utf8'), re, `${file}: ${re}`);
   const longer = Number(read('story/shared/length.ts', /const LONGER = ([\d.]+);/g));
+  const shorter = Number(read('story/shared/length.ts', /const SHORTER = ([\d.]+);/g));
+  const phone = read('story/shared/length.ts', /const PHONE = '([^']*)';/g);
+  const both = { longer, shorter, phone };
   if (id === 'hosts-table') {
     const list = read('story/hosts-table/story/stops.js', /export const LEN = \{([^}]*)\};/g);
-    return { longer, heights: [...list.matchAll(/(\w+): ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]) };
+    return { ...both, heights: [...list.matchAll(/(\w+): ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]) };
   }
-  if (id === 'day-things') return { longer, long: JSON.parse(readFileSync('story/day-things/story/pace.json', 'utf8')).at(-1)[1] };
+  if (id === 'day-things') return { ...both, long: JSON.parse(readFileSync('story/day-things/story/pace.json', 'utf8')).at(-1)[1] };
   if (id === 'hosts-corridor') {
     const end = Number(read('story/hosts-corridor/director.js', /export const END = ([\d.]+);/g));
     const pace = JSON.parse(read('story/hosts-corridor/main.js', /const PACE = (\[\[[^=]*\]\]), SUM/g).replace('END', end));
     const unit = Number(read('story/hosts-corridor/main.js', /const UNIT = ([\d.]+)/g));
     const long = pace.slice(1).reduce((sum, [t], i) => sum + (t - pace[i][0]) * pace[i][1], 0) * unit;
-    return { longer, long: Math.round(long * 1000) / 1000 };
+    return { ...both, long: Math.round(long * 1000) / 1000 };
   }
-  return { longer };
+  return both;
 }
 
 async function design(id, ask, boot, button) {
@@ -182,7 +185,7 @@ async function design(id, ask, boot, button) {
     without: page(false),
     ask,
     /* The first view comes last: its rules win over the design's while it lasts. */
-    css: `${styles}\n${FRAME}\n${STORIES[id].early ?? ''}\n${curtain.css}`.replaceAll('</', '<\\/'),
+    css: `${styles}\n${FRAME}\n${STORIES[id].early ?? ''}\n${STORIES[id].phone ? `@media ${lengths(id).phone}{${STORIES[id].phone}}` : ''}\n${curtain.css}`.replaceAll('</', '<\\/'),
     script: url(script),
     still: [{ href: wide, media: `not all and ${VEIL[id].tall}` }, { href: tall, media: VEIL[id].tall }],
     fonts: [...new Set([...styles.matchAll(/url\("?([^")]+\.woff2)"?\)/g)].map((m) => m[1]))].filter((f) => /latin-(?!ext)/.test(f)).slice(0, 2),

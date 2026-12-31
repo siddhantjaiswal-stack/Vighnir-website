@@ -31,6 +31,7 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  *   "changes".
  * without: sentences that ask for an address, and what stands there while there is no form. A third text, if there is one,
  *   stands there with the form, instead of the design's own.
+ * phone: styles for a phone alone (story/shared/length.ts): empty stretches that make its way long.
  * button: the small animation that the "Join the waitlist" button shows while it waits (story/loading/button).
  * scenes: a short name for every <section> of <main>, in order; the last two are always "answers" and "end". They become
  *   data-scene, which is what lib/measure counts. With another number of sections the taking stops: name them anew.
@@ -50,6 +51,8 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  */
 export const STORIES = {
   'day-street': {
+    /* A screen of nothing stood above the questions and under them: the way to the form is that much shorter. */
+    phone: '.scene-answers{padding:20vh 20px 14vh}',
     button: 'shutter',
     opening: [
       ["main.js",
@@ -90,6 +93,7 @@ export const STORIES = {
     ],
   },
   'hosts-table': {
+    phone: '.stage .answers .inner{padding:84px 22px 3vh}.stage .answers dl{margin-top:20px}.stage .answers dl>div{padding-bottom:18px}',
     button: 'room',
     opening: [
       ["story/run.js",
