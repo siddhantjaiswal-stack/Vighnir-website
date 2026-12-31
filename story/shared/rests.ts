@@ -1,16 +1,18 @@
 /**
- * Resting places: one swipe, one step of the story. Without them a fast swipe on a phone runs over several screens of
- * scrolling, and so through half of the day. Only on a phone or a tablet (length.ts). On a computer the snapping brought
- * faults of its own with a held arrow key and small wheel ticks, so there is none; there the story is longer instead.
+ * Resting places: one swipe, one step of the story, or on a phone in two of the stories at times two. Without them a fast
+ * swipe on a phone runs over several screens of scrolling, and so through half of the day. Only on a phone or a tablet
+ * (length.ts). On a computer the snapping brought faults of its own with a held arrow key and small wheel ticks, so there
+ * is none; there the story is longer instead.
  *
  * It is the browser's own scroll snapping and nothing else. No wheel or touch event is held back, so the keyboard, the
  * scroll bar, screen readers, links and "back" do what they always did. "scroll-snap-stop" makes a fling end at the next
- * place it meets. Between two places lie small steps without a stop, so that a slow drag, a notch of the wheel or an arrow
- * key leaves the page about where it was taken: with the places alone, the browser pulls such a small move back. From
- * `free` down (questions, form, foot) nothing stops a fling: there are only the small steps, all the way to the end. (One
- * mark as high as all of that part would be simpler, but a browser goes back to the top of such a mark when the page
- * changes its height, and so from the form to the first question.) With "reduce motion", and on the page of still
- * pictures, there are no resting places at all.
+ * place it meets that has it. On a phone some places are without it (PLACES, CORRIDOR): a slow swipe or a drag rests
+ * there, a fling may run over. Never two such places in a row. Between two places lie small steps without a stop, so that
+ * a slow drag, a notch of the wheel or an arrow key leaves the page about where it was taken: with the places alone, the
+ * browser pulls such a small move back. From `free` down (questions, form, foot) nothing stops a fling: there are only the
+ * small steps, all the way to the end. (One mark as high as all of that part would be simpler, but a browser goes back to
+ * the top of such a mark when the page changes its height, and so from the form to the first question.) With "reduce
+ * motion", and on the page of still pictures, there are no resting places at all.
  *
  * When the screen changes its shape (a phone is turned, a window is made shorter) every place moves to another position.
  * A browser holds on to the mark it rests at and goes where that mark goes, which may be far from where the reader was.
@@ -27,32 +29,66 @@ import { onDevice, onPhone, touchOnly } from "./length";
  * A phone leaves out the places marked "twice": the same words stand at a neighbouring place, which shows them to the
  * same reader, and only the picture behind them has moved on in between. A swipe passes that picture on its way. A place
  * with words of its own is never left out.
+ *
+ * In a story that still takes many swipes, a phone's fling runs over the places marked "over": the ones whose words the
+ * story can best spare. The first place, the last one, and the words on who a host is, the price, safety and friends stop
+ * every fling. A place marked "moved" stands a little elsewhere on a phone (the second position), where the same words
+ * are up, so that two places that stop a fling are never more than a fifth of the story apart.
  */
 type Twice<T> = { twice: T };
 const twice = <T>(place: T): Twice<T> => ({ twice: place });
+type Over<T> = { over: T };
+const over = <T>(place: T): Over<T> => ({ over: place });
+type Moved<T> = { wide: T; moved: T };
+const moved = <T>(wide: T, phone: T): Moved<T> => ({ wide, moved: phone });
+type Place<T> = T | Twice<T> | Over<T> | Moved<T>;
 type Stop = [string, number];
 const PLACES = {
   /* [stop, screens after its start] (story/stops.js) */
-  table: [["first", 0], ["letter", 0.26], ["host", 0.3], ["host", 0.94], ["ask", 0.7], ["nine", 0.2], ["nine", 0.72], ["pune", 0.4], ["others", 0.2], twice<Stop>(["others", 0.7]), ["floor", 0.66], ["shirt", 0.34], ["mini", 0.4], ["club", 0.4]] as (Stop | Twice<Stop>)[],
+  table: [["first", 0], over<Stop>(["letter", 0.26]), ["host", 0.3], over<Stop>(["host", 0.94]), ["ask", 0.7], ["nine", 0.2], ["nine", 0.72], ["pune", 0.4], over<Stop>(["others", 0.2]), twice<Stop>(["others", 0.7]), moved<Stop>(["floor", 0.66], ["floor", 0.45]), over<Stop>(["shirt", 0.34]), ["mini", 0.4], ["club", 0.4]] as Place<Stop>[],
   /* story time (story/keys.js) */
   things: [0, 0.92, twice(1.65), twice(2.4), 3.1, twice(3.82), 4.4, twice(5.2), 5.92, 6.75, 8, 9, 10.05, twice(10.55), 11.1],
   /* place in the story (src/story.js) */
   street: [0, 1.4, twice(1.8), twice(2.3), 2.78, 3.2, 3.7, twice(4.3), 4.8, 5.78, twice(6.2), 6.84, 7.6, 8.8, twice(9.4), 9.72],
 };
 
-const here = <T>(places: (T | Twice<T>)[]): T[] =>
-  places.flatMap((p) => (typeof p === "object" && p !== null && "twice" in p ? (onPhone() ? [] : [p.twice]) : [p as T]));
+/* The corridor's places are the data-k of its sections (hosts-corridor/index.html); here only what a phone does to them:
+   the session, the other hosts and the Mini are run over, and the shirt stands a little earlier (its chat is complete). */
+const CORRIDOR = { over: [6.9, 9.8, 11.34], moved: new Map([[10.86, 10.82]]) };
+
+/** A story's places on this device, and those among them that a fling may run over. */
+function here<T>(places: Place<T>[]): { at: T[]; past: T[] } {
+  const phone = onPhone(), at: T[] = [], past: T[] = [];
+  for (const p of places) {
+    const mark = p as Partial<Twice<T> & Over<T> & Moved<T>>;
+    if (mark.twice !== undefined) {
+      if (!phone) at.push(mark.twice);
+    } else if (mark.over !== undefined) {
+      at.push(mark.over);
+      if (phone) past.push(mark.over);
+    } else if (mark.moved !== undefined) at.push(phone ? mark.moved : mark.wide!);
+    else at.push(p as T);
+  }
+  return { at, past };
+}
 
 /** The places of this device, asked for each time the page is measured. */
 export const AT = {
   get table() {
-    return here<Stop>(PLACES.table);
+    return here<Stop>(PLACES.table).at;
+  },
+  get tableOver() {
+    return here<Stop>(PLACES.table).past;
   },
   get things() {
-    return here<number>(PLACES.things);
+    return here<number>(PLACES.things).at;
   },
   get street() {
-    return here<number>(PLACES.street);
+    return here<number>(PLACES.street).at;
+  },
+  corridor: (stops: number[]) => stops.map((t) => (onPhone() && CORRIDOR.moved.get(t)) || t),
+  get corridorOver() {
+    return onPhone() ? CORRIDOR.over : [];
   },
 };
 
@@ -82,10 +118,10 @@ export function along(points: number[][], x: number): number {
 }
 
 /**
- * measure: the places and the start of the free part, both as positions of the scroll in pixels, as the page is now.
- * It is asked again whenever the page changes its height.
+ * measure: the places and the start of the free part, both as positions of the scroll in pixels, as the page is now; and
+ * "over", those of the places that a fling may run over. It is asked again whenever the page changes its height.
  */
-export function rests(measure: () => { at: number[]; free: number }): void {
+export function rests(measure: () => { at: number[]; free: number; over?: number[] }): void {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const root = document.documentElement;
   const style = document.createElement("style");
@@ -118,7 +154,7 @@ export function rests(measure: () => { at: number[]; free: number }): void {
     root.classList.toggle("rests", stops && !turning);
     box.hidden = !stops;
     if (was) return;
-    const { at, free } = measure();
+    const { at, free, over } = measure();
     const next = [0, ...at.map((y) => Math.min(y, free)), free];
     const moved = width > 0 && (innerWidth !== width || next.some((y, i) => Math.abs(y - keys[i]) > 1));
     /* No snapping while the marks move, or the browser goes with the one it holds. */
@@ -130,7 +166,7 @@ export function rests(measure: () => { at: number[]; free: number }): void {
       const steps = Math.ceil((y - from) / STEP);
       /* The top of the page is a place too, should the first one of a story lie lower. */
       for (let i = from ? 1 : 0; i < steps; i++) places.push({ y: from + ((y - from) * i) / steps, soft: true });
-      places.push({ y, soft: false });
+      places.push({ y, soft: !!over?.includes(y) });
       from = y;
     }
     /* The height of the page's own content: the marks do not count, or they could never get fewer. */

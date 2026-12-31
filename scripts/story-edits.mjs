@@ -116,7 +116,7 @@ export const STORIES = {
     ],
     rests: [
       ['story/run.js',
-        ["document.querySelector('.foot').style.visibility = 'hidden';", "document.querySelector('.foot').style.visibility = 'hidden';\n  if (!stills && !look) rests(() => ({ at: AT.table.map(([k, o]) => stage.y(S[k] + o)), free: stage.secs.answers.offsetTop }));"],
+        ["document.querySelector('.foot').style.visibility = 'hidden';", "document.querySelector('.foot').style.visibility = 'hidden';\n  if (!stills && !look) rests(() => { const y = ([k, o]) => stage.y(S[k] + o); return { at: AT.table.map(y), over: AT.tableOver.map(y), free: stage.secs.answers.offsetTop }; });"],
         ["scrollTo(0, Math.max(0, ((Math.max(0, o.a) + o.b) / 2) * this.u))", "scrollTo(0, this.y(Math.max(0, (Math.max(0, o.a) + o.b) / 2)))"],
         ["this.u = innerHeight;", "this.u = innerHeight; this.long = stretch();"],
         ["style.height = `${LEN[k] * this.u}px`", "style.height = `${LEN[k] * this.u * this.long}px`"],
@@ -214,7 +214,7 @@ export const STORIES = {
     ],
     rests: [
       ['main.js',
-        ['measure(); words(timeAt(scrollY)); ', "measure(); words(timeAt(scrollY)); if (!calm) rests(() => { const far = track.offsetHeight - $('#stage').offsetHeight, line = PACE.map(([t], i) => [t, SUM[i] / LONG]); return { at: stops.map((t) => along(line, t) * far), free: $('#answers').getBoundingClientRect().top + scrollY }; }); "],
+        ['measure(); words(timeAt(scrollY)); ', "measure(); words(timeAt(scrollY)); if (!calm) rests(() => { const far = track.offsetHeight - $('#stage').offsetHeight, line = PACE.map(([t], i) => [t, SUM[i] / LONG]), y = (t) => along(line, t) * far; return { at: AT.corridor(stops).map(y), over: AT.corridorOver.map(y), free: $('#answers').getBoundingClientRect().top + scrollY }; }); "],
         ["track.style.height = `calc(${(LONG * UNIT * 100).toFixed(1)}vh + 100vh)`;", "const size = () => { track.style.height = `calc(${(LONG * UNIT * stretch() * 100).toFixed(1)}vh + 100vh)`; }; size(); onDevice(() => { size(); measure(); });"]],
     ],
     without: [

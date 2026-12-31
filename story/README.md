@@ -52,7 +52,7 @@ showing the same design again: the server would have to be told which one it was
 the browser, or a second page fetched. "Back" to a page the browser still has in its memory, the usual case, keeps
 design and place.
 
-## One swipe, one step: the resting places, a shorter way on phones, a longer story on computers
+## Where a swipe stops: the resting places, a shorter way on phones, a longer story on computers
 
 A fast swipe or flick runs over about four screens of scrolling, which was half of the story. A phone and a computer get
 different answers (`story/shared/length.ts`; a phone or tablet is "pointer: coarse" and "hover: none").
@@ -66,9 +66,12 @@ From the questions down the page scrolls freely.
 
 **Phone alone** (`PHONE` in `length.ts`): the way to the form is shorter than on a tablet. The scenes are `SHORTER` times as
 long, and a place that only showed the same words as its neighbour again is left out (`twice` in `rests.ts`). Where empty
-space lay between the questions and the form, a design's `phone` styles in `story-edits.mjs` take it out. The number of
-resting places is the number of swipes; the length only says how far apart they stand. Do not shorten further to save
-swipes: places closer than a finger's drag let one hard swipe pass two of them.
+space lay between the questions and the form, a design's `phone` styles in `story-edits.mjs` take it out. On a tablet one
+swipe is one step. On a phone, hosts-table and hosts-corridor let a fling run over some places (`over`, and `CORRIDOR` for
+the corridor): a slow swipe or a drag rests there, but they have no `scroll-snap-stop`. So the number of swipes is about
+the number of places that do stop; the length only says how far apart they stand. Never let two neighbours be run over, and
+keep the first and the last place stopping: then one hard swipe passes one scene and ends at the second. Keep two stops
+less than 1.6 screens apart (a fifth of these stories; two places are `moved` for this).
 
 **Computer:** no snapping (with it a held arrow key crawled and small wheel ticks moved nothing). The scenes are longer
 instead, by `LONGER` in `length.ts`, the one number for all four: the same flick moves less of the story. Questions, form
@@ -77,9 +80,9 @@ there are no resting places.
 
 The places are numbers in each story's own measure (`AT`), and `rests` in `scripts/story-edits.mjs` hands them over,
 together with the lines that stretch the scenes. After a design is taken again, look at them: at every place the words
-stand whole, every line of the story is seen at some place, every scene is counted at some place (`lib/measure/home.ts`),
-and no two neighbours are much more than a screen apart. A design must turn scroll pixels into story time through the
-length, never through the window's height alone.
+stand whole, every line of the story is seen at some place, every scene is counted at some place (`lib/measure/home.ts`;
+a place a fling runs over counts only for somebody who stops there), and no two neighbours are much more than a screen
+apart. A design must turn scroll pixels into story time through the length, never through the window's height alone.
 
 ## What is measured
 
