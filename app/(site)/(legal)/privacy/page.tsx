@@ -1107,6 +1107,13 @@ export default function PrivacyPolicy() {
                   <dd>
                     Sends the code to your email address, if you sign in with
                     email. Receives your email address and the code.
+                    {process.env.NEXT_PUBLIC_WAITLIST_TURNSTILE_SITE_KEY?.trim() && (
+                      <>
+                        {" "}
+                        It also sends the <a href="#waitlist">waitlist</a> emails,
+                        and receives your email address to deliver them.
+                      </>
+                    )}
                   </dd>
                 </div>
                 <div>
@@ -1917,7 +1924,8 @@ export default function PrivacyPolicy() {
                         joins: it says that your request has arrived, what The
                         Club is, and that we write once more when it opens. We
                         send only so many of these a day, so at a busy time it
-                        comes on a later day. The second tells you that The Club
+                        comes on a later day. A first email that could not go out
+                        for 7 days is not sent any more. The second tells you that The Club
                         is open. Zoho (ZeptoMail) sends the email for us and
                         receives your address to deliver it.
                       </dd>
@@ -1971,7 +1979,11 @@ export default function PrivacyPolicy() {
                     </a>{" "}
                     applies to it. To limit repeated sending, we also count
                     attempts by IP address, and delete those counts after about a
-                    month.
+                    month. So that one address typed again and again does not hold
+                    up other people’s first emails, we also keep a short
+                    scrambled note made from your network (IP address) and the
+                    email address typed, which counts for 7 days and is deleted
+                    after about a month.
                   </p>
                 </>
               )}
