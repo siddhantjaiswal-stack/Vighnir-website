@@ -1941,7 +1941,8 @@ export default function PrivacyPolicy() {
                         sent the email that The Club is open, and at the longest
                         12 months after you joined (
                         <a href="#retention">§10</a>). If you delete an account
-                        that uses the same email, it is removed with the account.
+                        that uses the same email, it is removed with the account,
+                        and removing it that way keeps no scrambled code.
                       </dd>
                     </div>
                     <div>
