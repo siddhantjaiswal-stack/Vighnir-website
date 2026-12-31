@@ -18,7 +18,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
 .lla .back{left:0;top:0;width:360px;height:330px;transform-origin:180px 0}
 .lla .dust{width:2.5px;height:2.5px;border-radius:50%;background:${light ? '#B8641F' : '#FFE2B0'};opacity:0}
 .lla .pool{left:-30px;top:56px;width:420px;height:340px;opacity:0;background:radial-gradient(closest-side,rgba(242,166,90,.34),rgba(242,166,90,.13) 55%,rgba(242,166,90,0))}
-.lla .sun{left:30px;top:80px;width:300px;height:300px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(242,166,90,.9),rgba(242,166,90,.5) 34%,rgba(242,166,90,0) 70%)}`, 360, 280, .37);
+.lla .sun{left:30px;top:80px;width:300px;height:300px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(242,166,90,.9),rgba(242,166,90,.5) 34%,rgba(242,166,90,0) 70%)}`, 360, 280, .37, 1.8);
   const all = mk(s.box, '', 'inset:0');
   const pool = mk(all, 'pool'), dim = mk(all, '', `inset:0;opacity:${reduced ? .7 : light ? .14 : .13}`, word(214, light ? '#17111F' : '#F3EFFB', 'left:73px;top:208px'));
   mk(all, '', 'left:174px;top:-5px;width:12px;height:6px;border-radius:0 0 4px 4px;background:#3A2A60');
@@ -54,7 +54,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
       const { W, H } = s.size();
       play(sun, [{ transform: 'scale(.3)', opacity: 0 }, { opacity: .85, offset: .3 }, { transform: `scale(${Math.max(3, H / W * 3)})`, opacity: 0 }], { duration: 390, delay: 270, easing: GO });
       fade(dim, 1, 0, 220, 380); fade(pool, 1, 0, 220, 400);
-      return fade(s.root, 1, 0, 340, 320);
+      return fade(s.root, 1, 0, 330, 300);
     }),
   };
 }

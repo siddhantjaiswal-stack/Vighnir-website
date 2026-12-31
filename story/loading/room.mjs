@@ -81,7 +81,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
       play(mine.i, [{ transform: 'translateY(-44px) rotate(10deg) scale(1.16)' }, { transform: 'translateY(3px) rotate(-2deg) scale(1.08)', offset: .72 }, { transform: 'translateY(0) rotate(0deg) scale(1.08)' }], { duration: 300, delay: 60, easing: OUT });
       fade(spot, 0, 1, 180, 180);
       play(all, [{ transform: 'none' }, { transform: 'scale(2.4) rotate(14deg)' }], { duration: 380, delay: 300, easing: GO });
-      return fade(s.root, 1, 0, 300, 370, 'ease-in-out');
+      return fade(s.root, 1, 0, 290, 340, 'ease-in-out');
     }),
   };
 }

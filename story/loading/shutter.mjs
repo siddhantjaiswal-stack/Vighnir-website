@@ -69,7 +69,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
       play(up, [{ transform: y, easing: 'ease-out' }, { transform: `translateY(${new DOMMatrix(y).m42 + 6}px)`, offset: .14, easing: 'cubic-bezier(.55,0,.2,1)' }, { transform: `translateY(${-D - 16}px)` }], 540);
       play(floor, [{ transform: 'none' }, { transform: 'translateY(34px)' }], { duration: 420, delay: 220, easing: OUT });
       fade(spill, 1, 0, 300, 150);
-      return fade(s.root, 1, 0, 400, 250, 'ease-in-out');
+      return fade(s.root, 1, 0, 390, 235, 'ease-in-out');
     }),
   };
 }

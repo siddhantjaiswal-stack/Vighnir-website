@@ -32,6 +32,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
   /* Behind the windows: a curtain that is pulled, and somebody who walks past. */
   const curtain = mk(lit[1], '', 'left:0;top:0;bottom:0;width:38px;background:rgba(190,92,52,.62);transform-origin:0 0;transform:scaleX(.16)');
   const person = mk(lit[3], '', 'left:8px;bottom:0;width:22px;height:26px', '<svg width="22" height="26" fill="#2A1430" fill-opacity=".42"><circle cx="11" cy="7" r="6"/><path d="M0 26c0-8 5-11.5 11-11.5S22 18 22 26z"/></svg>');
+  if (reduced) person.style.display = 'none';
   lit.forEach((l, i) => {
     if (i === U) return;
     if (reduced) { l.style.opacity = 1; return; }
@@ -58,7 +59,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
       if (glow) play(glow, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.15)' }], { duration: 420, delay: 90, easing: 'cubic-bezier(.16,1,.3,1)' });
       /* The whole house comes towards us, the lit window into the middle of the screen. */
       play(all, [{ transform: 'none' }, { transform: 'translate(-97.5px,10px) scale(2.6)' }], { duration: 420, delay: 230, easing: GO });
-      return fade(s.root, 1, 0, 350, 290, 'ease-in-out');
+      return fade(s.root, 1, 0, 340, 280, 'ease-in-out');
     }),
   };
 }
