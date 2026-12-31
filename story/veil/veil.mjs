@@ -3,6 +3,7 @@
 // so that the page is worth looking at before its code has arrived or its 3D world is built. Nothing here waits for a press, and nothing makes a sound.
 //
 // Per design:
+//   say       the line of words under the loading animation
 //   still     the picture of the first view: [wide, upright], the same files the design itself shows while its world is built
 //   tall      from which window shape on the design takes its upright picture (as the design itself decides)
 //   ready     "the world, or the page of still pictures, is there"
@@ -11,6 +12,7 @@
 //   css       the first view; $long is how much longer the story's scenes are on this device (story/shared/length.ts)
 export const VEIL = {
   'hosts-table': {
+    say: 'Laying the table for two',
     still: ['story/hosts-table/stills/w-first.webp', 'story/hosts-table/stills/t-first.webp'],
     tall: '(max-aspect-ratio: 85/100)',
     ready: 'html.stage.ready,html.flat',
@@ -27,23 +29,28 @@ ${heights.map(([name, screens]) => `html.first.stage [data-s=${name}]{height:cal
 html.stage .world canvas{transition:opacity .6s}`,
   },
   'day-things': {
+    say: 'Warming up the radio',
     light: true,
     still: ['story/day-things/stills/wide-hero.webp', 'story/day-things/stills/tall-hero.webp'],
     tall: '(max-aspect-ratio: 4/5)',
     ready: 'html.on,html.flat',
     classes: ['live'], calm: ['flat'],
-    /* The scenes lie over each other until the code shows one at a time: until the world stands, only the first is there, and it scrolls
-       away like any page. Behind it the still picture, which fades after the world has faded in over it. */
+    /* The scenes lie over each other until the code shows one at a time: until the world stands, only the first is there, and it stays
+       on the screen for a reader who scrolls early (to the end of the story's track, so it never lies over the answers). Behind it the
+       still picture, which fades after the world has faded in over it. On a wide screen the last section stands on that dark picture, so
+       its words are light until then. */
     css: ({ wide, tall, long }) => `html.first body::before{content:"";position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;background:url(${wide}) center/cover no-repeat;z-index:0;pointer-events:none}
 @media (max-aspect-ratio:4/5){html.first body::before{background-image:url(${tall})}}
 html.first.on body::before{opacity:0;visibility:hidden;transition:opacity .2s .55s,visibility 0s .75s}
 html.first.flat body:has(#hero .still img)::before{display:none}
 html.first.live:not(.on,.flat) #track{height:calc(${long} * var(--club-long) * 100vh + 100vh)}
-html.first.live:not(.on,.flat) #hero{position:absolute;inset:0 0 auto;height:100vh;height:100svh;opacity:1;visibility:visible;transition:none}
+html.first.live:not(.on,.flat) #hero{position:sticky;inset:0 0 auto;height:100vh;height:100svh;opacity:1;visibility:visible;transition:none}
 html.first.live:not(.on,.flat) #hero .words{pointer-events:auto}
+@media (min-aspect-ratio:4/5){html.first.live:not(.on,.flat) #join{--ink:#fbf8f4}}
 @media (max-aspect-ratio:4/5){html.first.live:not(.on,.flat) .bar>.btn:not(:focus){visibility:hidden}}`,
   },
   'day-street': {
+    say: 'Waking up the street',
     still: ['story/day-street/stills/w-o0_78.webp', 'story/day-street/stills/t-o0_78.webp'],
     tall: '(max-aspect-ratio: 9/10)',
     ready: 'html.ready,html.nogl,html.flat',
@@ -55,6 +62,7 @@ html.first main{--long:var(--club-long)}
 html.first.ready .plates{display:block;opacity:0;visibility:hidden;transition:opacity .25s .7s,visibility 0s .95s}`,
   },
   'hosts-corridor': {
+    say: 'Switching on the first light',
     still: ['story/hosts-corridor/assets/s-wide-0.webp', 'story/hosts-corridor/assets/s-tall-0.webp'],
     tall: '(max-aspect-ratio: 21/20)',
     ready: 'html.live,html.flat',
@@ -86,6 +94,6 @@ export const veil = (id, v) => {
   const start = { light: Boolean(o.light), ready: o.ready, classes: o.classes, calm: o.calm, still: [v.wide, v.tall], tall: o.tall, plain: v.plain };
   return {
     css: css(o, v),
-    html: `<div id="veil" aria-hidden="true" data-start='${attribute(start)}'></div><noscript><style>#veil{display:none}</style></noscript><script>${v.script}</script>`,
+    html: `<div id="veil" aria-hidden="true" data-say="${o.say}" data-start='${attribute(start)}'></div><noscript><style>#veil{display:none}</style></noscript><script>${v.script}</script>`,
   };
 };
