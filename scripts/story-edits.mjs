@@ -31,6 +31,7 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  *   "changes".
  * without: sentences that ask for an address, and what stands there while there is no form. A third text, if there is one,
  *   stands there with the form, instead of the design's own.
+ * button: the small animation that the "Join the waitlist" button shows while it waits (story/loading/button).
  * scenes: a short name for every <section> of <main>, in order; the last two are always "answers" and "end". They become
  *   data-scene, which is what lib/measure counts. With another number of sections the taking stops: name them anew.
  * plain: styles for a browser without JavaScript, or when the story's code does not arrive. The story's sections are as high
@@ -49,6 +50,7 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  */
 export const STORIES = {
   'day-street': {
+    button: 'shutter',
     opening: [
       ["main.js",
         ["  let pic; try { pic = new Picture(canvas, { phone: small });", "  const real = loadReal(); await window.clubOpen; /* the world is built once the page is open */\n  let pic; try { pic = new Picture(canvas, { phone: small });"],
@@ -88,6 +90,7 @@ export const STORIES = {
     ],
   },
   'hosts-table': {
+    button: 'room',
     opening: [
       ["story/run.js",
         ["document.fonts.load('600 30px \"Fraunces Variable\"', 'N')]);\n", "document.fonts.load('600 30px \"Fraunces Variable\"', 'N')]);\n  await window.clubOpen; /* the world is built once the page is open */\n"],
@@ -126,6 +129,7 @@ export const STORIES = {
     ],
   },
   'day-things': {
+    button: 'two-voices',
     opening: [
       ["main.js",
         ["location.hash === '#flat') { root.classList.add('flat');", "location.hash === '#flat') { root.classList.remove('live'); root.classList.add('flat');"],
@@ -166,6 +170,7 @@ export const STORIES = {
     ],
   },
   'hosts-corridor': {
+    button: 'dark-u',
     opening: [
       ["main.js",
         ["const st = new Stage(r, { small, pics });", "await window.clubOpen; /* the world is built once the page is open */ const st = new Stage(r, { small, pics });"],

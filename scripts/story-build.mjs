@@ -74,8 +74,9 @@ async function main() {
   const { outputFiles } = await build({ entryPoints: ['lib/measure/ask.ts'], bundle: true, minify: true, write: false, format: 'iife', target: 'es2022', legalComments: 'none' });
   const ask = inline(outputFiles);
   const boot = await start();
+  const buttons = await waitButtons(DESIGNS);
 
-  for (const id of DESIGNS) await design(id, ask, boot);
+  for (const id of DESIGNS) await design(id, ask, boot, buttons.get(STORIES[id].button));
 
   const { license } = JSON.parse(readFileSync('node_modules/three/package.json', 'utf8'));
   if (license === 'MIT') writeFileSync('public/story/a/three.LICENSE.txt', readFileSync('node_modules/three/LICENSE'));
@@ -109,6 +110,18 @@ async function start() {
 const kib = (bytes) => (bytes / 1024).toFixed(1);
 
 /**
+ * What a design draws in its button while the form waits: one file for each, asked for only when the form comes near
+ * (story/shared/busy.ts). Out comes the address of each.
+ */
+async function waitButtons(designs) {
+  const names = designs.map((id) => STORIES[id].button ?? say(`${id}: no button animation is named (scripts/story-edits.mjs)`));
+  const { metafile } = await build({ entryPoints: Object.fromEntries(names.map((n) => [`a/button-${n}`, `story/loading/button/${n}.mjs`])), bundle: true, minify: true, format: 'esm', target: 'es2022', outdir: 'public/story', entryNames: '[dir]/[name]-[hash]', legalComments: 'none', metafile: true });
+  const files = new Map(Object.entries(metafile.outputs).map(([out, o]) => [o.entryPoint.match(/([^/]+)\.mjs$/)[1], out]));
+  console.log(`buttons: ${[...files].map(([n, f]) => `${n} ${kib(statSync(f).size)} KB`).join(', ')}`);
+  return new Map([...files].map(([n, f]) => [n, f.replace(/^public/, '')]));
+}
+
+/**
  * How long a design's scenes are, in screens of scrolling, read from the design itself: the first view (story/veil) gives
  * them that height before its code runs. A design that has changed there stops the build.
  */
@@ -130,7 +143,7 @@ function lengths(id) {
   return { longer };
 }
 
-async function design(id, ask, boot) {
+async function design(id, ask, boot, button) {
   const dir = `story/${id}`;
   if (!existsSync(`${dir}/index.html`)) say(`${dir} is not here. node scripts/story-take.mjs ${id} <folder> brings it.`);
   const { veil, VEIL } = await import('../story/veil/veil.mjs');
@@ -155,8 +168,10 @@ async function design(id, ask, boot) {
   const page = (waitlist) => {
     if (source.split('<!--SENTENCE-->').length !== 2) say(`${dir}/index.html needs <!--SENTENCE--> once, under the field`);
     const text = source.replace('<!--SENTENCE-->', () => SENTENCE.words).replace(/<!--IF WAITLIST-->([\s\S]*?)<!--ELSE-->([\s\S]*?)<!--END-->/g, (_, a, b) => (waitlist ? a : b));
-    const body = only(text, /<body>([\s\S]*?)<\/body>/g, '<body>').replace('<!--SCRIPT-->', '').replace(/<!--[\s\S]*?-->/g, '').trim();
+    let body = only(text, /<body>([\s\S]*?)<\/body>/g, '<body>').replace('<!--SCRIPT-->', '').replace(/<!--[\s\S]*?-->/g, '').trim();
     check(body, waitlist);
+    if (body.split(' data-waitlist').length !== 2) say(`${dir}/index.html needs data-waitlist once, on the form`);
+    if (waitlist) body = body.replace(' data-waitlist', ` data-button="${button}" data-waitlist`);
     /* <!--ASK-->: lib/story.ts puts the cookie question there when there is something to measure. */
     return `${FROM_THE_TOP}${curtain.html}<!--ASK-->${NOSCRIPT(STORIES[id].plain)}\n${waitlist ? body : body.replace('class="waitlist ', 'class="no-waitlist ')}\n<script type="module" src="${url(script)}" onerror="${FAILED}"></script>`;
   };

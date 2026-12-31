@@ -12,7 +12,7 @@ export function layer(el, p, css) {
   }
   /* The button's own words, without anything an animation has put in. */
   const copy = button.cloneNode(true);
-  copy.querySelectorAll('[data-wl],style').forEach((n) => n.remove());
+  copy.querySelectorAll('[data-wl],[data-busy],style').forEach((n) => n.remove());
   const words = copy.textContent.trim();
   const root = mk(el, p);
   root.setAttribute('aria-hidden', 'true');

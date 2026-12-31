@@ -1,12 +1,17 @@
 /*
- * The moment between the press and the answer, inside the "Join the waitlist" button: a ring that turns, then a tick,
- * and the thank-you comes up after it. Everything that draws it is in this file. To show something else there, give
- * mountBusy() another body with the same two answers, joined() and stop().
+ * The moment between the press and the answer, inside the "Join the waitlist" button, and how the thank-you comes up
+ * after it. Every design has its own small animation there (story/loading/button, named in scripts/story-edits.mjs). It
+ * is a file of its own, asked for when the check starts (the form carries its address, data-button). While it is not
+ * here, or if it never arrives, a ring turns in its place and ends in a tick.
  */
 const WORKING = "One moment";
 const JOINED = "You’re on the list";
-/* How long the tick stands before the thank-you comes. */
-const HOLD_MS = 550;
+/* How long the ring's tick stands before the thank-you comes. */
+const TICK_MS = 550;
+/* A design's ending closes with its words: this long they stand. */
+const STAND_MS = 250;
+/* An ending that does not end must not keep the thank-you back. */
+const ENDING_LIMIT_MS = 2_000;
 
 const CSS = `
 .waitlist [data-busy]{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.55em;border-radius:inherit;background:inherit;white-space:nowrap;pointer-events:none;animation:busy-in .16s ease-out both}
@@ -27,13 +32,35 @@ const CSS = `
 @keyframes busy-arrive{from{opacity:0;translate:0 18px;scale:.97}}
 @media (prefers-reduced-motion:reduce){
 .waitlist [data-busy] .turn{animation:none}
-.waitlist [data-busy] .arc{animation:busy-pulse 1.2s ease-in-out infinite alternate;stroke-dasharray:62 100;transition:none}
+.waitlist [data-busy] .arc{animation:none;stroke-dasharray:62 100;transition:none}
 .waitlist [data-busy=yes] .arc{animation:none;stroke-dasharray:100 100}
 :is(.done,.thanks):not([hidden]){animation-name:busy-in}
-}
-@keyframes busy-pulse{from{opacity:.35}}`;
+}`;
 
 const SVG = `<svg viewBox="0 0 24 24"><circle class="rail" cx="12" cy="12" r="9"/><g class="turn"><circle class="arc" cx="12" cy="12" r="9" pathLength="100"/></g><path class="tick" d="M7.8 12.4l2.9 2.9 5.6-6" pathLength="1"/></svg>`;
+
+type Drawing = {
+  /** Plays the happy ending, and resolves when it has been seen. */
+  joined: () => Promise<void>;
+  /** Fades out and takes everything out again. */
+  stop: () => void;
+};
+type Mount = (button: HTMLButtonElement, options: { reduced: boolean }) => Drawing;
+
+let mount: Mount | null = null;
+let asked: Promise<void> | null = null;
+
+/** Asks for the design's animation, once, so that it is here before the press. */
+export function fetchDrawing(button: HTMLButtonElement) {
+  const file = button.form?.dataset.button;
+  if (!file || asked) return;
+  asked = import(file).then(
+    (module: { mountButton: Mount }) => {
+      mount = module.mountButton;
+    },
+    () => {},
+  );
+}
 
 export type Busy = {
   /** The address is on the list: shows it, and resolves when the thank-you may come. */
@@ -42,6 +69,19 @@ export type Busy = {
   stop: () => void;
 };
 
+const wait = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
+
+function makeRing(button: HTMLButtonElement) {
+  if (getComputedStyle(button).position === "static") button.style.position = "relative";
+  const ring = document.createElement("span");
+  /* The button keeps its own name for a screen reader; what happens is said in the line under it. */
+  ring.setAttribute("aria-hidden", "true");
+  ring.dataset.busy = "";
+  ring.innerHTML = `${SVG}<span>${WORKING}</span>`;
+  button.appendChild(ring);
+  return ring;
+}
+
 export function mountBusy(button: HTMLButtonElement): Busy {
   if (!document.getElementById("busy-css")) {
     const style = document.createElement("style");
@@ -49,25 +89,52 @@ export function mountBusy(button: HTMLButtonElement): Busy {
     style.textContent = CSS;
     document.head.appendChild(style);
   }
-  if (getComputedStyle(button).position === "static") button.style.position = "relative";
-  const layer = document.createElement("span");
-  /* The button keeps its own name for a screen reader; what happens is said in the line under it. */
-  layer.setAttribute("aria-hidden", "true");
-  layer.dataset.busy = "";
-  layer.innerHTML = `${SVG}<span>${WORKING}</span>`;
-  button.appendChild(layer);
+  let drawing: Drawing | null = null;
+  let ring: HTMLElement | null = null;
+  /* Answered or taken out: nothing new may be drawn. */
+  let over = false;
+
+  const draw = () => {
+    if (!mount) return false;
+    try {
+      drawing = mount(button, { reduced: matchMedia("(prefers-reduced-motion: reduce)").matches });
+      return true;
+    } catch {
+      /* A browser that cannot draw it keeps the ring. */
+      button.querySelectorAll("[data-wl]").forEach((n) => n.remove());
+      return false;
+    }
+  };
+
+  fetchDrawing(button);
+  if (!draw()) {
+    ring = makeRing(button);
+    void asked?.then(() => {
+      const before = ring;
+      /* The ring stays under the drawing while that fades in. */
+      if (!over && draw()) window.setTimeout(() => before?.remove(), 200);
+    });
+  }
   button.setAttribute("aria-busy", "true");
 
   return {
-    joined: () =>
-      new Promise((done) => {
-        layer.dataset.busy = "yes";
-        layer.lastElementChild!.textContent = JOINED;
-        /* A timer, not the end of an animation: a page that is not looked at draws none, and must not get stuck. */
-        window.setTimeout(done, HOLD_MS);
-      }),
+    joined: () => {
+      over = true;
+      if (drawing) {
+        ring?.remove();
+        /* Timers, not only the end of an animation: a page that is not looked at draws none, and must not get stuck. */
+        return Promise.race([drawing.joined(), wait(ENDING_LIMIT_MS)])
+          .catch(() => {})
+          .then(() => wait(STAND_MS));
+      }
+      ring!.dataset.busy = "yes";
+      ring!.lastElementChild!.textContent = JOINED;
+      return wait(TICK_MS);
+    },
     stop: () => {
-      layer.remove();
+      over = true;
+      drawing?.stop();
+      ring?.remove();
       button.removeAttribute("aria-busy");
     },
   };

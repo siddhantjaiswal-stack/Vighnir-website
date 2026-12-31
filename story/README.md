@@ -104,6 +104,7 @@ design that was on the screen.) `visit` and `seen_before` are there only for bro
 | `story/shared/waitlist.ts` | the waitlist: the check by Cloudflare, the request, every honest message. Ours, edited here |
 | `story/shared/sentence.mjs` | the sentence under the field and its version |
 | `story/shared/busy.ts` | what the button shows while it waits, and how the thank-you comes up |
+| `story/loading/button/` | one small animation per design for that button (`button` in `scripts/story-edits.mjs`); a ring stands in if it does not arrive |
 | `story/shared/arrive.ts` | where the keyboard goes after "Skip to the end": into the field, or without one to the last heading. Ours, edited here |
 | `scripts/story-edits.mjs` | what is changed in a design: consent sentence, "18+", the names of the scenes, texts without the form, missing links of the foot |
 | `scripts/story-build.mjs` | runs before `next build` and `next dev`; makes `public/story/a/*` and `.story/<id>.json` for every design in `which.mjs` (both not in git) |
@@ -153,7 +154,8 @@ Shown only when `NEXT_PUBLIC_WAITLIST_TURNSTILE_SITE_KEY` is set at build time (
 switch). Without it there is no field: the buttons say "Opens soon" and the last scene says the same.
 The first sentence under the field is a consent text with a version. Words and version stand in one place,
 `story/shared/sentence.mjs`: the server must know a new version before the page shows it. Cloudflare's check starts when
-the form comes near the screen; while the press waits for an answer, `story/shared/busy.ts` draws it in the button. To try the form use one of Cloudflare's published test keys and your own
+the form comes near the screen, and the design's button animation is asked for with it; while the press waits for an
+answer, `story/shared/busy.ts` draws it in the button. To try the form use one of Cloudflare's published test keys and your own
 `NEXT_PUBLIC_WAITLIST_ENDPOINT`; never try it against the real address.
 
 ## Sounds
