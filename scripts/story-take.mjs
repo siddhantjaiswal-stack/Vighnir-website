@@ -1,8 +1,8 @@
 /*
  * node scripts/story-take.mjs <id> <folder>     (or the folder in STORY_FROM)
  *
- * Copies one story design from the folder where it is made into story/<id>, with the parts of story/sound, story/fonts,
- * story/assets and story/veil it uses, and applies scripts/story-edits.mjs. Nothing is written into the given folder.
+ * Copies one story design from the folder where it is made into story/<id>, with the parts of story/sound, story/fonts
+ * and story/assets it uses, and applies scripts/story-edits.mjs. Nothing is written into the given folder.
  * It asks the bundler which files the page really reads and copies only those: notes, tools and drafts stay behind.
  * Run it again after the design was repaired; then look at `git diff`, and run `npm run build`.
  */
@@ -95,6 +95,12 @@ for (const [file, ...changes] of STORIES[id].rests) {
   out.set(at, restImports(code).map(([from, names]) => `import { ${names} } from '${relative(dirname(at), `shared/${from}`)}';\n`).join('') + code);
 }
 
+/* The start of the page, in the files as they now are. */
+for (const [file, ...changes] of STORIES[id].opening) {
+  const at = `${id}/${file}`;
+  out.set(at, changes.reduce((t, [a, b]) => swap(t, a, () => b, at), out.get(at)));
+}
+
 /* hosts-corridor carries its baked light as text inside the code (3 MB). Here it is files of their own. */
 if (out.has(`${id}/world/baked.js`)) {
   const sets = JSON.parse(out.get(`${id}/world/baked.js`).replace(/^export default /, '').replace(/;\s*$/, ''));
@@ -112,8 +118,7 @@ if (out.has(`${id}/world/baked.js`)) {
   out.set(at, swap(code, 'const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));', 'const bin = await (await fetch(b64, { signal: stop.signal })).arrayBuffer();', at));
 }
 
-/* 4. The loading screen, and the licences of the typefaces. */
-out.set('veil/veil.mjs', readFileSync(join(from, 'veil/veil.mjs'), 'utf8').replaceAll('mocks/', 'story/'));
+/* 4. The licences of the typefaces. (The loading screen, story/veil, is ours and edited here.) */
 for (const f of files) {
   const m = relative(from, f).match(/^node_modules\/@fontsource-variable\/([^/]+)\//);
   if (m) out.set(`fonts/LICENSE-${m[1]}.txt`, readFileSync(join(from, `node_modules/@fontsource-variable/${m[1]}/LICENSE`)));

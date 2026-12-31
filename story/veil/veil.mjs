@@ -1,45 +1,91 @@
-// The loading screen of all four pages. It lies over everything from the first painted picture on, shows our mark with a light running round it, and opens like an iris
-// when the page says it is ready. Everything is inside the page itself, so it is there before anything else has arrived.
-import { readdirSync } from 'node:fs';
+// The start of all four pages, built into each page by scripts/story-build.mjs: an empty screen over everything (#veil), in which the start script
+// (boot.js) lets one loading animation run, and under it the design's first view: its own still picture and its first words, from plain HTML and CSS,
+// so that the page is worth looking at before its code has arrived or its 3D world is built. Nothing here waits for a press, and nothing makes a sound.
+//
+// Per design:
+//   still     the picture of the first view: [wide, upright], the same files the design itself shows while its world is built
+//   tall      from which window shape on the design takes its upright picture (as the design itself decides)
+//   ready     "the world, or the page of still pictures, is there"
+//   classes   the classes the design's code sets on <html> when it starts, set at once so that nothing moves when it does
+//   calm      the same for somebody who asked for less movement
+//   css       the first view; $long is how much longer the story's scenes are on this device (story/shared/length.ts)
 export const VEIL = {
-  'hosts-table': { first: ['night-room','day-air','leaves'], ready: 'html.stage.ready,html.flat', say: 'Laying the table for two', glow: '#F2A65A' },
-  'day-things': { first: ['street-dawn','leaves','fan-sock'], ready: 'html.on,html.flat', say: 'Warming up the radio', glow: '#F0A050' },
-  'day-street': { first: ['street-dawn','leaves','day-air','fan-sock'], ready: 'html.ready,html.nogl,html.flat', say: 'Waking up the street', glow: '#E98F7A' },
-  'hosts-corridor': { first: ['day-air','leaves','tank-fill'], ready: 'html.live,html.flat', say: 'Switching on the first light', glow: '#F5D58A' },
+  'hosts-table': {
+    still: ['story/hosts-table/stills/w-first.webp', 'story/hosts-table/stills/t-first.webp'],
+    tall: '(max-aspect-ratio: 85/100)',
+    ready: 'html.stage.ready,html.flat',
+    classes: ['stage'], calm: ['flat'],
+    /* Words with no style yet have not been taken over by the story. The sections get the height the story will give them: a reader who
+       scrolls early is where the story then looks. The wall with the answers is not scrolled past before its time, and the picture comes in softly. */
+    css: ({ wide, tall, heights }) => `html.first.stage:not(.ready) .world{background:#0B0614 url(${wide}) center/cover no-repeat}
+@media (max-aspect-ratio:85/100){html.first.stage:not(.ready) .world{background-image:url(${tall})}}
+html.first.stage [data-s=first] .words:not([style]){opacity:1;pointer-events:auto}
+html.first.flat [data-s=first]{background:url(${wide}) center/cover}
+@media (max-aspect-ratio:85/100){html.first.flat [data-s=first]{background-image:url(${tall})}}
+${heights.map(([name, screens]) => `html.first.stage [data-s=${name}]{height:calc(${screens} * var(--club-long) * 100vh)}`).join('')}
+@media (min-aspect-ratio:85/100){html.first.stage:not(.ready) .bar .btn.small:not(:focus){opacity:0;visibility:hidden}}
+html.stage .world canvas{transition:opacity .6s}`,
+  },
+  'day-things': {
+    light: true,
+    still: ['story/day-things/stills/wide-hero.webp', 'story/day-things/stills/tall-hero.webp'],
+    tall: '(max-aspect-ratio: 4/5)',
+    ready: 'html.on,html.flat',
+    classes: ['live'], calm: ['flat'],
+    /* The scenes lie over each other until the code shows one at a time: until the world stands, only the first is there, and it scrolls
+       away like any page. Behind it the still picture, which fades after the world has faded in over it. */
+    css: ({ wide, tall, long }) => `html.first body::before{content:"";position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;background:url(${wide}) center/cover no-repeat;z-index:0;pointer-events:none}
+@media (max-aspect-ratio:4/5){html.first body::before{background-image:url(${tall})}}
+html.first.on body::before{opacity:0;visibility:hidden;transition:opacity .2s .55s,visibility 0s .75s}
+html.first.flat body:has(#hero .still img)::before{display:none}
+html.first.live:not(.on,.flat) #track{height:calc(${long} * var(--club-long) * 100vh + 100vh)}
+html.first.live:not(.on,.flat) #hero{position:absolute;inset:0 0 auto;height:100vh;height:100svh;opacity:1;visibility:visible;transition:none}
+html.first.live:not(.on,.flat) #hero .words{pointer-events:auto}
+@media (max-aspect-ratio:4/5){html.first.live:not(.on,.flat) .bar>.btn:not(:focus){visibility:hidden}}`,
+  },
+  'day-street': {
+    still: ['story/day-street/stills/w-o0_78.webp', 'story/day-street/stills/t-o0_78.webp'],
+    tall: '(max-aspect-ratio: 9/10)',
+    ready: 'html.ready,html.nogl,html.flat',
+    classes: ['js'], calm: ['js', 'flat', 'still'],
+    /* The design's own held pictures lie in .plates; this one is there before they are. They go only after the world has faded in. */
+    css: ({ wide, tall }) => `html.first .plates{background:url(${wide}) center/cover no-repeat}
+@media (max-aspect-ratio:9/10){html.first .plates{background-image:url(${tall})}}
+html.first main{--long:var(--club-long)}
+html.first.ready .plates{display:block;opacity:0;visibility:hidden;transition:opacity .25s .7s,visibility 0s .95s}`,
+  },
+  'hosts-corridor': {
+    still: ['story/hosts-corridor/assets/s-wide-0.webp', 'story/hosts-corridor/assets/s-tall-0.webp'],
+    tall: '(max-aspect-ratio: 21/20)',
+    ready: 'html.live,html.flat',
+    classes: [], calm: [],
+    /* "bare-words": the code has not put the words up yet. The still picture is the same as the design's own poster. */
+    css: ({ wide, tall, long }) => `html.first body::before{content:"";position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;background:url(${wide}) center/cover no-repeat;z-index:0;pointer-events:none}
+@media (max-aspect-ratio:21/20){html.first body::before{background-image:url(${tall})}}
+html.first:not(.flat) #track{height:calc(${long} * var(--club-long) * 100vh + 100vh)}
+html.first:not(.words-up,.flat) .s.hero{opacity:1;visibility:visible;transition:none}
+html.first.live #poster{display:block;opacity:0;visibility:hidden;transition:opacity .2s .5s,visibility 0s .7s}
+html.first.live body::before,html.first.flat body::before{opacity:0;visibility:hidden;transition:opacity .2s .5s,visibility 0s .7s}`,
+  },
 };
-// Everything that moves here moves by transform and opacity only: the browser does that on a thread of its own, so it goes on evenly while the page builds its world.
-const css = (g) => `#veil{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;color:#F3EFFB;font:500 16px/1.4 "Inter Variable",Inter,system-ui,sans-serif;text-align:center;touch-action:none;overscroll-behavior:contain;contain:strict}
-#veil .bg{position:absolute;inset:0;background:radial-gradient(60vmax 44vmax at 50% 46%,color-mix(in srgb,${g} 13%,#0B0614),#0B0614 70%);will-change:opacity}
-#veil .hole{position:absolute;left:50%;top:46%;width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;background:radial-gradient(circle,transparent 0 7%,#0B0614 24%);transform:scale(3.4);opacity:0;will-change:transform,opacity}
-#veil .in{position:relative;display:grid;justify-items:center;will-change:transform,opacity}
-#veil .m{position:relative;width:132px;height:132px}
-#veil .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 34%,rgba(139,125,255,.10) 46%,#8B7DFF 82%,#E3DCFF 99%,transparent 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px));animation:vr 1.5s linear infinite;will-change:transform}
-#veil .m svg{position:absolute;left:33px;top:27px;width:66px;height:79px;overflow:visible}
-#veil .m .q{opacity:.22;animation:vq 1.8s ease-in-out infinite;will-change:opacity}
-#veil .m .q2{animation-delay:.16s}#veil .m .q3{animation-delay:.32s}#veil .m .q4{animation-delay:.48s}
-@keyframes vr{to{transform:rotate(1turn)}}@keyframes vq{0%,100%{opacity:.22}38%,62%{opacity:1}}
-#veil b{margin-top:22px;font:600 32px/1 "Fraunces Variable",Fraunces,Georgia,serif;letter-spacing:-.01em}
-#veil p{margin:14px 0 0;color:#C9BFE0;height:24px}
-#veil .go{display:grid;justify-items:center;gap:6px;height:112px;margin-top:20px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .4s,transform .4s cubic-bezier(.2,.7,.2,1)}#veil.ask .go{opacity:1;transform:none;pointer-events:auto}
-#veil.ask p{opacity:0;transition:opacity .25s}#veil.ask .ring{animation-play-state:paused;opacity:.0;transition:opacity .4s}#veil.ask .m .q{animation:none;opacity:1}
-#veil button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}#veil .yes{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 26px 0 22px;border-radius:16px;background:#F6F3FC;color:#120A20;font-weight:650;font-size:18px;letter-spacing:-.01em;box-shadow:0 10px 34px -8px rgba(125,110,255,.55)}#veil .yes svg{position:static;width:22px;height:22px}#veil .yes:hover{background:#fff}#veil .yes:active{transform:scale(.98)}#veil .no{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;color:#C9BFE0;font-size:15px}#veil .no:hover{color:#fff}#veil button:focus-visible{outline:3px solid #B7ABFF;outline-offset:3px}
-#veil.nudge .yes{animation:vn .5s cubic-bezier(.3,0,.3,1)}@keyframes vn{35%{transform:scale(1.06)}}
+
+const css = (o, v) => `#veil{position:fixed;inset:0;z-index:2147483000;overflow:hidden;contain:strict;touch-action:none;overscroll-behavior:contain}
 #veil.open{pointer-events:none}
-#veil.open .in{animation:vi .3s ease-in forwards}#veil.open .bg{animation:vb .22s linear .12s forwards}#veil.open .hole{opacity:1;animation:vh .95s cubic-bezier(.6,0,.35,1) .12s both}
-@keyframes vi{to{opacity:0;transform:scale(1.08)}}@keyframes vb{to{opacity:0}}@keyframes vh{from{transform:scale(3.4)}to{transform:scale(26)}}
-@media (prefers-reduced-motion:reduce){#veil .ring{animation:none;opacity:.5}#veil .m .q{animation:none;opacity:1}#veil.open .hole{display:none}#veil.open .in{animation:vb .3s forwards}#veil.open .bg{animation:vb .3s forwards}}
-html.veil-early:not(.stage,.flat,.live,.ready) main{padding:88px 6vw;max-width:46rem}`.replace(/\n/g, '');
-const svg = (q, d) => `<svg class="q ${q}" viewBox="2 1 20 24" fill="none" stroke="#A99BFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const mark = `<div class="m"><div class="ring"></div>${svg('q1', '<path d="M12 3L16.500 8.500H7.500L12 3ZM12 8.600V15.900"/>')}${svg('q2', '<circle cx="6" cy="17" r="2.500"/>')}${svg('q3', '<circle cx="12" cy="21" r="2.500"/>')}${svg('q4', '<circle cx="18" cy="17" r="2.500"/>')}</div>`;
-// The two buttons are inert and have no handler until they show (class "ask"): pressed while invisible, by keyboard or by code, nothing happens.
-const js = (ready, first) => `(()=>{const v=document.getElementById('veil'),h=document.documentElement,t0=performance.now(),q=(x)=>v.querySelector(x);let done=false,asked=false;
-const nudge=(e)=>{e.preventDefault();if(asked&&!v.classList.contains('nudge')){v.classList.add('nudge');setTimeout(()=>v.classList.remove('nudge'),520)}};for(const w of['wheel','touchmove'])v.addEventListener(w,nudge,{passive:false});
-const open=()=>{if(done)return;done=true;clearInterval(iv);mo.disconnect();v.classList.add('open');setTimeout(()=>v.remove(),1120)};
-const ask=()=>{if(asked||done)return;asked=true;clearInterval(iv);const b=document.querySelector('.club-sound:not([hidden])');if(!b){q('.yes span').textContent='Enter';q('.no').hidden=true;q('.yes svg').remove()}const rest=Math.max(200,900-(performance.now()-t0));setTimeout(()=>{q('.go').inert=false;v.classList.add('ask');q('.yes').focus({preventScroll:true,focusVisible:false});
-q('.yes').onclick=()=>{const s=document.querySelector('.club-sound:not([hidden])');if(s&&s.getAttribute('aria-pressed')!=='true')s.click();open()};q('.no').onclick=open},rest);for(const u of ${JSON.stringify(first)})fetch(u).catch(()=>{})};
-const look=()=>{if(h.matches(${JSON.stringify(ready)}))requestAnimationFrame(()=>requestAnimationFrame(ask))},mo=new MutationObserver(look);mo.observe(h,{attributes:true,attributeFilter:['class']});
-const iv=setInterval(()=>{const s=performance.now()-t0;if(s>9000)q('p').textContent='Slow connection. Almost there.';if(s>30000){h.classList.add('veil-early');open()}},1000);look()})()`.replace(/\n/g, '');
-const SPEAKER = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.700v4.600h2.800L10 15.800V4.200L5.800 7.700Z" fill="currentColor"/><path d="M12.900 7.600a3.400 3.400 0 0 1 0 4.800M15.200 5.200a6.800 6.800 0 0 1 0 9.600"/></svg>';
-/** folder: where the finished files lie (its a/ holds the first sounds) */
-export const veil = (id, folder = 'site') => { const o = VEIL[id], all = readdirSync(`${folder}/a`), first = ['switch-on-1', 'switch-on-2', 'switch-on-3', ...o.first].flatMap((n) => { const f = all.filter((x) => x.startsWith(n + '-') && /^-[A-Z0-9]{8}\.m4a$/.test(x.slice(n.length))); return f.length === 1 ? ['/a/' + f[0]] : []; });
-  return { css: css(o.glow), html: `<div id="veil" role="dialog" aria-label="The Club"><div class="bg"></div><div class="hole"></div><div class="in">${mark}<b>The Club</b><p role="status">${o.say}</p><div class="go" inert><button type="button" class="yes">${SPEAKER}<span>Enter with sound</span></button><button type="button" class="no">Enter without sound</button></div></div></div><noscript><style>#veil{display:none}</style></noscript><script>${js(o.ready, first)}</script>` }; };
+html.veil-early:not(.stage,.flat,.live,.ready) main{padding:88px 6vw;max-width:46rem}
+html.first{--club-long:${v.longer}}@media (pointer:coarse) and (hover:none){html.first{--club-long:1}}
+${o.css(v)}`.replace(/\n/g, '');
+
+const attribute = (value) => JSON.stringify(value).replaceAll('&', '&amp;').replaceAll("'", '&#39;').replaceAll('<', '&lt;');
+
+/**
+ * id: the design. v: wide, tall (the addresses of its still pictures), long (screens of scrolling of its scenes), heights (hosts-table:
+ * each scene's), longer (how much longer on a computer), plain (styles of the plain page), script (boot.js, bundled).
+ */
+export const veil = (id, v) => {
+  const o = VEIL[id];
+  const start = { light: Boolean(o.light), ready: o.ready, classes: o.classes, calm: o.calm, still: [v.wide, v.tall], tall: o.tall, plain: v.plain };
+  return {
+    css: css(o, v),
+    html: `<div id="veil" aria-hidden="true" data-start='${attribute(start)}'></div><noscript><style>#veil{display:none}</style></noscript><script>${v.script}</script>`,
+  };
+};

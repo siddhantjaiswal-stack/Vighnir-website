@@ -22,10 +22,13 @@ export async function generateViewport({ params }: Props): Promise<Viewport> {
  */
 export default async function StoryLayout({ children, params }: Readonly<Props & { children: React.ReactNode }>) {
   const { design } = await params;
-  const { script, fonts, light, css } = story(design);
+  const { script, fonts, still, light, css } = story(design);
   return (
     <html lang="en-IN" data-design={design} suppressHydrationWarning>
       <head>
+        {still.map(({ href, media }) => (
+          <link key={href} rel="preload" as="image" fetchPriority="high" href={href} media={media} />
+        ))}
         <link rel="modulepreload" href={script} />
         {fonts.map((href) => (
           <link key={href} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={href} />

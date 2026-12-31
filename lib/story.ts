@@ -17,6 +17,8 @@ type Built = {
   css: string;
   script: string;
   fonts: string[];
+  /** The pictures of the first view (story/veil), for a wide and for an upright window. */
+  still: { href: string; media: string }[];
   light: string[];
 };
 

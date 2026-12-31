@@ -40,11 +40,19 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  *   30 seconds (scripts/story-build.mjs), the reader has a page, and that page stays. If the story's code is there by then,
  *   clubFlat() shows the story's own page of still pictures, and its world is not built any more. If the code comes only
  *   later (clubLate), it does nothing but the form: "await new Promise(() => {})" ends it there.
- * light: only hosts-corridor, whose baked light is 3 MB: the sets one sees first. The page opens when their light is there;
- *   the others get theirs while one reads. On a fast line all are there before it opens.
+ * light: only hosts-corridor, whose baked light is 3 MB: the sets one sees first. The world appears when their light is there;
+ *   the others get theirs while one reads. On a fast line all are there before it appears.
+ * opening: [file, [what stands there, what we put], …], applied last. The start of the page (story/veil): the first view is
+ *   there before the story's code, and the 3D world is built only after the loading screen has gone (window.clubOpen), so
+ *   that the screen's animation and the reader's first moment do not stand still.
  */
 export const STORIES = {
   'day-street': {
+    opening: [
+      ["main.js",
+        ["  let pic; try { pic = new Picture(canvas, { phone: small });", "  const real = loadReal(); await window.clubOpen; /* the world is built once the page is open */\n  let pic; try { pic = new Picture(canvas, { phone: small });"],
+        ["lap('paint'); const real = loadReal(); await wait();", "lap('paint'); await wait();"]],
+    ],
     scenes: ['hello', 'nagpur', 'moment', 'back-bench', 'kettle', 'friend', 'power-cut', 'devika', 'answer', 'radio', 'answers', 'end'],
     plain: '#stage{display:none}main{padding-top:96px}.scene{min-height:0;padding-bottom:9vh}.scene-answers{padding-top:4vh}.scene-end{padding-bottom:0}.end-words{min-height:0;padding:4vh 0 12vh}',
     form: ['src/form.js',
@@ -79,6 +87,11 @@ export const STORIES = {
     ],
   },
   'hosts-table': {
+    opening: [
+      ["story/run.js",
+        ["document.fonts.load('600 30px \"Fraunces Variable\"', 'N')]);\n", "document.fonts.load('600 30px \"Fraunces Variable\"', 'N')]);\n  await window.clubOpen; /* the world is built once the page is open */\n"],
+        ["root.classList.add('ready'); stage.box.style.background = '';", "root.classList.add('ready'); setTimeout(() => { stage.box.style.background = ''; }, 800); /* the world fades in over the photograph */"]],
+    ],
     scenes: ['hello', 'letter', 'host', 'ask', 'session', 'pune', 'others', 'floor', 'shirt', 'mini', 'club', 'answers', 'end'],
     plain: 'main{padding-top:112px}[data-s]:not(.answers,.end){padding:0 var(--gut) 9vh}.words{max-width:42rem}.words+.words{margin-top:1.6em}.w-first p{max-width:none}.talk .say{font-size:24px;line-height:1.25}.answers{background:#D2C9CE}.answers .inner{padding:9vh var(--gut)}.end{min-height:0;padding:9vh 0}',
     form: ['story/form.js',
@@ -112,6 +125,11 @@ export const STORIES = {
     ],
   },
   'day-things': {
+    opening: [
+      ["main.js",
+        ["location.hash === '#flat') { root.classList.add('flat');", "location.hash === '#flat') { root.classList.remove('live'); root.classList.add('flat');"],
+        ["const world = await makeWorld(", "await window.clubOpen; /* the world is built once the page is open */ const world = await makeWorld("]],
+    ],
     scenes: ['hello', 'one-day', 'moment', 'back-bench', 'kettle', 'friend', 'power-cut', 'devika', 'answer', 'radio', 'answers', 'end'],
     early: 'html:not(.live,.flat) .join .words::before{display:none}', // the light behind the form: 20 px over the edge until the form has its margins
     plain: '#world,.still{display:none}main{padding-top:112px}.scene,.answers,.join{padding:0 var(--edge) 9vh}.scene .words{max-width:42rem}.join .words::before{display:none}[data-ink]{--ink:var(--light);color:var(--light)}',
@@ -146,6 +164,12 @@ export const STORIES = {
     ],
   },
   'hosts-corridor': {
+    opening: [
+      ["main.js",
+        ["const st = new Stage(r, { small, pics });", "await window.clubOpen; /* the world is built once the page is open */ const st = new Stage(r, { small, pics });"],
+        ["measure(); words(timeAt(scrollY)); if (!calm) rests(", "measure(); words(timeAt(scrollY)); root.classList.add('words-up'); const early = () => words(timeAt(scrollY)); addEventListener('scroll', early, { passive: true }); /* the words follow the reader before the world stands */ if (!calm) rests("],
+        ["words(t); draw(performance.now());", "removeEventListener('scroll', early); words(t); draw(performance.now());"]],
+    ],
     scenes: ['hello', 'room-9', 'host', 'ask', 'session', 'online', 'others', 'shirt', 'mini', 'club', 'floor', 'answers', 'end'],
     plain: '#world,#names{display:none}main{padding-top:112px}#track{height:auto}#stage{position:static;height:auto;overflow:visible}#stage .s{position:static;translate:none;width:auto;max-width:42rem;padding:0 var(--edge) 9vh;opacity:1;visibility:visible}.s [data-in],#answers{opacity:1}#answers{margin-top:0;min-height:0;padding:0 var(--edge) 4vh}#waitlist,footer{min-height:0}#waitlist{padding-bottom:9vh}',
     form: ['form.js',
@@ -166,7 +190,7 @@ export const STORIES = {
       ['world/index.js',
         ['const inflate = ', "const FIRST = /*FIRST*/[]; let lit; /** the light of what one sees first is there */ export const firstLight = new Promise((ok) => { lit = ok; }); const stop = new AbortController(); export const giveUp = () => stop.abort(); let next; const asked = new Promise((ok) => { next = ok; }); /** the app's pictures are there: now the light of the other sets */ export const otherLight = () => next();\nconst inflate = "],
         ['const lights = {}; await Promise.all(Object.entries(this.light).map(async', 'const lights = {}, later = [], bring = (now) => Promise.all(Object.entries(this.light).filter(([n]) => FIRST.includes(n) === now).map(async'],
-        ['lights[n] = o; }));', 'lights[n] = o; })), t0 = performance.now(), paper = new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = crease; }); await Promise.all([bring(true), paper]); lit(); const rest = asked.then(() => bring(false)).then(() => true, () => false); if (performance.now() - t0 < 3000) await Promise.race([rest, new Promise((ok) => setTimeout(ok, 1500))]);'],
+        ['lights[n] = o; }));', 'lights[n] = o; })), paper = new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = crease; }); await Promise.all([bring(true), paper]); lit(); const rest = asked.then(() => bring(false)).then(() => true, () => false);'],
         ['const im = await new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = crease; }), t =', 'const im = await paper, t ='],
         ["if (L && !MATS[name].noBake) { for (let v = 0; v < n; v++) for (let c = 0; c < 4; c++) { a0[v * 4 + c] = L[(off + v) * 8 + c]; a1[v * 4 + c] = L[(off + v) * 8 + 4 + c]; } off += n; } else { a0.fill(80); a1.fill(80); }\n        if (name === 'shirt') healSeams(geo, [a0, a1]);",
          "const at = off, lay = (L) => { for (let v = 0; v < n; v++) for (let c = 0; c < 4; c++) { a0[v * 4 + c] = L[(at + v) * 8 + c]; a1[v * 4 + c] = L[(at + v) * 8 + 4 + c]; } if (name === 'shirt') healSeams(geo, [a0, a1]); };\n        if (!B || MATS[name].noBake) { a0.fill(80); a1.fill(80); } else { off += n; if (L) lay(L); else { a0.fill(80); a1.fill(80); later.push(() => { lay(lights[S.name]); geo.attributes.aG0.needsUpdate = geo.attributes.aG1.needsUpdate = true; }); } }"],

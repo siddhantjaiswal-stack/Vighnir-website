@@ -63,7 +63,7 @@ export function start() {
       if (slow > b * 1.18 && show.ease < EASE.length - 1 && now - since > 2500) { if (now - stepped < 8000 && good === 0) hold = Math.min(60000, hold * 2); show.easeTo(show.ease + 1); slow = b; stepped = now; }
       else if (good > hold && show.ease > show.least) { show.easeTo(show.ease - 1); good = 0; slow = b; stepped = now; } }
     if (moved) { play.cam = play.at(P, stage.w / stage.h); grade(pipe.look, P, stage.end, stage.tall, play.claimed); if (pipe.sense(show.world.scene)) show.world.touch(); stage.title(P); if (stills && query.has('boxes')) tell(NAMES[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (NAMES.length - 1))], stage.words); }
-    if (moved || pipe.busy) pipe.frame(show.world.scene, play.cam, moved, show.lens, dt); last = P; if (show.dirty) { show.dirty = false; if (!root.classList.contains('ready')) { root.classList.add('ready'); stage.box.style.background = ''; } }
+    if (moved || pipe.busy) pipe.frame(show.world.scene, play.cam, moved, show.lens, dt); last = P; if (show.dirty) { show.dirty = false; if (!root.classList.contains('ready')) { root.classList.add('ready'); setTimeout(() => { stage.box.style.background = ''; }, 800); /* the world fades in over the photograph */ } }
   };
   onDevice(() => { if (dead) return; stage.measure(); if (show) { show.play.end = stage.end; show.dirty = true; } });
   requestAnimationFrame(tick);
@@ -88,6 +88,7 @@ async function warm(r, scene, targets, rest) {
 }
 async function build(gl, canvas, stage, small) {
   await Promise.all([loadPics(), document.fonts.load('400 17px "Inter Variable"', 'a₹'), document.fonts.load('700 17px "Inter Variable"', 'a₹'), document.fonts.load('600 30px "Fraunces Variable"', 'N')]);
+  await window.clubOpen; /* the world is built once the page is open */
   patchShadows(small ? { search: 6, filter: 10, look: 6 } : { search: 10, filter: 18, look: 8 });
   const r = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, alpha: false }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.BasicShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NoToneMapping;
   const rest = () => settle(gl), baker = new Baker(r, small ? 0.5 : 1), world = new World(r, baker, { small }), pipe = new Pipeline(r, { still: small ? 16 : 28 }), play = new Play(world, small); play.end = stage.end; play.layout(stage.tall); pipe.phone = world.phone; pipe.phoneSize = PH; await rest(); await baker.flush(rest);

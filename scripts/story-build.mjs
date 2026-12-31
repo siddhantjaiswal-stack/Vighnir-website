@@ -21,7 +21,7 @@ export const LOADER = {
 /*
  * What the frame adds to a design's own styles. First: the browser may not hold on to something on the page and scroll by
  * itself when that changes its place. The designs move their words with every picture, and Safari 27 threw the reader from
- * the end back to the beginning. Last: on a small phone the loading screen moves up for the cookie question.
+ * the end back to the beginning.
  */
 const FRAME = `
 html{overflow-anchor:none}
@@ -31,8 +31,7 @@ html{overflow-anchor:none}
 .waitlist :is(noscript,.noscript) p{margin-top:.6em}
 .no-waitlist :is(label,.field,.row,.err,noscript,[id=mail-note],[id=note],[id=small]){display:none!important}
 .bar .brand,.bar .btn-bar{white-space:nowrap}
-@media (max-width:374px){.bar{padding-left:14px;padding-right:14px}.bar .brand{gap:7px;font-size:18px}.bar .btn-bar{padding:0 11px;font-size:13.5px}}
-@media (max-width:700px) and (orientation:portrait){.cookie-question #veil .in{translate:0 min(0px,calc(50svh - 368px));transition:translate .3s}}`;
+@media (max-width:374px){.bar{padding-left:14px;padding-right:14px}.bar .brand{gap:7px;font-size:18px}.bar .btn-bar{padding:0 11px;font-size:13.5px}}`;
 
 /*
  * A reload, or a "back" that loads the page anew, shows another design (middleware.ts), and the browser would put the old
@@ -50,29 +49,12 @@ const NOSCRIPT = (plain = '') => `<noscript><style>.waitlist :is(label,.field,.r
 /*
  * When the story's code does not arrive, the page becomes what a browser without JavaScript gets: no loading screen, the
  * plain layout, and words where the form was. With scripts on, what stands inside <noscript> is only text, so this puts
- * it into the page. The loading screen's own timer (story/veil) would still act 30 seconds later: VEIL_GONE ends it.
+ * it into the page. clubPlain() (story/veil/boot.js) takes back the classes of the first view.
+ *
+ * The same happens when the code has still not come after 30 seconds (boot.js): what the reader has then stays, and the
+ * code, if it comes later, only does the form ("changes" in story-edits.mjs).
  */
-const FAILED = "window.clubFree?.();document.getElementById('veil')?.remove();for(const n of document.querySelectorAll('noscript'))if(!n.closest('.no-waitlist'))n.outerHTML='<div class=noscript>'+n.textContent+'</div>'";
-const VEIL_TICK = 'const s=performance.now()-t0;';
-const VEIL_GONE = 'if(!v.isConnected)return clearInterval(iv);';
-/* Only the time counts in which the page is seen: a tab that waits in the background draws nothing, so nothing gets ready there. */
-const VEIL_SEEN = 'const n=performance.now(),d=n-(v.at??t0);v.at=n;if(document.hidden)return;const s=v.seen=(v.seen??0)+Math.min(d,5000);';
-
-/*
- * After 30 seconds the loading screen gives up. What the reader gets then stays: nothing takes over later, in the middle of
- * a sentence. If the story's code is there, clubFlat() shows its page of still pictures; if not, the page gets the plain
- * layout of a browser without JavaScript, and the code, when it comes, only does the form ("changes" in story-edits.mjs).
- */
-const VEIL_LATE = "h.classList.add('veil-early');";
-const late = (plain) => `window.clubLate=true;if(!window.clubFlat?.())document.head.insertAdjacentHTML('beforeend',${JSON.stringify(`<style>${BAR}${plain}</style>`)});`;
-
-/*
- * While the loading screen is there, everything behind it is inert: the Tab key stays with the screen and the cookie
- * question. clubFree() ends that. The screen does not take the focus out of the question when the page is ready.
- */
-const BEHIND = `<script>(()=>{const v=document.getElementById('veil'),all=[...v.parentElement.children].filter((e)=>!e.matches('#veil,#cookie-card,script,style,noscript'));window.clubFree=()=>{for(const e of all)e.inert=false};if(!v.classList.contains('open'))for(const e of all)e.inert=true})()</script>`;
-const VEIL_OPEN = "v.classList.add('open');";
-const VEIL_FOCUS = "q('.yes').focus({preventScroll:true,focusVisible:false})";
+const FAILED = "window.clubPlain?.();document.getElementById('veil')?.remove();for(const n of document.querySelectorAll('noscript'))if(!n.closest('.no-waitlist'))n.outerHTML='<div class=noscript>'+n.textContent+'</div>'";
 
 const say = (why) => { throw new Error(`story-build: ${why}`); };
 const only = (text, re, what) => { const all = [...text.matchAll(re)]; if (all.length !== 1) say(`${what}: found ${all.length} times`); return all[0][1]; };
@@ -83,19 +65,45 @@ async function main() {
   const { default: DESIGNS } = await import('../story/which.mjs');
   rmSync('public/story', { recursive: true, force: true });
   rmSync('.story', { recursive: true, force: true });
-  mkdirSync('.story/a', { recursive: true });
+  mkdirSync('.story', { recursive: true });
 
   /* The cookie question, as one small script that stands in the page. */
   const { outputFiles } = await build({ entryPoints: ['lib/measure/ask.ts'], bundle: true, minify: true, write: false, format: 'iife', target: 'es2022', legalComments: 'none' });
-  const ask = outputFiles[0].text.trim().replaceAll('</', '<\\/');
+  const ask = inline(outputFiles);
+  /* The start of the page, with the loading screens: one small script in the page itself, before anything else arrives. */
+  const boot = inline((await build({ entryPoints: ['story/veil/boot.js'], bundle: true, minify: true, write: false, format: 'iife', target: 'es2022', legalComments: 'none' })).outputFiles);
 
-  for (const id of DESIGNS) await design(id, ask);
+  for (const id of DESIGNS) await design(id, ask, boot);
 
   const { license } = JSON.parse(readFileSync('node_modules/three/package.json', 'utf8'));
   if (license === 'MIT') writeFileSync('public/story/a/three.LICENSE.txt', readFileSync('node_modules/three/LICENSE'));
 }
 
-async function design(id, ask) {
+const inline = (files) => files[0].text.trim().replaceAll('</', '<\\/');
+
+/**
+ * How long a design's scenes are, in screens of scrolling, read from the design itself: the first view (story/veil) gives
+ * them that height before its code runs. A design that has changed there stops the build.
+ */
+function lengths(id) {
+  const read = (file, re) => only(readFileSync(file, 'utf8'), re, `${file}: ${re}`);
+  const longer = Number(read('story/shared/length.ts', /const LONGER = ([\d.]+);/g));
+  if (id === 'hosts-table') {
+    const list = read('story/hosts-table/story/stops.js', /export const LEN = \{([^}]*)\};/g);
+    return { longer, heights: [...list.matchAll(/(\w+): ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]) };
+  }
+  if (id === 'day-things') return { longer, long: JSON.parse(readFileSync('story/day-things/story/pace.json', 'utf8')).at(-1)[1] };
+  if (id === 'hosts-corridor') {
+    const end = Number(read('story/hosts-corridor/director.js', /export const END = ([\d.]+);/g));
+    const pace = JSON.parse(read('story/hosts-corridor/main.js', /const PACE = (\[\[[^=]*\]\]), SUM/g).replace('END', end));
+    const unit = Number(read('story/hosts-corridor/main.js', /const UNIT = ([\d.]+)/g));
+    const long = pace.slice(1).reduce((sum, [t], i) => sum + (t - pace[i][0]) * pace[i][1], 0) * unit;
+    return { longer, long: Math.round(long * 1000) / 1000 };
+  }
+  return { longer };
+}
+
+async function design(id, ask, boot) {
   const dir = `story/${id}`;
   if (!existsSync(`${dir}/index.html`)) say(`${dir} is not here. node scripts/story-take.mjs ${id} <folder> brings it.`);
   const { veil, VEIL } = await import('../story/veil/veil.mjs');
@@ -113,20 +121,16 @@ async function design(id, ask) {
   rmSync(sheet); // its text is in the page
 
   const source = readFileSync(`${dir}/index.html`, 'utf8');
-  const curtain = veil(id, '.story'); // an empty folder on purpose: the sounds are asked for when somebody asks for sound, not before
-  for (const part of ['id="veil"', "classList.add('open')", "classList.add('ask')", 'class="yes"', 'class="no"']) if (!curtain.html.includes(part)) say(`story/veil has no ${part} any more: lib/measure/home.ts looks for it`);
-  const opening = [
-    [VEIL_TICK, VEIL_GONE + VEIL_SEEN],
-    [VEIL_LATE, late(STORIES[id].plain)],
-    [VEIL_OPEN, `${VEIL_OPEN}window.clubFree?.();`],
-    [VEIL_FOCUS, `document.activeElement?.id==='cookie-card'||${VEIL_FOCUS}`],
-  ].reduce((t, [a, b]) => (t.split(a).length === 2 ? t.replace(a, () => b) : say(`story/veil has changed, correct story-build.mjs: ${a}`)), curtain.html);
+  /* The first view's still pictures: the design's own files, under the names the bundler has just given them. */
+  const built = (file) => Object.entries(js.metafile.outputs).find(([out, o]) => !out.endsWith('.js') && Object.keys(o.inputs).includes(file))?.[0] ?? say(`${id}: the design does not use ${file} any more (story/veil)`);
+  const [wide, tall] = VEIL[id].still.map((f) => url(built(f)));
+  const curtain = veil(id, { wide, tall, ...lengths(id), plain: BAR + (STORIES[id].plain ?? ''), script: boot });
   const page = (waitlist) => {
     const text = source.replace(/<!--IF WAITLIST-->([\s\S]*?)<!--ELSE-->([\s\S]*?)<!--END-->/g, (_, a, b) => (waitlist ? a : b));
     const body = only(text, /<body>([\s\S]*?)<\/body>/g, '<body>').replace('<!--SCRIPT-->', '').replace(/<!--[\s\S]*?-->/g, '').trim();
     check(body, waitlist);
     /* <!--ASK-->: lib/story.ts puts the cookie question there when there is something to measure. */
-    return `${FROM_THE_TOP}${opening}<!--ASK-->${NOSCRIPT(STORIES[id].plain)}\n${waitlist ? body : body.replace('class="waitlist ', 'class="no-waitlist ')}\n${BEHIND}<script type="module" src="${url(script)}" onerror="${FAILED}"></script>`;
+    return `${FROM_THE_TOP}${curtain.html}<!--ASK-->${NOSCRIPT(STORIES[id].plain)}\n${waitlist ? body : body.replace('class="waitlist ', 'class="no-waitlist ')}\n<script type="module" src="${url(script)}" onerror="${FAILED}"></script>`;
   };
   const all = [...made(js, ''), ...made(css, '.woff2')].filter((f) => existsSync(f));
   const out = {
@@ -134,8 +138,10 @@ async function design(id, ask) {
     withWaitlist: page(true),
     without: page(false),
     ask,
-    css: `${curtain.css}\n${styles}\n${FRAME}\n${STORIES[id].early ?? ''}`.replaceAll('</', '<\\/'),
+    /* The first view comes last: its rules win over the design's while it lasts. */
+    css: `${styles}\n${FRAME}\n${STORIES[id].early ?? ''}\n${curtain.css}`.replaceAll('</', '<\\/'),
     script: url(script),
+    still: [{ href: wide, media: `not all and ${VEIL[id].tall}` }, { href: tall, media: VEIL[id].tall }],
     fonts: [...new Set([...styles.matchAll(/url\("?([^")]+\.woff2)"?\)/g)].map((m) => m[1]))].filter((f) => /latin-(?!ext)/.test(f)).slice(0, 2),
     /* Asked for at once: only the light the page waits for ("light" in story-edits.mjs). */
     light: made(js, '.bin').filter((f) => STORIES[id].light?.some((n) => f.includes(`/light-${n}-`))).map(url),

@@ -29,8 +29,9 @@ async function start() {
   const canvas = document.querySelector('#stage canvas'); const t0 = performance.now(), log = []; const lap = (n) => { log.push(n + ' ' + Math.round(performance.now() - t0)); };
   await Promise.all(['400 16px "Inter Variable"', '700 16px "Inter Variable"', '600 30px "Fraunces Variable"'].map((f) => document.fonts.load(f))); lap('fonts');
   if (!document.createElement('canvas').getContext('webgl2')) { doc.classList.add('nogl'); return; }
+  const real = loadReal(); await window.clubOpen; /* the world is built once the page is open */
   let pic; try { pic = new Picture(canvas, { phone: small }); if (!pic.renderer.capabilities.isWebGL2) throw 0; } catch { doc.classList.add('nogl'); return; }
-  make.taps = small ? 8 : 18; const T = paintSurfaces(pic.renderer, small); G.uNoise.value = T.noise; lap('paint'); const real = loadReal(); await wait();
+  make.taps = small ? 8 : 18; const T = paintSurfaces(pic.renderer, small); G.uNoise.value = T.noise; lap('paint'); await wait();
   const M = makeMaterials(T); const world = new World(pic, M, small); await world.build(); lap('world'); await wait();
   await real; if (window.clubLate) return; const sh = sheet(Math.min(3, Math.max(1.5, (tall() ? 300 : (innerHeight * 0.72) / 2.1667) / LW * pic.ratio * 1.35))); const tex = new THREE.CanvasTexture(sh.canvas); tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; const phone = buildPhone(M, tex, -0.6); world.setPhone(phone);
   world.state(0); pic.lens(40, 0, 0); pic.scene.environment = G.uEnvB.value = world.skyLight(); world.sun(new THREE.Vector3(2, 8, -3), new THREE.Vector3(2, 7.6, -3.7)); pic.renderer.setRenderTarget(pic.main); await pic.renderer.compileAsync(pic.scene, pic.camera); lap('shaders'); await wait(); if (window.clubLate) return;
