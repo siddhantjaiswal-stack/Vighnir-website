@@ -7,7 +7,8 @@
  *   if (!(await take(form, address))) return;    // the thank-you, the lamp and the sound come only after this line
  *
  * true means that the server has said yes. Otherwise the reason already stands in the form's .err line. While it waits,
- * the button shows it (busy.ts), and after three seconds the line says what is taking long.
+ * the button shows the design's own animation (busy.ts), the line under it says whether the person is being checked or
+ * the address is being sent, and after three seconds that this is taking long.
  *
  *   form.waitlist[data-state]    idle | waiting | joined | wrong | check | box | limited | unreachable | unsure
  *   .waitlist-check              empty, and no height, unless Cloudflare asks the person to tick a box
@@ -21,7 +22,7 @@
  * analytics (ph-no-capture) or in a log.
  */
 
-import { mountBusy, type Busy } from "./busy";
+import { fetchDrawing, mountBusy, type Busy } from "./busy";
 import { SENTENCE } from "./sentence.mjs";
 
 const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -38,18 +39,25 @@ const EMAIL =
 
 type State = "idle" | "waiting" | "joined" | "wrong" | "check" | "box" | "limited" | "unreachable" | "unsure";
 
-const MESSAGES: Record<State, string> = {
+/* "waiting" has its own words, WAIT and SLOW below. */
+const MESSAGES: Record<Exclude<State, "waiting">, string> = {
   idle: "",
-  waiting: "Adding you to the list…",
   joined: "",
   wrong: "Check the address. It should look like name@example.com.",
   check: "The check that you’re a person did not pass. Press the button again.",
-  box: "Tick the box to show you’re a person.",
+  box: "Tick the box below to show you’re a person.",
   limited: "Too many tries from your network. Wait a minute, then try again.",
   unreachable: "We can’t reach the waitlist right now, so you have not been added. Please try again later.",
   unsure: "We could not confirm that it reached us. Try again: joining twice adds you only once.",
 };
 
+/* The box was never ticked: the check did not fail, so it is not said to have. */
+const UNTICKED = "The box was not ticked, so you have not been added. Press the button again.";
+
+const WAIT = {
+  check: "Checking that you’re a person…",
+  send: "Adding you to the list…",
+};
 const SLOW = {
   check: "Still checking that you’re a person. This is taking longer than usual…",
   send: "Still adding you to the list. This is taking longer than usual…",
@@ -62,7 +70,7 @@ type Turnstile = {
 };
 const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
 
-type Check = { token: string } | { failed: "check" | "unreachable" };
+type Check = { token: string } | { failed: "check" | "unreachable"; unticked?: boolean };
 
 const found = document.querySelector<HTMLFormElement>("form.waitlist[data-sitekey]");
 const waitlist = found && open(found);
@@ -88,16 +96,33 @@ function open(form: HTMLFormElement) {
   let shown: Busy | null = null;
   let phase: keyof typeof SLOW = "check";
   let slow = false;
+  let late = 0;
   let waiting: ((check: Check) => void) | null = null;
   let timer = 0;
   let busy = false;
   /* True while Cloudflare's box waits for a tick. It can ask before anyone has pressed the button. */
   let interactive = false;
 
-  const setState = (next: State) => {
+  const words = (of: State) => (of === "waiting" ? (slow ? SLOW : WAIT)[phase] : MESSAGES[of]);
+  /* The line is read out when it changes: the same words are not written twice. */
+  const tell = (text: string) => {
+    if (line.textContent !== text) line.textContent = text;
+  };
+  /* Counts the three seconds, from the press and again after a ticked box. */
+  const startClock = () => {
+    window.clearTimeout(late);
+    slow = false;
+    late = window.setTimeout(() => {
+      slow = true;
+      if (state === "waiting") tell(words(state));
+    }, SLOW_MS);
+  };
+  const fresh = () => token !== "" && Date.now() - passedAt < PASS_MS;
+
+  const setState = (next: State, text?: string) => {
     state = next;
     form.dataset.state = next;
-    line.textContent = next === "waiting" && slow ? SLOW[phase] : MESSAGES[next];
+    tell(text ?? words(next));
     /* The button works while we do. When the person has a box to tick, it waits for them. */
     if (next === "waiting") shown ??= mountBusy(button);
     else if (next !== "joined") {
@@ -122,11 +147,13 @@ function open(form: HTMLFormElement) {
   /* A submit is waiting and the box needs a tick: say so, and give the person time to do it. */
   const waitForTick = () => {
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => settle({ failed: "check" }), TICK_TIMEOUT_MS);
+    window.clearTimeout(late);
+    timer = window.setTimeout(() => settle({ failed: "check", unticked: true }), TICK_TIMEOUT_MS);
     setState("box");
   };
 
   const startCheck = () => {
+    fetchDrawing(button);
     if (widgetId !== null) return;
     const draw = () => {
       const api = turnstile();
@@ -162,7 +189,9 @@ function open(form: HTMLFormElement) {
         },
         "after-interactive-callback": () => {
           interactive = false;
-          if (state === "box") setState("waiting");
+          if (state !== "box") return;
+          startClock();
+          setState("waiting");
         },
       });
     };
@@ -190,7 +219,7 @@ function open(form: HTMLFormElement) {
 
   const getToken = () =>
     new Promise<Check>((resolve) => {
-      if (token && Date.now() - passedAt < PASS_MS) {
+      if (fresh()) {
         resolve({ token });
         return;
       }
@@ -229,7 +258,7 @@ function open(form: HTMLFormElement) {
   async function join(value: string): Promise<boolean> {
     if (busy) {
       /* Pressed again meanwhile: the story has cleared the line, so it says again what we wait for. */
-      line.textContent = state === "waiting" && slow ? SLOW[phase] : MESSAGES[state];
+      tell(words(state));
       return false;
     }
     const address = value.trim().toLowerCase();
@@ -238,19 +267,16 @@ function open(form: HTMLFormElement) {
       return false;
     }
     busy = true;
-    phase = "check";
-    slow = false;
+    /* With a pass already here there is nothing to say about the check. */
+    phase = fresh() ? "send" : "check";
+    startClock();
     setState("waiting");
-    const late = window.setTimeout(() => {
-      slow = true;
-      if (state === "waiting") line.textContent = SLOW[phase];
-    }, SLOW_MS);
 
     const check = await getToken();
     if ("failed" in check) {
       window.clearTimeout(late);
       resetCheck();
-      setState(check.failed);
+      setState(check.failed, check.unticked ? UNTICKED : undefined);
       busy = false;
       return false;
     }
@@ -298,7 +324,12 @@ function open(form: HTMLFormElement) {
     if (joined && shown) {
       const done = shown;
       shown = null;
+      /* While the ending plays, nothing can be changed or sent. */
+      input.readOnly = true;
+      button.setAttribute("aria-disabled", "true");
       await done.joined();
+      input.readOnly = false;
+      button.setAttribute("aria-disabled", "false");
       /* Taken out after the story has swapped the form for its thank-you, so the old words never show again. */
       window.setTimeout(done.stop, 0);
     }
