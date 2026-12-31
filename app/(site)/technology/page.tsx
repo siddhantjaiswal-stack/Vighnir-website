@@ -30,7 +30,7 @@ const LAYERS: Layer[] = [
     boxes: [
       { name: "Workers", text: "A set of small services for sign-in, content, bookings, Minis, links, sessions and real-time, running close to the user." },
       { name: "Durable Objects", text: "Stateful pieces: the live message inbox and presence, The Floor’s rooms and matchmaking, sign-in rate limits, and the session recorder." },
-      { name: "Turnstile", text: "A privacy-friendly bot check on requests for sign-in codes." },
+      { name: "Turnstile", text: "A privacy-friendly bot check on requests for sign-in codes and on this website’s waitlist." },
     ],
   },
   {
@@ -197,7 +197,7 @@ export default function Technology() {
               <thead><tr><th scope="col">Service</th><th scope="col">What it does for The Club</th></tr></thead>
               <tbody>
                 <tr><td>MSG91</td><td>Sends sign-in codes by SMS.</td></tr>
-                <tr><td>Zoho ZeptoMail</td><td>Sends sign-in codes and account emails.</td></tr>
+                <tr><td>Zoho ZeptoMail</td><td>Sends sign-in codes, account emails and the waitlist’s emails.</td></tr>
                 <tr><td>Sentry</td><td>Crash reports from the app, only if you switch them on, sent through our own relay.</td></tr>
                 <tr><td>PostHog</td><td>App usage analytics, only if you switch them on, without your name, phone number, email or location. It also counts visits to this website.</td></tr>
                 <tr><td>Cashfree</td><td>Payments and host payouts, when paid sessions open.</td></tr>
