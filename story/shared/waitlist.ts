@@ -60,7 +60,7 @@ const WAIT = {
 };
 const SLOW = {
   check: "Still checking that you’re a person. This is taking longer than usual…",
-  send: "Still adding you to the list. This is taking longer than usual…",
+  send: "Adding you to the list. This is taking longer than usual…",
 };
 
 type Turnstile = {

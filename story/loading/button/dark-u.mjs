@@ -40,7 +40,7 @@ export function mountButton(el, { light = false, reduced = false } = {}) {
         fade(lit[U], 0, 1, 200);
         fade(row, 1, 0, 180, 300);
         fade(say, 0, 1, 200, 380);
-        return 600;
+        return 900;
       }
       let n = 0;
       lit.forEach((l, i) => {
@@ -53,7 +53,8 @@ export function mountButton(el, { light = false, reduced = false } = {}) {
       play(glow, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .6 }, { opacity: .7, transform: 'none' }], { duration: 440, delay: 220 });
       play(row, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-14px)', opacity: 0 }], { duration: 180, delay: 700, easing: 'ease-in' });
       s.rise(say, 880);
-      return 1100;
+      /* The words stand for a moment before the thank-you takes their place. */
+      return 1350;
     }),
   };
 }

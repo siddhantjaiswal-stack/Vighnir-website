@@ -49,7 +49,8 @@ export function mountButton(el, { light = false, reduced = false } = {}) {
         say.style.left = `${(s.w - wide) / 2}px`;
       }
       s.rise(say, at + 100);
-      return at + 340;
+      /* The words stand for a moment before the thank-you takes their place. */
+      return at + 540;
     }),
   };
 }

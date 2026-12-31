@@ -8,8 +8,6 @@ const WORKING = "One moment";
 const JOINED = "You’re on the list";
 /* How long the ring's tick stands before the thank-you comes. */
 const TICK_MS = 550;
-/* A design's ending closes with its words: this long they stand. */
-const STAND_MS = 250;
 /* An ending that does not end must not keep the thank-you back. */
 const ENDING_LIMIT_MS = 2_000;
 
@@ -123,9 +121,7 @@ export function mountBusy(button: HTMLButtonElement): Busy {
       if (drawing) {
         ring?.remove();
         /* Timers, not only the end of an animation: a page that is not looked at draws none, and must not get stuck. */
-        return Promise.race([drawing.joined(), wait(ENDING_LIMIT_MS)])
-          .catch(() => {})
-          .then(() => wait(STAND_MS));
+        return Promise.race([drawing.joined(), wait(ENDING_LIMIT_MS)]).catch(() => {});
       }
       ring!.dataset.busy = "yes";
       ring!.lastElementChild!.textContent = JOINED;

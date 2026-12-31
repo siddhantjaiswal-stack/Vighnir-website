@@ -40,7 +40,7 @@ export function mountButton(el, { reduced = false } = {}) {
       if (reduced) {
         fade(say, 0, 1, 200, 80);
         fade(up, 1, 0, 200);
-        return 320;
+        return 600;
       }
       fade(by, 1, 0, 160);
       s.rise(say, 100, 240);

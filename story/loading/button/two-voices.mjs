@@ -39,7 +39,7 @@ export function mountButton(el, { reduced = false } = {}) {
         fade(say, 0, 1, 200, 80);
         warm.style.opacity = 1;
         fade(line, 0, 1, 200, 80);
-        return 320;
+        return 600;
       }
       /* Now both together: the same place, the same step. */
       voices.forEach((v) => { hold(v); play(v, [{ transform: v.style.transform || 'none' }, { transform: 'translateX(0)' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.25,1)' }); });
@@ -50,7 +50,8 @@ export function mountButton(el, { reduced = false } = {}) {
       play(line, [{ opacity: 0, transform: `translateY(${up}px) scaleX(${narrow})` }, { opacity: 1, transform: `translateY(${up}px) scaleX(${narrow})`, offset: .16 }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 540, easing: OUT });
       s.rise(say, 700, 240);
       fade(warm, 0, 1, 240, 760);
-      return 1040;
+      /* The words stand for a moment before the thank-you takes their place. */
+      return 1240;
     }),
   };
 }
