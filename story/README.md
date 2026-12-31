@@ -97,7 +97,7 @@ design that was on the screen.) `visit` and `seen_before` are there only for bro
 |---|---|
 | `story/<id>/` | the design: `index.html` (all words), `style.css`, `main.js` and what they use. A copy: change the design, or `scripts/story-edits.mjs`, not this |
 | `story/veil/` | the start of the page: the first view, and the script that runs a loading animation and opens by itself. Ours, edited here |
-| `story/loading/` | the loading animations, one is drawn at every visit (`?loading=<name>` shows one to us). Ours, edited here |
+| `story/loading/` | the four loading animations, one is drawn at every visit (`?loading=<name>` shows one to us), and in `button/` small ones for the waitlist button, which the page does not load. Ours, edited here |
 | `story/sound/`, `story/fonts/`, `story/assets/` | shared parts, also copies |
 | `story/shared/rests.ts` | where the scroll settles after a swipe on a phone; keeps the reader's place when the screen changes. Ours, edited here |
 | `story/shared/length.ts` | phone or computer, and how much longer the story is on a computer. Ours, edited here |
@@ -122,8 +122,11 @@ afterwards.
 
 ## The start
 
-No tap. The loading screen is part of the HTML, shows one of the animations of `story/loading/` for about a second (at
-most about two from the first picture) and opens by itself, silent; the sound button in the top bar turns sound on. Under
+No tap. The loading screen is part of the HTML and shows one of the four animations of `story/loading/`, each with the
+same chance at every visit, nothing remembered. `story-build.mjs` makes a file of each, and only the drawn one is
+fetched; until it is there the screen has its ground colour, and if it has not come after a second the page opens without
+it. The animation is seen for one to one and a half seconds, its ending uncovers the page, and the page is open, silent;
+the sound button in the top bar turns sound on. Under
 it stands the design's first view, made of HTML and CSS alone (`story/veil/veil.mjs`): its own still picture and first
 words. The design builds its 3D world only after the screen has gone (`window.clubOpen`), so the animation does not stand
 still, and the world fades in over the picture. A key press opens the page at once. The screen is hidden from screen

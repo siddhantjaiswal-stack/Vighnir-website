@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- For looking at the animations while working on them. It is not part of the built site.
+     Serve story/ with any static server and open loading/try.html.
+     ?loading=lamp&light=1&reduced=1&bg=<picture>&after=1500    one loading screen
+     ?button=room&light=1&reduced=1&w=342&h=54                  one button -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The loading animations</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #2A2336; color: #F3EFFB; font: 500 16px/1.5 system-ui, sans-serif; }
+  #page { position: fixed; inset: 0; background: #241F2B top center / cover no-repeat; }
+  #host { position: fixed; inset: 0; z-index: 2147483000; }
+  nav { padding: 24px; display: grid; gap: 8px; } a { color: #C9BFF7; }
+  form { position: relative; padding: 40px 24px; display: grid; gap: 14px; justify-items: start; }
+  button.join { position: relative; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; border-radius: 14px; background: #6C5CE7; color: #fff; font: 650 17px/1 system-ui, sans-serif; cursor: pointer; }
+</style>
+</head>
+<body>
+<script type="module">
+  import { NAMES, load } from './index.mjs';
+  const q = new URLSearchParams(location.search), light = q.get('light') === '1', reduced = q.get('reduced') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const add = (tag, props = {}, to = document.body) => { const n = Object.assign(document.createElement(tag), props); to.append(n); return n; };
+  if (q.has('loading')) {
+    const page = add('div', { id: 'page' }), host = add('div', { id: 'host' });
+    if (q.get('bg')) page.style.backgroundImage = `url("${q.get('bg').replace(/"/g, '')}")`;
+    const module = await load(q.get('loading'));
+    const handle = module.mount(host, { light, reduced });
+    window.look = { host, handle, mount: () => module.mount(host, { light, reduced }), end: () => handle.finish().then(() => { handle.destroy(); host.remove(); }) };
+    if (q.get('after')) setTimeout(window.look.end, +q.get('after'));
+  } else if (q.has('button')) {
+    const form = add('form');
+    const button = add('button', { type: 'button', className: 'join', textContent: 'Join the waitlist' }, form);
+    button.style.width = (q.get('w') || 342) + 'px';
+    button.style.height = (q.get('h') || 54) + 'px';
+    const file = ['dark-u', 'shutter', 'room', 'two-voices'].find((n) => n === q.get('button'));
+    const { mountButton } = await import(`./button/${file}.mjs`);
+    let now = null;
+    const wait = () => { now?.stop(); now = mountButton(button, { light, reduced }); window.look.handle = now; };
+    window.look = { button, wait, joined: () => now.joined(), stop: () => now.stop(), mount: () => mountButton(button, { light, reduced }) };
+    button.onclick = wait;
+    add('button', { type: 'button', textContent: 'Joined', onclick: () => now?.joined() }, form);
+    add('button', { type: 'button', textContent: 'Refused', onclick: () => now?.stop() }, form);
+  } else {
+    const nav = add('nav');
+    for (const n of NAMES) add('a', { href: `?loading=${n}&after=2500`, textContent: `Loading screen: ${n}` }, nav);
+    for (const n of ['dark-u', 'shutter', 'room', 'two-voices']) add('a', { href: `?button=${n}`, textContent: `Button: ${n}` }, nav);
+  }
+</script>
+</body>
+</html>

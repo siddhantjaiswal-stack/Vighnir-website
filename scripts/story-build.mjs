@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STORIES } from './story-edits.mjs';
+import { NAMES as SCREENS } from '../story/loading/index.mjs';
 
 export const LOADER = {
   '.webp': 'file', '.jpg': 'file', '.png': 'file', '.avif': 'file', '.woff2': 'file', '.m4a': 'file', '.bin': 'file',
@@ -70,8 +71,7 @@ async function main() {
   /* The cookie question, as one small script that stands in the page. */
   const { outputFiles } = await build({ entryPoints: ['lib/measure/ask.ts'], bundle: true, minify: true, write: false, format: 'iife', target: 'es2022', legalComments: 'none' });
   const ask = inline(outputFiles);
-  /* The start of the page, with the loading screens: one small script in the page itself, before anything else arrives. */
-  const boot = inline((await build({ entryPoints: ['story/veil/boot.js'], bundle: true, minify: true, write: false, format: 'iife', target: 'es2022', legalComments: 'none' })).outputFiles);
+  const boot = await start();
 
   for (const id of DESIGNS) await design(id, ask, boot);
 
@@ -80,6 +80,31 @@ async function main() {
 }
 
 const inline = (files) => files[0].text.trim().replaceAll('</', '<\\/');
+
+/**
+ * The start of the page: one small script in the page itself, before anything else arrives. Each loading screen is a file
+ * of its own beside it, so that a visit fetches only the one it has drawn.
+ */
+async function start() {
+  const { metafile } = await build({ entryPoints: Object.fromEntries(SCREENS.map((n) => [`a/loading-${n}`, `story/loading/${n}.mjs`])), bundle: true, minify: true, format: 'esm', target: 'es2022', outdir: 'public/story', entryNames: '[dir]/[name]-[hash]', legalComments: 'none', metafile: true });
+  const files = new Map(Object.entries(metafile.outputs).map(([out, o]) => [o.entryPoint, out.replace(/^public/, '')]));
+  /* story/loading/index.mjs imports them by their names beside it; in the built script these are the built files' addresses. */
+  const apart = {
+    name: 'loading-screens-apart',
+    setup: (b) => b.onResolve({ filter: /^\.\/[a-z-]+\.mjs$/ }, ({ path, importer }) => {
+      const built = importer.endsWith('index.mjs') && files.get(`story/loading/${path.slice(2)}`);
+      return built ? { path: built, external: true } : undefined;
+    }),
+  };
+  const script = inline((await build({ entryPoints: ['story/veil/boot.js'], bundle: true, minify: true, write: false, format: 'iife', target: 'es2022', legalComments: 'none', plugins: [apart] })).outputFiles);
+  for (const name of SCREENS) {
+    const file = files.get(`story/loading/${name}.mjs`);
+    if (!file || !script.includes(file)) say(`the start script does not fetch the loading screen "${name}"`);
+  }
+  console.log(`start: ${kib(script.length)} KB in the page; one loading screen of ${[...files.values()].map((f) => kib(statSync(`public${f}`).size)).join(', ')} KB beside it`);
+  return script;
+}
+const kib = (bytes) => (bytes / 1024).toFixed(1);
 
 /**
  * How long a design's scenes are, in screens of scrolling, read from the design itself: the first view (story/veil) gives

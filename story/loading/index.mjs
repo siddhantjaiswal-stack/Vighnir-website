@@ -1,13 +1,19 @@
-/**
- * The loading screens. One is drawn at every visit, all with the same chance, and nothing is kept: no cookie, no storage.
- * "?loading=<name>" shows one to us.
- */
-export const NAMES = ['dark-u', 'shutter', 'lamp', 'room'];
+// The loading animations take turns: one is chosen at random at every visit, all with the same chance, and nothing
+// is remembered. ?loading=dark-u|shutter|lamp|room shows a particular one.
+const FILES = {
+  'dark-u': () => import('./dark-u.mjs'),
+  shutter: () => import('./shutter.mjs'),
+  lamp: () => import('./lamp.mjs'),
+  room: () => import('./room.mjs'),
+};
+export const NAMES = Object.keys(FILES);
 
-export function pick() {
-  const asked = new URLSearchParams(location.search).get('loading');
-  return NAMES.includes(asked) ? asked : NAMES[Math.floor(Math.random() * NAMES.length)];
-}
+export const pick = (search = location.search) => {
+  const asked = new URLSearchParams(search).get('loading');
+  if (NAMES.includes(asked)) return asked;
+  /* Four divides the range of one byte, so every one of them has the same chance. */
+  return NAMES[crypto.getRandomValues(new Uint8Array(1))[0] % NAMES.length];
+};
 
-/* A stand-in for all four, until each has its own file. */
-export const load = () => import('./stand-in.mjs');
+/* Fetches only the file of the one chosen. */
+export const load = (name) => FILES[NAMES.includes(name) ? name : NAMES[0]]();

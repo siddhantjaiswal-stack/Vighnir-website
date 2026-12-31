@@ -1,9 +1,10 @@
 /*
- * The start of the home page. scripts/story-build.mjs bundles this with the loading screens (story/loading) into one small
- * script that stands in the page itself, right after the empty screen (#veil), and runs before the first picture is painted.
+ * The start of the home page. scripts/story-build.mjs bundles this into one small script that stands in the page itself,
+ * right after the empty screen (#veil), and runs before the first picture is painted. It draws one of the loading screens
+ * (story/loading) and fetches the file of that one only.
  *
  *   first view   the design's own still picture and first words, in plain HTML and CSS (story/veil/veil.mjs)
- *   the screen   one of the loading animations, at least MIN, at most MAX; then it opens by itself, silent
+ *   the screen   one of the loading animations, seen for at least MIN, at most MAX; then it opens by itself, silent
  *   the world    the design builds its 3D world only after that (it waits for window.clubOpen), so that neither the
  *                animation nor its ending stands still while it does
  *
@@ -11,9 +12,11 @@
  * "veil-early" (the design's code never came: the plain page). The class "open" on #veil: the reader is in.
  */
 import { load, pick } from '../loading/index.mjs';
+import { NIGHT, PAPER } from '../loading/stage.mjs';
 
 const MIN = 1000; // shorter and the animation is only a flash
-const MAX = 1400; // with its ending (700 ms at most) the page is open about 2 seconds after the first picture
+const MAX = 1400; // with its ending (700 ms at most) it has had about 2 seconds
+const WAIT = 1000; // its file has not come by then: the page opens without it
 const LATE = 30000;
 
 const veil = document.getElementById('veil'), html = document.documentElement;
@@ -34,10 +37,16 @@ const gone = () => {
   animation = null;
   veil.remove();
 };
-load(pick()).then((m) => { if (!opened) animation = m.mount(veil, { light: cfg.light, reduced }); }).catch((e) => { console.error(e); gone(); });
+/* Until the animation's file is there, its ground colour alone: the page does not show and then vanish again. */
+veil.style.background = cfg.light ? PAPER : NIGHT;
+load(pick()).then((m) => {
+  if (opened) return;
+  animation = m.mount(veil, { light: cfg.light, reduced });
+  veil.style.background = ''; // its ending uncovers the page
+}).catch((e) => { console.error(e); open(); });
 
 /* Only the time counts in which the page is seen. */
-let seen = 0, last = 0, pictured = false, lettered = false;
+let seen = 0, last = 0, since = null, pictured = false, lettered = false;
 const count = () => { const now = performance.now(); if (!document.hidden) seen += now - last; last = now; };
 const still = new Image();
 still.src = cfg.still[matchMedia(cfg.tall).matches ? 1 : 0];
@@ -69,8 +78,10 @@ requestAnimationFrame(() => {
   last = performance.now();
   timer = setInterval(() => {
     count();
+    if (!animation) { if (seen >= WAIT) open(); return; }
+    const had = seen - (since ??= seen); // how long the animation has been seen
     /* The words of the page are all parsed once its foot is. */
-    if (seen >= MAX || (seen >= MIN && pictured && lettered && document.querySelector('footer'))) open();
+    if (had >= MAX || (had >= MIN && pictured && lettered && document.querySelector('footer'))) open();
   }, 50);
 });
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
