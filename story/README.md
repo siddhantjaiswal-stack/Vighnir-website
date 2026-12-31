@@ -96,7 +96,8 @@ design that was on the screen.) `visit` and `seen_before` are there only for bro
 | | |
 |---|---|
 | `story/<id>/` | the design: `index.html` (all words), `style.css`, `main.js` and what they use. A copy: change the design, or `scripts/story-edits.mjs`, not this |
-| `story/veil/` | the loading screen, "Enter with sound / without sound" |
+| `story/veil/` | the start of the page: the first view, and the script that runs a loading animation and opens by itself. Ours, edited here |
+| `story/loading/` | the loading animations, one is drawn at every visit (`?loading=<name>` shows one to us). Ours, edited here |
 | `story/sound/`, `story/fonts/`, `story/assets/` | shared parts, also copies |
 | `story/shared/rests.ts` | where the scroll settles after a swipe on a phone; keeps the reader's place when the screen changes. Ours, edited here |
 | `story/shared/length.ts` | phone or computer, and how much longer the story is on a computer. Ours, edited here |
@@ -113,12 +114,23 @@ The build stops when the page has not exactly one `<h1>`, when a link leads nowh
 If the story's code does not arrive, the page becomes what a browser without JavaScript gets: no loading screen, the
 plain layout, and words where the form was (`onerror` in `scripts/story-build.mjs`).
 
-If it is only slow, the loading screen gives up after 30 seconds, and what the reader gets then stays: the design's page of
-still pictures when its code is there, otherwise the plain layout, where the code, once it comes, only switches the form on.
-Nothing takes over while somebody reads (`late` in `scripts/story-build.mjs`, `changes` in `scripts/story-edits.mjs`).
-hosts-corridor needs 3 MB of baked light; it opens with the light of what one sees first and brings the rest afterwards.
+If it is only slow, the page is open all the same (below): the still picture and the words stand there, and the world comes
+in over the picture when it is built. If the code has not come at all after 30 seconds, the page becomes the plain layout,
+and the code, once it comes, only switches the form on (`story/veil/boot.js`, `changes` in `scripts/story-edits.mjs`).
+hosts-corridor needs 3 MB of baked light; its world appears with the light of what one sees first and brings the rest
+afterwards.
 
-While the loading screen is there, everything behind it is `inert`, so the keyboard stays with it and the cookie question.
+## The start
+
+No tap. The loading screen is part of the HTML, shows one of the animations of `story/loading/` for about a second (at
+most about two from the first picture) and opens by itself, silent; the sound button in the top bar turns sound on. Under
+it stands the design's first view, made of HTML and CSS alone (`story/veil/veil.mjs`): its own still picture and first
+words. The design builds its 3D world only after the screen has gone (`window.clubOpen`), so the animation does not stand
+still, and the world fades in over the picture. A key press opens the page at once. The screen is hidden from screen
+readers and takes no focus.
+
+After a design is taken again, look at its first second with its code blocked: the picture and the words must stand where
+the story then puts them.
 
 ## Why the story is built beside Next, not by it
 

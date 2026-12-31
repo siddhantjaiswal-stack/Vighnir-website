@@ -83,8 +83,7 @@ export function openCard(opener?: HTMLElement): void {
     b.addEventListener("click", () => {
       close();
       if (b.value) answer(b.value === "yes");
-      /* On the loading screen the keyboard goes on with its button. */
-      (opener ?? document.querySelector<HTMLElement>("#veil:not(.open) .yes"))?.focus({ preventScroll: true });
+      opener?.focus({ preventScroll: true });
     });
   }
 

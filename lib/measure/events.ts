@@ -26,9 +26,9 @@ export type Events = {
 
   /** The loading screen has opened. */
   home_entered: {
-    /** "Enter with sound" (true) or "Enter without sound" (false). */
+    /** Always false: the page opens silent. The sound button is counted by home_sound. */
     sound: boolean;
-    /** true when nobody pressed: after 30 seconds the page opens by itself. */
+    /** Always true: the loading screen opens by itself. */
     auto: boolean;
     /** Seconds from the opening of the page. A design that takes longer loses more people here. */
     seconds: number;

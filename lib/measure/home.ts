@@ -7,7 +7,8 @@ import type { Common, Events } from "./events";
  * after a new take: it only looks at what all have in common, and scripts/story-edits.mjs and story-build.mjs stop when
  * that changes.
  *   html[data-design]          which one
- *   #veil                      the loading screen; .open, or gone, when the person is in
+ *   #veil                      the loading screen; .open, or gone, when the person is in (it opens by itself)
+ *   html.club-world            the 3D world, or the page of still pictures, is there (story/veil/boot.js)
  *   .club-sound                the sound button
  *   [data-scene]               the scenes, in order; the last two are "answers" and "end"
  *   form.waitlist              sends "waitlist" with its state (story/shared/waitlist.ts)
@@ -21,35 +22,38 @@ export function home(design: string): void {
   addEventListener(CHANGED, settle);
   track("home_opened", {});
 
-  /* 1. Going in. The answer is on the button; that the screen opens is what counts. */
+  /* 1. Going in: the loading screen opens by itself, and the page is silent. */
   const veil = document.getElementById("veil");
   const closed = () => Boolean(veil?.isConnected && !veil.classList.contains("open"));
-  let pressed: { sound: boolean } | null = null;
   let entered = false;
   const enter = () => {
     if (entered || closed()) return;
     entered = true;
-    watch.disconnect();
-    track("home_entered", { sound: pressed?.sound ?? false, auto: !pressed, seconds: seconds() });
+    track("home_entered", { sound: false, auto: true, seconds: seconds() });
     look();
     timer = window.setInterval(look, 500);
   };
   const watch = new MutationObserver(() => {
     enter();
-    ready();
+    if (entered) watch.disconnect();
   });
   if (veil) {
     watch.observe(veil, { attributes: true, attributeFilter: ["class"] });
     watch.observe(veil.parentNode!, { childList: true });
   }
 
-  /* 2. The library is loaded when the loading screen asks: by then the design has built its world. */
+  /* 2. The library is loaded when the world stands, so that it is not in the way while that is built; 10 seconds at most. */
   let loading = false;
-  const ready = () => {
-    if (loading || (closed() && !veil!.classList.contains("ask"))) return;
+  const ready = (late = false) => {
+    if (loading || !(late || document.documentElement.classList.contains("club-world"))) return;
     loading = true;
     whenIdle(load);
   };
+  new MutationObserver((_, me) => {
+    ready();
+    if (loading) me.disconnect();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  setTimeout(() => ready(true), 10_000);
 
   /* 3. Where the reader is. A place counts when it is still there half a second later. */
   const scenes = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
@@ -121,10 +125,7 @@ export function home(design: string): void {
     (e) => {
       const at = e.composedPath().find((n): n is HTMLElement => n instanceof HTMLElement && n.matches("a[href],button"));
       if (!at) return;
-      if (closed()) {
-        if (at.matches("#veil .yes")) pressed = { sound: Boolean(document.querySelector(".club-sound:not([hidden])")) };
-        else if (at.matches("#veil .no")) pressed = { sound: false };
-      } else if (at.matches(".club-sound")) {
+      if (at.matches(".club-sound")) {
         setTimeout(() => track("home_sound", { on: at.getAttribute("aria-pressed") === "true" }));
       }
       const href = at.getAttribute("href");
