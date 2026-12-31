@@ -51,8 +51,8 @@ export function mountButton(el, { light = false, reduced = false } = {}) {
       });
       play(lit[U], [{ opacity: 0 }, { opacity: .85, offset: .3 }, { opacity: .35, offset: .5 }, { opacity: 1 }], { duration: 220, delay: 150 });
       play(glow, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .6 }, { opacity: .7, transform: 'none' }], { duration: 440, delay: 220 });
-      play(row, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-14px)', opacity: 0 }], { duration: 200, delay: 760, easing: 'ease-in' });
-      s.rise(say, 860);
+      play(row, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-14px)', opacity: 0 }], { duration: 180, delay: 700, easing: 'ease-in' });
+      s.rise(say, 880);
       return 1100;
     }),
   };

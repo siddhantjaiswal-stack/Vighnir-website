@@ -10,13 +10,16 @@ export function layer(el, p, css) {
     host.style.position = 'relative';
     host.dataset.wlMoved = '';
   }
+  /* The button's own words, without anything an animation has put in. */
+  const copy = button.cloneNode(true);
+  copy.querySelectorAll('[data-wl],style').forEach((n) => n.remove());
+  const words = copy.textContent.trim();
   const root = mk(el, p);
   root.setAttribute('aria-hidden', 'true');
   root.dataset.wl = '';
   root.style.borderRadius = getComputedStyle(button).borderRadius;
   root.innerHTML = `<style>.${p},.${p} *{box-sizing:border-box;margin:0;padding:0;border:0}.${p}{position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none;background:#6C5CE7;color:#fff;text-align:left;text-shadow:none}.${p} div{position:absolute;display:block}.${p} svg{position:absolute;display:block;max-width:none;overflow:visible}.${p} .say{inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1.2;opacity:0}${css}</style>`;
   const w = root.offsetWidth, h = root.offsetHeight;
-  const words = button.textContent.trim();
   let gone = false, joining = null, free = null, timer = 0;
   const remove = () => {
     clearTimeout(timer);

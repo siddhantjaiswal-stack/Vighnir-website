@@ -30,7 +30,9 @@ export function mountButton(el, { reduced = false } = {}) {
     stop: s.stop,
     joined: s.ending(() => {
       const say = s.say();
-      const wide = Math.min(say.scrollWidth, s.w - 24), under = Math.min(s.h - 9, mid + 13);
+      const text = document.createRange();
+      text.selectNodeContents(say);
+      const wide = Math.min(Math.ceil(text.getBoundingClientRect().width), s.w - 24), under = Math.min(s.h - 9, mid + 13);
       const line = mk(s.root, 'line', `left:${(s.w - wide) / 2}px;top:${under}px;width:${wide}px`), warm = mk(line, '');
       if (reduced) {
         fade(win, 1, 0, 160);
