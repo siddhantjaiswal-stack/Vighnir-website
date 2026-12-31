@@ -1916,10 +1916,10 @@ export default function PrivacyPolicy() {
                         Two emails. The first goes to a new address soon after it
                         joins: it says that your request has arrived, what The
                         Club is, and that we write once more when it opens. We
-                        send only so many of these a day, so some people get only
-                        the second, which tells you that The Club is open. Zoho
-                        (ZeptoMail) sends the email for us and receives your
-                        address to deliver it.
+                        send only so many of these a day, so at a busy time it
+                        comes on a later day. The second tells you that The Club
+                        is open. Zoho (ZeptoMail) sends the email for us and
+                        receives your address to deliver it.
                       </dd>
                     </div>
                     <div>
