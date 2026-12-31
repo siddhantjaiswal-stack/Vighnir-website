@@ -1,6 +1,6 @@
 // Room for One More: a round table seen from above. One place is always free and the others move up.
 // When the page is ready the last chair comes in. It is yours.
-import { GO, OUT, NIGHT, PAPER, mk, play, fade, hold, angle, scene } from './stage.mjs';
+import { GO, OUT, mk, night, play, fade, hold, angle, scene } from './stage.mjs';
 import { word } from './letters.mjs';
 
 const BEAT = 440, MOVE = 500, BEATS = 30, ROUND = BEAT * BEATS;
@@ -9,18 +9,23 @@ const HUE = [['#8B7DFF', '#5B4CD7'], ['#D9825C', '#9E5638'], ['#F2C98A', '#B98B4
 const chair = (seat, edge, more = '') => `<svg width="56" height="60" viewBox="0 0 56 60"><rect x="7" y="18" width="42" height="40" rx="13" fill="#000" opacity=".28"/><rect x="7" y="13" width="42" height="40" rx="13" fill="${edge}"/><rect x="9.5" y="14" width="37" height="35" rx="11" fill="${seat}"/>${more}<path d="M7 19Q28-3 49 19" fill="none" stroke="${edge}" stroke-width="10" stroke-linecap="round"/><path d="M8 17.5Q28-4 48 17.5" fill="none" stroke="${seat}" stroke-width="4.5" stroke-linecap="round"/></svg>`;
 const CANE = '<path d="M16 24l24 20M26 20l18 15M12 32l20 17M40 24L16 44M30 20L12 35M44 32L24 49" stroke="#C8933F" stroke-width="1.3" fill="none"/>';
 
-export function mount(host, { light = false, reduced = false } = {}) {
+export function mount(host, { reduced = false } = {}) {
   const s = scene(host, 'lro', `
-.lro{background:${light ? PAPER : `radial-gradient(56vmax 44vmax at 50% 38%,#24140F,${NIGHT} 70%)`}}
+.lro{background:${night('radial-gradient(80vmax 56vmax at 50% 48%,rgba(150,82,56,.34),rgba(150,82,56,0) 70%)')}}
+.lro .boards{inset:0;background:repeating-linear-gradient(90deg,rgba(255,214,170,.12) 0 1px,rgba(255,214,170,0) 1px 47px,rgba(10,4,12,.3) 47px 48px,rgba(255,214,170,0) 48px 64px);-webkit-mask-image:radial-gradient(95% 62% at 50% 56%,#000 20%,transparent 78%);mask-image:radial-gradient(95% 62% at 50% 56%,#000 20%,transparent 78%)}
+.lro .warm{left:-120px;top:170px;width:600px;height:420px;background:radial-gradient(closest-side,rgba(242,166,90,.28),rgba(242,166,90,.1) 55%,rgba(242,166,90,0))}
 .lro .o{left:50px;top:5px;width:260px;height:260px}
 .lro .c{left:102px;top:4px;width:56px;height:60px}
-.lro .pool{left:-60px;top:-105px;width:480px;height:480px;background:radial-gradient(closest-side,rgba(242,166,90,${light ? '.26' : '.34'}),rgba(242,166,90,.1) 55%,rgba(242,166,90,0))}
-.lro .tab{left:104px;top:59px;width:152px;height:152px;border-radius:50%;background:radial-gradient(circle at 46% 40%,rgba(255,226,170,.55),rgba(255,226,170,0) 46%),repeating-radial-gradient(circle at 58% 66%,rgba(74,36,14,0) 0 11px,rgba(74,36,14,.13) 12px 13px),linear-gradient(150deg,#C07C45,#8A5230 60%,#6B3E24);box-shadow:0 0 0 3px #5A321C,0 14px 30px rgba(0,0,0,${light ? '.25' : '.55'})}
+.lro .pool{left:-60px;top:-105px;width:480px;height:480px;background:radial-gradient(closest-side,rgba(242,166,90,.34),rgba(242,166,90,.1) 55%,rgba(242,166,90,0))}
+.lro .tab{left:104px;top:59px;width:152px;height:152px;border-radius:50%;background:radial-gradient(circle at 46% 40%,rgba(255,226,170,.55),rgba(255,226,170,0) 46%),repeating-radial-gradient(circle at 58% 66%,rgba(74,36,14,0) 0 11px,rgba(74,36,14,.13) 12px 13px),linear-gradient(150deg,#C07C45,#8A5230 60%,#6B3E24);box-shadow:0 0 0 3px #5A321C,0 14px 30px rgba(0,0,0,.55)}
 .lro .p{width:22px;height:22px;border-radius:50%;background:#F3E6CF;box-shadow:inset 0 0 0 3px #F3E6CF,inset 0 0 0 4px #CDB99A,0 2px 3px rgba(40,16,4,.4)}
 .lro .tea{left:163px;top:118px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#FFF3D6 0 4px,#FFC987 6px,#B86B2E 13px,#7A431F 16px,rgba(122,67,31,0) 17px)}
 .lro .sh{left:120px;top:75px;width:120px;height:120px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,160,.42),rgba(255,200,120,0))}
-.lro .spot{left:90px;top:145px;width:180px;height:170px;opacity:0;background:radial-gradient(closest-side,rgba(255,200,120,${light ? '.75' : '.6'}),rgba(255,180,90,.22) 52%,rgba(255,180,90,0))}`, 360, 320, .4);
+.lro .spot{left:90px;top:145px;width:180px;height:170px;opacity:0;background:radial-gradient(closest-side,rgba(255,200,120,.6),rgba(255,180,90,.22) 52%,rgba(255,180,90,0))}`, 360, 320, .44);
+  /* The floor of the room, seen from above as the table is. */
+  s.root.insertBefore(mk(s.root, 'boards'), s.box);
   const all = mk(s.box, '', 'inset:0;transform-origin:180px 135px');
+  mk(all, 'warm');
   mk(all, 'pool');
   const spot = mk(all, 'spot');
   const seat = (deg, colours, more) => {
@@ -37,7 +42,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
   }
   const shine = mk(all, 'sh');
   mk(all, 'tea');
-  mk(s.box, '', 'inset:0', word(176, light ? '#2A1430' : '#FFEFD6', 'left:92px;top:280px'));
+  mk(s.box, '', 'inset:0', word(176, '#FFEFD6', 'left:92px;top:280px'));
   if (reduced) {
     spot.style.opacity = 1;
   } else {
@@ -59,7 +64,7 @@ export function mount(host, { light = false, reduced = false } = {}) {
       play(c.i, [...steps[i], { offset: 1, transform: 'none' }], o);
     });
   }
-  s.say(330, light);
+  s.say(330);
   return {
     destroy: s.destroy,
     finish: s.finish(() => {

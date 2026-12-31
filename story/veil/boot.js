@@ -8,11 +8,11 @@
  *   the world    the design builds its 3D world only after that (it waits for window.clubOpen), so that neither the
  *                animation nor its ending stands still while it does
  *
- * Classes on <html>: "first" (the still picture), "club-world" (the world, or the page of still pictures, is there),
- * "veil-early" (the design's code never came: the plain page). The class "open" on #veil: the reader is in.
+ * Classes on <html>: "veiled" (the loading screen is up: the page behind it has its night, story/veil/veil.mjs), "first" (the still picture),
+ * "club-world" (the world, or the page of still pictures, is there), "veil-early" (the design's code never came: the plain page). The class "open" on #veil: the reader is in.
  */
 import { load, pick } from '../loading/index.mjs';
-import { NIGHT, PAPER } from '../loading/stage.mjs';
+import { GROUND } from '../loading/stage.mjs';
 
 const MIN = 1000; // shorter and the animation is only a flash
 const MAX = 1400; // with its ending (700 ms at most) it has had about 2 seconds
@@ -23,8 +23,11 @@ const veil = document.getElementById('veil'), html = document.documentElement;
 const cfg = JSON.parse(veil.dataset.start);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-html.classList.add('first', ...(reduced ? cfg.calm : cfg.classes));
-window.clubPlain = () => html.classList.remove('first', ...cfg.classes, ...cfg.calm);
+html.classList.add('first', 'veiled', ...(reduced ? cfg.calm : cfg.classes));
+window.clubPlain = () => html.classList.remove('first', 'veiled', ...cfg.classes, ...cfg.calm);
+/* The bars of a phone's browser take the loading screen's colour as long as it is there. */
+const theme = document.querySelector('meta[name="theme-color"]'), own = theme?.content;
+theme?.setAttribute('content', GROUND);
 
 let go;
 window.clubOpen = new Promise((ok) => { go = ok; });
@@ -36,13 +39,13 @@ const gone = () => {
   try { animation?.destroy(); } catch (e) { console.error(e); }
   animation = null;
   veil.remove();
+  html.classList.remove('veiled');
+  if (own) theme.content = own;
 };
-/* Until the animation's file is there, its ground colour alone: the page does not show and then vanish again. */
-veil.style.background = cfg.light ? PAPER : NIGHT;
+/* Until the animation's file is there, the screen is its ground colour alone (veil.mjs): the page does not show and then vanish again. */
 load(pick()).then((m) => {
   if (opened) return;
-  animation = m.mount(veil, { light: cfg.light, reduced });
-  veil.style.background = ''; // its ending uncovers the page
+  animation = m.mount(veil, { reduced });
 }).catch((e) => { console.error(e); open(); });
 
 /* Only the time counts in which the page is seen. */

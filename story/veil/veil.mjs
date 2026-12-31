@@ -10,6 +10,8 @@
 //   classes   the classes the design's code sets on <html> when it starts, set at once so that nothing moves when it does
 //   calm      the same for somebody who asked for less movement
 //   css       the first view; $long is how much longer the story's scenes are on this device (story/shared/length.ts)
+import { GROUND } from '../loading/stage.mjs';
+
 export const VEIL = {
   'hosts-table': {
     say: 'Laying the table for two',
@@ -30,7 +32,6 @@ html.stage .world canvas{transition:opacity .6s}`,
   },
   'day-things': {
     say: 'Warming up the radio',
-    light: true,
     still: ['story/day-things/stills/wide-hero.webp', 'story/day-things/stills/tall-hero.webp'],
     tall: '(max-aspect-ratio: 4/5)',
     ready: 'html.on,html.flat',
@@ -78,7 +79,9 @@ html.first.live body::before,html.first.flat body::before{opacity:0;visibility:h
 };
 
 const css = (o, v) => `#veil{position:fixed;inset:0;z-index:2147483000;overflow:hidden;contain:strict;touch-action:none;overscroll-behavior:contain}
+#veil:empty{background:${GROUND}}
 #veil.open{pointer-events:none}
+html.veiled,html.veiled body{background-color:${GROUND}!important}
 html.veil-early:not(.stage,.flat,.live,.ready) main{padding:88px 6vw;max-width:46rem}
 html.first{--club-long:${v.longer}}@media (pointer:coarse) and (hover:none){html.first{--club-long:1}}
 ${o.css(v)}`.replace(/\n/g, '');
@@ -91,7 +94,7 @@ const attribute = (value) => JSON.stringify(value).replaceAll('&', '&amp;').repl
  */
 export const veil = (id, v) => {
   const o = VEIL[id];
-  const start = { light: Boolean(o.light), ready: o.ready, classes: o.classes, calm: o.calm, still: [v.wide, v.tall], tall: o.tall, plain: v.plain };
+  const start = { ready: o.ready, classes: o.classes, calm: o.calm, still: [v.wide, v.tall], tall: o.tall, plain: v.plain };
   return {
     css: css(o, v),
     html: `<div id="veil" aria-hidden="true" data-say="${o.say}" data-start='${attribute(start)}'></div><noscript><style>#veil{display:none}</style></noscript><script>${v.script}</script>`,
