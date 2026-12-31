@@ -1491,9 +1491,11 @@ export default function PrivacyPolicy() {
                     <dt>Waitlist email address</dt>
                     <dd>
                       Until we have told you The Club is open, and at the longest
-                      12 months. Removed sooner when you ask. If you take it off
-                      the list yourself, a scrambled code made from it is kept
-                      until the day after that email, at the longest 12 months (
+                      12 months. Removed sooner when you ask. If we had sent it
+                      our first email, or tried to, before it left the list, a
+                      scrambled code made from it is kept until the day after we
+                      send the email that The Club is open, at the longest 12
+                      months after it left (
                       <a href="#waitlist">§16</a>).
                     </dd>
                   </div>
@@ -1900,8 +1902,10 @@ export default function PrivacyPolicy() {
                   <p>
                     If you join the waitlist on this website, we keep the email
                     address you type, the date, which wording of the sentence
-                    under the field you saw, and whether our confirmation email
-                    was sent. We keep nothing else about you with it. We may use
+                    under the field you saw, whether our confirmation email was
+                    sent, a random name for the link that takes you off the
+                    list, and a scrambled code made from the address (a keyed
+                    hash). We keep nothing else about you with it. We may use
                     the address because you consent, by pressing “Join the
                     waitlist”. The waitlist is for people 18 or over.
                   </p>
@@ -1943,12 +1947,16 @@ export default function PrivacyPolicy() {
                     <div>
                       <dt>What stays after you leave</dt>
                       <dd>
-                        Only a scrambled code made from your address (a keyed
-                        hash), so that nobody can have us email it again. The
-                        code is deleted the day after we send the email that The
-                        Club is open, and at the longest after 12 months. If you
-                        join again yourself, you are back on the list, without a
-                        second confirmation email.
+                        If we had sent you the first email, or tried to: the
+                        scrambled code, the random name and the date you left,
+                        without your address, so that you are not sent that email
+                        again. They are deleted the day after we send the email
+                        that The Club is open, and at the longest 12 months after
+                        you left. While we keep them, if your address is typed
+                        into the form again, by you or by anyone else, it goes
+                        back on the list. It gets no second confirmation email,
+                        but it does get the email that The Club is open. The link
+                        in the first email takes it off again.
                       </dd>
                     </div>
                   </dl>
