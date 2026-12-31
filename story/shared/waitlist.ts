@@ -6,7 +6,8 @@
  *
  *   if (!(await take(form, address))) return;    // the thank-you, the lamp and the sound come only after this line
  *
- * true means that the server has said yes. Otherwise the reason already stands in the form's .err line.
+ * true means that the server has said yes. Otherwise the reason already stands in the form's .err line. While it waits,
+ * the button shows it (busy.ts), and after three seconds the line says what is taking long.
  *
  *   form.waitlist[data-state]    idle | waiting | joined | wrong | check | box | limited | unreachable | unsure
  *   .waitlist-check              empty, and no height, unless Cloudflare asks the person to tick a box
@@ -15,19 +16,22 @@
  * how lib/measure knows that somebody has joined.
  *
  * data-sitekey and data-endpoint are written into the form by the server (lib/story.ts). Without a site key the page
- * has no field, and take() refuses. Cloudflare's check is loaded only when the field is first used, so until then the
- * page calls nobody. The address lives in the field and in one request body: never in the URL, in browser storage, in
+ * has no field, and take() refuses. Cloudflare's check takes a few seconds, so it starts when the form comes near the
+ * screen, or when the field is used, and runs while the person reads and types. Until then the page calls nobody. The address lives in the field and in one request body: never in the URL, in browser storage, in
  * analytics (ph-no-capture) or in a log.
  */
 
-/* The version of the sentence under the field: a key of WAITLIST_SENTENCES in the app repository's
-   backend/shared/waitlist.ts. A new sentence (scripts/story-edits.mjs) needs a new version there, deployed first. */
-const WORDING = "2026-12-28";
+import { mountBusy, type Busy } from "./busy";
+import { SENTENCE } from "./sentence.mjs";
 
 const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const CHECK_TIMEOUT_MS = 30_000;
 const TICK_TIMEOUT_MS = 120_000;
 const SEND_TIMEOUT_MS = 20_000;
+/* Cloudflare's pass counts for five minutes: an older one is not sent, a new one is fetched first. */
+const PASS_MS = 280_000;
+/* After this long the line under the button says what we are still waiting for. */
+const SLOW_MS = 3_000;
 /* The same shape the server accepts. */
 const EMAIL =
   /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/;
@@ -44,6 +48,11 @@ const MESSAGES: Record<State, string> = {
   limited: "Too many tries from your network. Wait a minute, then try again.",
   unreachable: "We can’t reach the waitlist right now, so you have not been added. Please try again later.",
   unsure: "We could not confirm that it reached us. Try again: joining twice adds you only once.",
+};
+
+const SLOW = {
+  check: "Still checking that you’re a person. This is taking longer than usual…",
+  send: "Still adding you to the list. This is taking longer than usual…",
 };
 
 type Turnstile = {
@@ -73,6 +82,12 @@ function open(form: HTMLFormElement) {
   let widgetId: string | null = null;
   let loading = false;
   let token = "";
+  let passedAt = 0;
+  /* The check has said that it failed: the next press asks for a new one. */
+  let broken = false;
+  let shown: Busy | null = null;
+  let phase: keyof typeof SLOW = "check";
+  let slow = false;
   let waiting: ((check: Check) => void) | null = null;
   let timer = 0;
   let busy = false;
@@ -82,7 +97,13 @@ function open(form: HTMLFormElement) {
   const setState = (next: State) => {
     state = next;
     form.dataset.state = next;
-    line.textContent = MESSAGES[next];
+    line.textContent = next === "waiting" && slow ? SLOW[phase] : MESSAGES[next];
+    /* The button works while we do. When the person has a box to tick, it waits for them. */
+    if (next === "waiting") shown ??= mountBusy(button);
+    else if (next !== "joined") {
+      shown?.stop();
+      shown = null;
+    }
     const inFlight = next === "waiting" || next === "box";
     input.readOnly = inFlight;
     input.setAttribute("aria-invalid", String(next === "wrong"));
@@ -114,18 +135,22 @@ function open(form: HTMLFormElement) {
         sitekey: siteKey,
         action: "waitlist",
         theme: "dark",
-        size: box.clientWidth < 300 ? "compact" : "flexible",
+        size: box.clientWidth > 0 && box.clientWidth < 300 ? "compact" : "flexible",
         appearance: "interaction-only",
         "response-field": false,
         callback: (value: string) => {
           token = value;
+          passedAt = Date.now();
+          broken = false;
           settle({ token: value });
         },
+        /* The check renews itself after this, without a word to anybody. */
         "expired-callback": () => {
           token = "";
         },
         "error-callback": () => {
           token = "";
+          broken = true;
           /* The box is gone with the error: the next press must not wait for a tick that cannot come. */
           interactive = false;
           settle({ failed: "check" });
@@ -165,10 +190,12 @@ function open(form: HTMLFormElement) {
 
   const getToken = () =>
     new Promise<Check>((resolve) => {
-      if (token) {
+      if (token && Date.now() - passedAt < PASS_MS) {
         resolve({ token });
         return;
       }
+      /* Too old, or failed while nobody was waiting. */
+      if (token || broken) resetCheck();
       waiting = resolve;
       if (interactive) {
         waitForTick();
@@ -181,6 +208,7 @@ function open(form: HTMLFormElement) {
   /* A token works once. */
   const resetCheck = () => {
     token = "";
+    broken = false;
     interactive = false;
     if (widgetId !== null) turnstile()?.reset(widgetId);
   };
@@ -201,7 +229,7 @@ function open(form: HTMLFormElement) {
   async function join(value: string): Promise<boolean> {
     if (busy) {
       /* Pressed again meanwhile: the story has cleared the line, so it says again what we wait for. */
-      line.textContent = MESSAGES[state];
+      line.textContent = state === "waiting" && slow ? SLOW[phase] : MESSAGES[state];
       return false;
     }
     const address = value.trim().toLowerCase();
@@ -210,15 +238,23 @@ function open(form: HTMLFormElement) {
       return false;
     }
     busy = true;
+    phase = "check";
+    slow = false;
     setState("waiting");
+    const late = window.setTimeout(() => {
+      slow = true;
+      if (state === "waiting") line.textContent = SLOW[phase];
+    }, SLOW_MS);
 
     const check = await getToken();
     if ("failed" in check) {
+      window.clearTimeout(late);
       resetCheck();
       setState(check.failed);
       busy = false;
       return false;
     }
+    phase = "send";
     setState("waiting");
 
     let joined = false;
@@ -228,7 +264,7 @@ function open(form: HTMLFormElement) {
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: address, wording: WORDING, turnstileToken: check.token }),
+        body: JSON.stringify({ email: address, wording: SENTENCE.version, turnstileToken: check.token }),
         credentials: "omit",
         referrerPolicy: "origin",
         signal: abort.signal,
@@ -255,12 +291,32 @@ function open(form: HTMLFormElement) {
       setState("unsure");
     } finally {
       window.clearTimeout(stop);
+      window.clearTimeout(late);
       if (joined) removeCheck();
       else resetCheck();
-      busy = false;
     }
+    if (joined && shown) {
+      const done = shown;
+      shown = null;
+      await done.joined();
+      /* Taken out after the story has swapped the form for its thank-you, so the old words never show again. */
+      window.setTimeout(done.stop, 0);
+    }
+    busy = false;
     return joined;
   }
+
+  /* "Near" is within one screen, and counts only once the reader has moved: before the story is built the end of the
+     page is not yet far down. */
+  const comeNear = () => {
+    if (window.scrollY <= 0) return;
+    const at = form.getBoundingClientRect();
+    if (!at.height || at.top > window.innerHeight * 2 || at.bottom < -window.innerHeight) return;
+    window.removeEventListener("scroll", comeNear);
+    startCheck();
+  };
+  window.addEventListener("scroll", comeNear, { passive: true });
+  comeNear();
 
   input.addEventListener("focus", startCheck);
   input.addEventListener("input", () => {

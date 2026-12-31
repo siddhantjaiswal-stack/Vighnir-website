@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STORIES } from './story-edits.mjs';
 import { NAMES as SCREENS } from '../story/loading/index.mjs';
+import { SENTENCE } from '../story/shared/sentence.mjs';
 
 export const LOADER = {
   '.webp': 'file', '.jpg': 'file', '.png': 'file', '.avif': 'file', '.woff2': 'file', '.m4a': 'file', '.bin': 'file',
@@ -28,7 +29,8 @@ const FRAME = `
 html{overflow-anchor:none}
 .waitlist-check:not(:empty){margin:.6em 0}
 .waitlist[data-state=waiting] .err,.waitlist[data-state=box] .err{color:inherit}
-.waitlist [aria-disabled=true]{cursor:default;opacity:.62}
+.waitlist [aria-disabled=true]{cursor:default}
+.waitlist[data-state=box] [aria-disabled=true]{opacity:.62}
 .waitlist :is(noscript,.noscript) p{margin-top:.6em}
 .no-waitlist :is(label,.field,.row,.err,noscript,[id=mail-note],[id=note],[id=small]){display:none!important}
 .bar .brand,.bar .btn-bar{white-space:nowrap}
@@ -151,7 +153,8 @@ async function design(id, ask, boot) {
   const [wide, tall] = VEIL[id].still.map((f) => url(built(f)));
   const curtain = veil(id, { wide, tall, ...lengths(id), plain: BAR + (STORIES[id].plain ?? ''), script: boot });
   const page = (waitlist) => {
-    const text = source.replace(/<!--IF WAITLIST-->([\s\S]*?)<!--ELSE-->([\s\S]*?)<!--END-->/g, (_, a, b) => (waitlist ? a : b));
+    if (source.split('<!--SENTENCE-->').length !== 2) say(`${dir}/index.html needs <!--SENTENCE--> once, under the field`);
+    const text = source.replace('<!--SENTENCE-->', () => SENTENCE.words).replace(/<!--IF WAITLIST-->([\s\S]*?)<!--ELSE-->([\s\S]*?)<!--END-->/g, (_, a, b) => (waitlist ? a : b));
     const body = only(text, /<body>([\s\S]*?)<\/body>/g, '<body>').replace('<!--SCRIPT-->', '').replace(/<!--[\s\S]*?-->/g, '').trim();
     check(body, waitlist);
     /* <!--ASK-->: lib/story.ts puts the cookie question there when there is something to measure. */
