@@ -51,10 +51,10 @@ export const FEATURES: readonly Feature[] = [
   {
     id: "home",
     name: "Home and posts",
-    lead: "Your Club’s posts, newer ones usually higher, with close friends kept near the top.",
+    lead: "Posts and Minis, your Club’s new ones first, with close friends’ posts kept near the top.",
     points: [
       "Post photos with captions, choose who sees each post, save drafts and share links.",
-      "Comment, like and save. A few posts from outside your Club are clearly marked “Suggested”.",
+      "Comment, like and save. Posts and Minis from outside your Club are clearly marked “Suggested”.",
       "There is no boost button and nobody on our team can push a post. “Why am I seeing this” explains every suggestion.",
       "Switch the personalised feed on or off, or reset it, in settings.",
     ],

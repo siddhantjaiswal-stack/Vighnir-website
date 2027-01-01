@@ -9,9 +9,9 @@ import Link from "next/link";
  * sentence) and the reach-appeal window of 24 hours to 30 days with a 7-day
  * answer (REACH_APPEAL_* in the app).
  */
-const UPDATED_ISO = "2026-12-28";
-const UPDATED = "28 December 2026";
-const VERSION = "2";
+const UPDATED_ISO = "2027-01-01";
+const UPDATED = "1 January 2027";
+const VERSION = "3";
 
 /** The site's --faint token is 2.58 : 1 on the page ground: too low for the
  *  date a reader relies on. This page lifts only its eyebrow and meta line to
@@ -21,7 +21,7 @@ const readable = { color: "var(--dim)" } as const;
 export const metadata: Metadata = {
   title: "How ranking works",
   description:
-    "What decides which posts you see in Home on The Club, a Vighnir product: what the feed uses, what it never looks at, what can lower a post, and what you can do about it.",
+    "What decides which posts and Minis you see in Home on The Club, a Vighnir product: what the feed uses, what it never looks at, what can lower a post, and what you can do about it.",
   alternates: { canonical: "/how-ranking-works" },
 };
 
@@ -43,9 +43,9 @@ export default function HowRankingWorks() {
           </p>
           <h1>How ranking works</h1>
           <p className="lede">
-            What decides which posts you see in Home, what it never looks at,
-            and what you can do about it. Written to match what the app does
-            today.
+            What decides which posts and Minis you see in Home, what it never
+            looks at, and what you can do about it. Written to match what the
+            app does today.
           </p>
           <div className="legal-meta mono" style={readable}>
             <span>
@@ -72,28 +72,48 @@ export default function HowRankingWorks() {
             <section id="shows">
               <h2>What Home shows you</h2>
               <p>
-                Home is a feed of posts. Most of it comes from{" "}
-                <strong>people you club</strong>. Newer posts usually come higher,
-                but the order also depends on who and what you engage with. With
-                Personalised feed off, club posts come newest first.
-                Your <strong>close friends’</strong> posts stay near the top.
+                Home shows posts and Minis, in turn while there are both. New
+                posts and Minis of <strong>people you club</strong> come first.
+                Then comes what you are likely to enjoy, and what is popular and
+                new. Newer posts usually come higher, but the order also depends
+                on who and what you engage with. Your{" "}
+                <strong>close friends’</strong> posts stay near the top.
               </p>
               <p>
-                Now and then Home also shows a post from someone you don’t club
-                yet. Every one of those is labelled <strong>Suggested</strong>,
-                so you always know which posts are from your club and which are
-                not. Each visit includes only a few of them.
+                Home also shows posts and Minis from people you don’t club yet,
+                each labelled <strong>Suggested</strong>. When your club has
+                little new, there are more of them. The same person does not
+                appear twice in a row while somebody else is left.
+              </p>
+              <p>
+                Opening somebody from Search brings more of theirs to Home, and
+                sometimes of similar creators, for about a week: at most one post
+                and one Mini on a page. Liking theirs, or watching one of their
+                Minis to the end, starts the week again.
+              </p>
+              <p>
+                With Personalised feed off, Home is newest first: posts and Minis
+                of the people you club and, when their Minis run out, the newest
+                public Minis.
+              </p>
+              <p>
+                All of this is about the new Home. If your app has not updated
+                yet, your Home stays as it was until it does.
               </p>
             </section>
 
             <section id="uses">
               <h2>What it uses</h2>
-              <p>To choose and order the posts in Home, the feed uses:</p>
+              <p>To choose and order the posts and Minis in Home, the feed uses:</p>
               <ul>
                 <li>
                   <strong>What you do in The Club:</strong> the posts you like,
                   comment on and save, the posts and profiles you open, the posts
                   you hide, and how long a post stays on your screen.
+                </li>
+                <li>
+                  <strong>What you do in Minis:</strong> what you watch, for how
+                  long, and what you like, comment on, save, share or hide there.
                 </li>
                 <li>
                   <strong>Who you club</strong>, and who you have added to Close
@@ -107,10 +127,18 @@ export default function HowRankingWorks() {
                   <strong>How recent a post is</strong>, and how many people are
                   liking and commenting on it.
                 </li>
+                <li>
+                  <strong>Who you look up in Search.</strong> Removing somebody
+                  from your recent searches ends what that search brings.
+                </li>
+                <li>
+                  <strong>For Minis, also</strong> the language of a Mini, your
+                  city, and whether you have a chat with the person who made it.
+                </li>
               </ul>
               <p>
-                It does <strong>not</strong> use your phone number or your messages.
-                If you have synced your contacts, posts from people in them can rank
+                It does <strong>not</strong> use your phone number, and it never
+                reads your messages. If you have synced your contacts, posts from people in them can rank
                 higher. There is no boost button, and nobody on our team can
                 push a post further for you or for anyone else.
               </p>
@@ -145,8 +173,9 @@ export default function HowRankingWorks() {
                 </li>
                 <li>
                   <strong>Stop showing me this.</strong> On a Suggested post,{" "}
-                  <em>…</em> offers this instead of Hide. It does the same, and
-                  you’ll see fewer posts like it.
+                  <em>…</em> offers this instead of Hide. It does the same, you’ll
+                  see fewer posts like it, and that creator’s posts and Minis stay
+                  out of what Home suggests to you for about a week.
                 </li>
                 <li>
                   <strong>Why am I seeing this.</strong> Tap <em>…</em> on any
