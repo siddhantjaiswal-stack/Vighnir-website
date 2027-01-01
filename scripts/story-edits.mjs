@@ -26,9 +26,10 @@ const OPENS = 'The Club isn’t open yet. It opens soon, on iPhone and Android.'
  * form: the story's own form code. The two replacements make it ask the real waitlist before it says thank you.
  * skip: the line that moves the focus into the address field when somebody follows a link to the end. There may be no field
  *   (story/shared/arrive.ts). The two hosts stories leave these links to the browser, which does it right by itself.
- * rests: [file, [what stands there, what we put], …]: where the story tells the page its resting places
- *   (story/shared/rests.ts), and where it makes its scenes longer on a computer (story/shared/length.ts). Applied after
- *   "changes".
+ * scroll: [file, [what stands there, what we put], …]: how the story goes with the scroll. It tells the page where its
+ *   scenes lie, so that the reader's place can be kept (story/shared/place.ts); it makes its scenes longer on a computer
+ *   (story/shared/length.ts); and on a phone it follows more softly and never stands quite still (story/shared/follow.ts).
+ *   Applied after "changes".
  * without: sentences that ask for an address, and what stands there while there is no form. A third text, if there is one,
  *   stands there with the form, instead of the design's own.
  * phone: styles for a phone alone (story/shared/length.ts): empty stretches that make its way long.
@@ -75,17 +76,22 @@ export const STORIES = {
       ['style.css',
         ['.scene { position: relative; min-height: calc(var(--h, 100) * 1vh); }', '.scene { position: relative; min-height: calc(var(--h, 100) * var(--long, 1) * 1vh); } .scene-answers, .scene-end, .flat .scene, .nogl .scene { --long: 1; }'],
         ['.scene { min-height: calc(var(--t, 100) * 1vh); }', '.scene { min-height: calc(var(--t, 100) * var(--long, 1) * 1vh); }']]],
-    rests: [
+    scroll: [
       ['main.js',
-        ['async function start() {', 'rests(() => words.places(AT.street));\nasync function start() {'],
+        ['async function start() {', "keepPlace(() => [...document.querySelectorAll('.scene')].slice(1, 11).map((e) => e.offsetTop));\nconst far = leaps(), sway = sways([0.8, 1.85, 2.98, 3.48, 4, 4.41, 4.98, 5.98, 6.97, 7.98, 8.98, 9.87], 10.56);\nasync function start() {"],
+        ['const far = Math.abs(goal - p) > 1.1 && !cut && !reduced; if (far) cut = now;', 'if (far(Math.abs(goal - p) > 1.1) && !cut && !reduced) cut = now;'],
+        ['(1 - Math.exp(-dt * 9))', 'follow(1 - Math.exp(-dt * 9), dt * 1000)'],
+        ['(isTall ? high : wide)(p, cam); pic.camera.position', '(isTall ? high : wide)(p, cam); swing(cam.pos, cam.at, sway(p)); pic.camera.position'],
         ["window.clubFlat = () => { if (!world3d) {", "const long = () => document.querySelector('main').style.setProperty('--long', stretch()); long(); onDevice(() => { long(); words.measure(); });\nwindow.clubFlat = () => { if (!world3d) {"],
         /* The sound goes by the story, not by the pixels. */
         ["high: [...document.querySelectorAll('.scene')].map((e) => e.offsetHeight / innerHeight)", "high: [...document.querySelectorAll('.scene')].map((e, i) => e.offsetHeight / innerHeight / (i < 10 ? stretch() : 1))"]],
       ['src/show.js',
         /* "Back" after the button to the form goes to where one was, as in the other designs. */
         ["scrollTo(0, tops[11] ?? 1e9);", "if (location.hash !== '#join') history.pushState(null, '', '#join'); scrollTo(0, tops[11] ?? 1e9);"],
-        ["import { pace } from './pace.js';", "import { pace, unpace } from './pace.js';"],
-        ['anchors() {', 'places(list) { const tops = scenes.map((s) => s.offsetTop); return { at: list.map((p) => { const u = unpace(p), i = Math.floor(u); return tops[i] + (u - i) * (tops[i + 1] - tops[i]); }), free: tops[10] }; },\n    anchors() {']],
+        /* The words rise a little through their scene. Where they stand is measured in their place. */
+        ['measure() { tops', "measure() { blocks.forEach((b, i) => { if (b && ups[i]) { b.style.translate = ''; ups[i] = 0; } }); tops"],
+        ['let boxes = [], heads = [],', 'const ups = blocks.map(() => 0); let boxes = [], heads = [],'],
+        ['if (v !== shown[i]) { shown[i] = v;', "const up = v && i < 11 && !reduced ? rise(p, t, c) : ups[i]; if (up !== ups[i]) { ups[i] = up; b.style.translate = up ? `0 ${up}px` : ''; } if (v !== shown[i]) { shown[i] = v;"]],
     ],
     without: [
       ['There’s no date yet: leave your email and we’ll write when it opens.', 'There’s no date yet.'],
@@ -114,11 +120,16 @@ export const STORIES = {
       /* The answers and the form are hidden by the stage; without it they have to be seen again. */
       ['story/run.js', ['dead = true; snd.flat(); flat(); };', "dead = true; snd.flat(); flat(); for (const e of [stage.answers, stage.form]) e.style.opacity = ''; }; window.clubFlat = () => { if (!root.classList.contains('ready')) give(); return true; };"]],
     ],
-    rests: [
+    scroll: [
       ['story/run.js',
-        ["document.querySelector('.foot').style.visibility = 'hidden';", "document.querySelector('.foot').style.visibility = 'hidden';\n  if (!stills && !look) rests(() => ({ at: AT.table.map(([k, o]) => stage.y(S[k] + o)), free: stage.secs.answers.offsetTop }));"],
+        ["document.querySelector('.foot').style.visibility = 'hidden';", "document.querySelector('.foot').style.visibility = 'hidden';\n  if (!stills && !look) keepPlace(() => [stage.secs.answers.offsetTop]);\n  const far = leaps(), sway = sways([S.letter - 0.08, S.host, S.host + 0.56, S.ask, S.nine + 0.37, S.pune + 0.05, S.others, S.floor, S.shirt, S.mini, S.club, S.answers - 0.15], S.answers);"],
+        ["if (Math.abs(target - P) > 2.2)", "if (far(Math.abs(target - P) > 2.2))"],
+        ["(1 - Math.pow(0.81, dt / 16.7))", "follow(1 - Math.pow(0.81, dt / 16.7), dt)"],
+        ["play.cam = play.at(P, stage.w / stage.h); grade(", "play.cam = play.at(P, stage.w / stage.h); round(play.cam, sway(P)); grade("],
+        ["export function start() {", "/** the camera goes round what it looks at, at most three metres away (story/shared/follow.ts) */\nfunction round(c, sway) { if (!sway) return; const f = Math.min(3, c.focus), a = ROUND * sway; c.pos.add(new THREE.Vector3(Math.sin(a) * f, 0, (Math.cos(a) - 1) * f).applyQuaternion(c.quat)); c.quat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(Math.sin(a) * f, c.focus + (Math.cos(a) - 1) * f))); }\n\nexport function start() {"],
+        ["if (v === o.v) continue; o.v = v;", "const up = v ? rise(P, o.a, o.b) : o.up; if (up !== o.up) { o.up = up; o.e.style.translate = up ? `0 ${up}px` : ''; } if (v === o.v) continue; o.v = v;"],
         ["scrollTo(0, Math.max(0, ((Math.max(0, o.a) + o.b) / 2) * this.u))", "scrollTo(0, this.y(Math.max(0, (Math.max(0, o.a) + o.b) / 2)))"],
-        ["this.u = innerHeight;", "this.u = innerHeight; this.long = stretch();"],
+        ["this.u = innerHeight;", "this.u = windowHeight(); this.long = stretch();"],
         ["style.height = `${LEN[k] * this.u}px`", "style.height = `${LEN[k] * this.u * this.long}px`"],
         ["this.end = (this.secs.end.getBoundingClientRect().top + scrollY) / this.u;", "this.end = this.at(this.secs.end.getBoundingClientRect().top + scrollY);"],
         ["  /** cuts the words in and out, like titles */", "  /** where the scroll is, in screens of the play; and back. A screen of the scenes is \"long\" screens of scrolling, one of the questions and the form is one */\n  at(y) { const far = S.answers * this.u * this.long; return y <= far ? y / (this.u * this.long) : S.answers + (y - far) / this.u; }\n  y(P) { return P <= S.answers ? P * this.u * this.long : (S.answers * this.long + P - S.answers) * this.u; }\n  /** cuts the words in and out, like titles */"],
@@ -153,18 +164,26 @@ export const STORIES = {
         ['await story(world,', 'if (window.clubLate) return; await story(world,']],
       ['story/story.js', ["await world.ready(); lap('pictures loaded');", "await world.ready(); lap('pictures loaded'); if (window.clubLate) return;"]],
     ],
-    rests: [
+    scroll: [
       ['story/story.js',
-        ["await world.ready(); lap('pictures loaded');", "if (!still) rests(() => ({ at: AT.things.map((t) => along(PACE, t) * u), free: m.ansIn }));\n  await world.ready(); lap('pictures loaded');"],
+        ["await world.ready(); lap('pictures loaded');", "if (!still) keepPlace(() => [m.end, m.ansIn]);\n  const far = leaps(), sway = sways([.52, 1.97, 2.66, 3.43, 4.12, 4.69, 6.17, 7.51, 8.5, 9.39, 10.28], 11.26);\n  await world.ready(); lap('pictures loaded');"],
         ["let vh = innerHeight, vw = innerWidth, ratio = 1, m = {};", "let vh = innerHeight, vw = innerWidth, ratio = 1, m = {}, u = vh; /* u: the pixels of scrolling for one screen of the scenes */"],
-        ["vh = innerHeight; vw = innerWidth; track.style.height = `${Math.round((LONG + 1) * vh)}px`;", "vh = innerHeight; vw = innerWidth; u = vh * stretch(); track.style.height = `${Math.round(LONG * u + vh)}px`;"],
+        ["Math.abs(innerHeight - vh) > 120", "Math.abs(windowHeight() - vh) > 120"],
+        ["vh = innerHeight; vw = innerWidth; track.style.height = `${Math.round((LONG + 1) * vh)}px`;", "vh = windowHeight(); vw = innerWidth; u = vh * stretch(); track.style.height = `${Math.round(LONG * u + vh)}px`;"],
         ["m = { end: LONG * vh,", "m = { end: LONG * u,"],
         ["return toTime(y / vh);", "return toTime(y / u);"],
         ["addEventListener('load', measure); setTimeout(measure, 300);", "addEventListener('load', measure); setTimeout(measure, 300); onDevice(() => { if (root.classList.contains('live')) measure(); });"],
+        ["Math.abs(goal - t) > 3 ?", "far(Math.abs(goal - t) > 3) ?"],
+        ["(1 - Math.exp(-dt * 11))", "follow(1 - Math.exp(-dt * 11), dt * 1000)"],
+        ["world.draw(t, now);", "world.st.sway = sway(t); world.draw(t, now);"],
+        ["lift = m.end - y; // the last words leave upwards, with the page", "lift = m.end - y; /* the last words leave upwards, with the page */ if (show) lift += rise(t, slide ? lerp(a, b, IN) : a, slideOut ? lerp(c, d, OUT) : c);"],
+        /* The heading's offsetTop counts from the top of the page: the link went to the very end. */
+        ["scrollTo(0, m.ansIn + ans.querySelector('h2').offsetTop - 112);", "scrollTo(0, scrollY + ans.querySelector('h2').getBoundingClientRect().top - 112);"],
         ["bar.classList.toggle('first', scrollY < vh * .35);", "bar.classList.toggle('first', scrollY < u * .35);"],
         ["if (scrollY > vh * .4) scrollTo(0, 0);", "if (scrollY > u * .4) scrollTo(0, 0);"],
         /* "Back" after the button to the form goes to where one was, as in the other designs. */
         ["scrollTo(0, m.joinTop + 2); history.replaceState(null, '', '#join');", "if (location.hash !== '#join') history.pushState(null, '', '#join'); scrollTo(0, m.joinTop + 2);"]],
+      ['world.js', ["    aim(cam, pos, at, fov, sx, sy);", "    if (st.sway) { const p = swing({ x: pos[0], z: pos[2] }, { x: at[0], z: at[2] }, st.sway); pos = [p.x, pos[1], p.z]; }\n    aim(cam, pos, at, fov, sx, sy);"]],
     ],
     without: [
       ['Not open yet: join the waitlist.', 'Not open yet.'],
@@ -178,7 +197,7 @@ export const STORIES = {
     opening: [
       ["main.js",
         ["const st = new Stage(r, { small, pics });", "await window.clubOpen; /* the world is built once the page is open */ const st = new Stage(r, { small, pics });"],
-        ["measure(); words(timeAt(scrollY)); if (!calm) rests(", "measure(); words(timeAt(scrollY)); root.classList.add('words-up'); const early = () => words(timeAt(scrollY)); addEventListener('scroll', early, { passive: true }); /* the words follow the reader before the world stands */ if (!calm) rests("],
+        ["measure(); words(timeAt(scrollY)); if (!calm) keepPlace(", "measure(); words(timeAt(scrollY)); root.classList.add('words-up'); const early = () => words(timeAt(scrollY)); addEventListener('scroll', early, { passive: true }); /* the words follow the reader before the world stands */ if (!calm) keepPlace("],
         ["words(t); draw(performance.now());", "removeEventListener('scroll', early); words(t); draw(performance.now());"]],
     ],
     scenes: ['hello', 'room-9', 'host', 'ask', 'session', 'online', 'others', 'shirt', 'mini', 'club', 'floor', 'answers', 'end'],
@@ -212,9 +231,15 @@ export const STORIES = {
       /* On a small phone "One window is still dark." stopped under the fade of the bar. */
       ['style.css', ['#waitlist { padding-top: 66px; }', '#waitlist { padding-top: 88px; }']],
     ],
-    rests: [
+    scroll: [
       ['main.js',
-        ['measure(); words(timeAt(scrollY)); ', "measure(); words(timeAt(scrollY)); if (!calm) rests(() => { const far = track.offsetHeight - $('#stage').offsetHeight, line = PACE.map(([t], i) => [t, SUM[i] / LONG]); return { at: stops.map((t) => along(line, t) * far), free: $('#answers').getBoundingClientRect().top + scrollY }; }); "],
+        ['measure(); words(timeAt(scrollY)); ', "measure(); words(timeAt(scrollY)); if (!calm) keepPlace(() => [track.offsetHeight - $('#stage').offsetHeight, $('#answers').getBoundingClientRect().top + scrollY]); "],
+        ["const end = waitlist(", "const far = leaps(), sway = sways([0.84, 2.5, 4.22, 5.72, 7.1, 8.2, 10.2, 11.9, 13.2, 14.6], END);\nconst end = waitlist("],
+        ["Math.abs(w - t) > 2.4 ? w", "far(Math.abs(w - t) > 2.4) ? w"],
+        ["(1 - Math.exp(-dt / 85))", "follow(1 - Math.exp(-dt / 85), dt)"],
+        /* The head moves with the mouse already: a centimetre at 1. Without a mouse the scroll moves it, about four. */
+        ["* (1 - Math.exp(-dt / 260)); words(t);", "* (1 - Math.exp(-dt / 260)); if (goesAlong()) st.d.sway[0] = 4.5 * sway(t); words(t);"],
+        ["if (b.on !== on) {", "const up = on && b.e.matches('.s') ? rise(t, ...b.i) : b.up; if (up !== b.up) { b.up = up; b.e.style.transform = up ? `translateY(${up}px)` : ''; } if (b.on !== on) {"],
         ["track.style.height = `calc(${(LONG * UNIT * 100).toFixed(1)}vh + 100vh)`;", "const size = () => { track.style.height = `calc(${(LONG * UNIT * stretch() * 100).toFixed(1)}vh + 100vh)`; }; size(); onDevice(() => { size(); measure(); });"]],
     ],
     without: [
@@ -224,9 +249,9 @@ export const STORIES = {
   },
 };
 
-/** What a file of "rests" takes from story/shared/: [file, the names of it the code uses]. */
-export const restImports = (code) => [['rests.ts', ['rests', 'AT', 'along']], ['length.ts', ['stretch', 'onDevice']]]
-  .map(([file, names]) => [file, names.filter((n) => new RegExp(`\\b${n}\\b[(.]`).test(code)).join(', ')])
+/** What a file of "scroll" takes from story/shared/: [file, the names of it the code uses]. */
+export const scrollImports = (code) => [['place.ts', ['keepPlace']], ['follow.ts', ['follow', 'leaps', 'sways', 'swing', 'rise', 'ROUND', 'goesAlong']], ['length.ts', ['stretch', 'onDevice', 'windowHeight']]]
+  .map(([file, names]) => [file, names.filter((n) => new RegExp(`(?<![.\\w])${n}(?:\\(|\\b \\*)`).test(code)).join(', ')])
   .filter(([, names]) => names);
 
 /** Replaces what is there exactly `times` times (or at least once), or stops. */

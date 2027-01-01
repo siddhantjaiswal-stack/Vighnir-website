@@ -1,3 +1,4 @@
+import { swing } from '../shared/follow.ts';
 // The world: renderer, light, the round table with its five sets, and one function that puts everything where it belongs at story time t.
 import * as T from 'three';
 import { M, U } from './gfx/materials.js';
@@ -93,6 +94,7 @@ export async function makeWorld(cv, { small }) {
     const ca = tall ? fit(a) : a.c, cb = tall ? fit(b) : b.c; let pos = mixA(ca[0], cb[0], e), at = mixA(ca[1], cb[1], e); let fov = lerp(ca[2], cb[2], e), sx = lerp(ca[3], cb[3], e), sy = lerp(ca[4], cb[4], e);
     if (turning) { const back = Math.sin(Math.PI * e); pos = [lerp(pos[0], 0, back * .8), pos[1] + back * 1.5, pos[2] + back * 3.6]; at = [lerp(at[0], 0, back * .8), at[1] - back * .2, at[2] - back * 1.2]; }
     const drift = (tall ? .05 : .10); if (a === b) { pos[0] += (inside - .5) * drift * 2; pos[1] += (inside - .5) * .06; } else { pos[0] += lerp(.5, -.5, e) * drift * 2; pos[1] += lerp(.5, -.5, e) * .06; }
+    if (st.sway) { const p = swing({ x: pos[0], z: pos[2] }, { x: at[0], z: at[2] }, st.sway); pos = [p.x, pos[1], p.z]; }
     aim(cam, pos, at, fov, sx, sy);
     stage.updateMatrixWorld(true);
     const fp = (k) => { const f = (tall && k.fm) || k.f; return f === 'phone' ? phoneAt(k.set) : V(f); }; const dist = (p) => Math.max(.6, -p.clone().applyMatrix4(cam.matrixWorldInverse).z); L.focus = lerp(dist(fp(a)), dist(fp(b)), turning ? e : smoother(e, .1, .9)); if (turning) L.focus = lerp(L.focus, dist(V([0, .2, 1.0])), Math.pow(Math.sin(Math.PI * e), 3) * .85); const held = (k) => (((tall && k.fm) || k.f) === 'phone' ? 1 : 0); L.hold = lerp(held(a), held(b), turning ? e : smoother(e, .1, .9)); L.blur = lerp(a.b, b.b, e) * (tall ? .8 : 1); L.smear = 0 ;

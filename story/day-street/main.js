@@ -1,4 +1,5 @@
-import { rests, AT } from '../shared/rests.ts';
+import { keepPlace } from '../shared/place.ts';
+import { follow, leaps, sways, swing } from '../shared/follow.ts';
 import { stretch, onDevice } from '../shared/length.ts';
 import * as THREE from 'three';
 import { Picture, G } from './src/gl.js';
@@ -24,7 +25,8 @@ const held = plates(tall); let world3d = false; const flat = reduced || !documen
 
 const long = () => document.querySelector('main').style.setProperty('--long', stretch()); long(); onDevice(() => { long(); words.measure(); });
 window.clubFlat = () => { if (!world3d) { doc.classList.add('flat'); snd.flat(); words.measure(); hold(); } return true; };
-rests(() => words.places(AT.street));
+keepPlace(() => [...document.querySelectorAll('.scene')].slice(1, 11).map((e) => e.offsetTop));
+const far = leaps(), sway = sways([0.8, 1.85, 2.98, 3.48, 4, 4.41, 4.98, 5.98, 6.97, 7.98, 8.98, 9.87], 10.56);
 async function start() {
   const canvas = document.querySelector('#stage canvas'); const t0 = performance.now(), log = []; const lap = (n) => { log.push(n + ' ' + Math.round(performance.now() - t0)); };
   await Promise.all(['400 16px "Inter Variable"', '700 16px "Inter Variable"', '600 30px "Fraunces Variable"'].map((f) => document.fonts.load(f))); lap('fonts');
@@ -51,12 +53,12 @@ async function start() {
   let open = reduced || scrollY > 20 ? 0 : OPENING, openAt = 0; const opening = (now, dt) => { if (!open) return 0; openAt ||= now; const t = (now - openAt - 60) / 1700, e = t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10); if (scrollY > 20) open *= Math.exp(-dt * 7); const o = open * (1 - e); if (t >= 1 || o > -0.0005) open = 0; return o; };
   let warm = false, cut = 0, lastY = -1, seen = -1, rest = 0, p = FIX ?? words.progress() + open, last = 0, slow = 0, frames = 0, good = 0, alive = true; const born = performance.now() + (open ? 500 : 0); addEventListener('visibilitychange', () => { alive = !document.hidden; if (alive) { last = 0; requestAnimationFrame(tick); } });
   function tick(now) {
-    if (!alive) return; requestAnimationFrame(tick); const dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016; last = now; G.uTime.value = (now / 1000) % 4000; const goal = FIX ?? words.progress() + opening(now, dt); const far = Math.abs(goal - p) > 1.1 && !cut && !reduced; if (far) cut = now; if (cut) { const t = (now - cut) / 170; pic.pFinal.u.uFade.value = t < 1 ? t : Math.max(0, 2 - t); if (t >= 1) p = goal; if (t >= 2) cut = 0; } else if (reduced) p = stopAt(goal); else if (p < 0 || FIX !== null) p = goal; else p += (goal - p) * (1 - Math.exp(-dt * 9)); if (Math.abs(goal - p) < 0.0004) p = goal; snd.at(p); snd.sent(done.classList.contains('is-done'));
+    if (!alive) return; requestAnimationFrame(tick); const dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016; last = now; G.uTime.value = (now / 1000) % 4000; const goal = FIX ?? words.progress() + opening(now, dt); if (far(Math.abs(goal - p) > 1.1) && !cut && !reduced) cut = now; if (cut) { const t = (now - cut) / 170; pic.pFinal.u.uFade.value = t < 1 ? t : Math.max(0, 2 - t); if (t >= 1) p = goal; if (t >= 2) cut = 0; } else if (reduced) p = stopAt(goal); else if (p < 0 || FIX !== null) p = goal; else p += (goal - p) * follow(1 - Math.exp(-dt * 9), dt * 1000); if (Math.abs(goal - p) < 0.0004) p = goal; snd.at(p); snd.sent(done.classList.contains('is-done'));
     const lives = cut || open || now - born < 2600 || (p > 2.05 && p < 2.98 && !reduced) || (p > 4.66 && p < 4.93 && !reduced) || p > 10.9; rest = Math.abs(p - seen) > 1e-5 || lives || scrollY !== lastY ? 0 : rest + 1; seen = p; lastY = scrollY; if (rest > 3) return; // nothing moves: nothing is drawn
     /* first the size, then the picture: another size empties the canvas, and an empty page would be shown for a moment */ if (!reduced && now - born > 3000) { frames++; if (dt > 0.031) slow++; if (frames === 90) { /* sharpness is given away only when it really stutters, never under 1.25, and it comes back */ const full = Math.min(pic.maxRatio, Math.max(1, Math.sqrt(pic.maxPixels / (box.clientWidth * box.clientHeight)))); if (slow > 50 && pic.ratio > 1.25) { pic.ratio = Math.max(1.25, pic.ratio - 0.2); pic.size(box.clientWidth, box.clientHeight); good = -4; } else if (slow < 4 && pic.ratio < full - 0.01 && ++good > 3) { pic.ratio = Math.min(full, pic.ratio + 0.2); pic.size(box.clientWidth, box.clientHeight); good = 0; } frames = slow = 0; } } draw(now);
   }
   function draw(now) {
-    const e = ui.state(now); world.state(p, { needle: e.needle, glad: e.glad }); (isTall ? high : wide)(p, cam); pic.camera.position.copy(cam.pos); pic.camera.up.set(0, 1, 0); pic.camera.lookAt(cam.at); pic.lens(cam.fov, cam.sx, cam.sy - yieldBy(p)); pic.camera.updateMatrixWorld(); world.sun(cam.pos, cam.at);
+    const e = ui.state(now); world.state(p, { needle: e.needle, glad: e.glad }); (isTall ? high : wide)(p, cam); swing(cam.pos, cam.at, sway(p)); pic.camera.position.copy(cam.pos); pic.camera.up.set(0, 1, 0); pic.camera.lookAt(cam.at); pic.lens(cam.fov, cam.sx, cam.sy - yieldBy(p)); pic.camera.updateMatrixWorld(); world.sun(cam.pos, cam.at);
     const f = cam.pos.distanceTo(cam.at); pic.shared.uFocus.value = f * reach(p); pic.shared.uAper.value = deep(p) + (0.42 - deep(p)) * ramp(f, 1, 9);
     const b = pic.pFinal.u; b.uBurnK.value = (isTall ? over(p) : world.h.burn) * 0.5; b.uBurn.value.set(...(isTall ? [0.5, 0.88, 1.1, 0.27] : [side(p), calm(p), 0.36, 0.62]));
     const [name, st] = words.screen(p, now - born, { shots, tall: isTall, seen: seen0 }); if (sh.draw(name, st)) tex.needsUpdate = true; phone.glass.material.uniforms.uK.value = 0.35; phone.surface.uLight.value = 0.95 / world.h.expo; if (!warm) words.show(p); const c = words.calm(); if (c.at) b.uWords.value.set(...c.at); b.uWordsK.value = Math.min(1, c.k * 2.5); b.uSoft.value.set(isTall ? 0.2 : 0.17, isTall ? 0.09 : 0.24); pic.render();

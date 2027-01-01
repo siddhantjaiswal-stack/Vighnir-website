@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { STORIES, editFoot, editPage, restImports, swap } from './story-edits.mjs';
+import { STORIES, editFoot, editPage, scrollImports, swap } from './story-edits.mjs';
 import { LOADER } from './story-build.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -88,11 +88,11 @@ for (const [file, ...changes] of STORIES[id].changes ?? []) {
   out.set(at, changes.reduce((t, [a, b]) => swap(t, a, () => b, at), out.get(at)));
 }
 out.set(`${id}/index.html`, editFoot(editPage(out.get(`${id}/index.html`), id), id));
-for (const [file, ...changes] of STORIES[id].rests) {
+for (const [file, ...changes] of STORIES[id].scroll) {
   const at = `${id}/${file}`;
   const code = changes.reduce((t, [a, b]) => swap(t, a, () => b, at), out.get(at));
   // a file that only helps (day-street's src/show.js) takes nothing
-  out.set(at, restImports(code).map(([from, names]) => `import { ${names} } from '${relative(dirname(at), `shared/${from}`)}';\n`).join('') + code);
+  out.set(at, scrollImports(code).map(([from, names]) => `import { ${names} } from '${relative(dirname(at), `shared/${from}`)}';\n`).join('') + code);
 }
 
 /* The start of the page, in the files as they now are. */

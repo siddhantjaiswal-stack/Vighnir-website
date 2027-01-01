@@ -1,5 +1,6 @@
-import { rests, AT } from '../../shared/rests.ts';
-import { stretch, onDevice } from '../../shared/length.ts';
+import { keepPlace } from '../../shared/place.ts';
+import { follow, leaps, sways, rise, ROUND } from '../../shared/follow.ts';
+import { stretch, onDevice, windowHeight } from '../../shared/length.ts';
 // Ties the scroll to the play, and decides when to draw: only when something changed, never when the page is hidden.
 import * as THREE from 'three';
 import { patchShadows, shared } from '../gfx/materials.js';
@@ -25,7 +26,7 @@ const told = new Set(), tell = (n, words) => { if (told.has(n)) return; told.add
 class Stage {
   constructor() { this.secs = Object.fromEntries(all('[data-s]').map((s) => [s.dataset.s, s])); this.box = document.querySelector('.world'); this.answers = document.querySelector('.answers .inner'); this.form = document.querySelector('.end .inner'); this.words = []; this.measure(); document.addEventListener('focusin', (e) => { const o = this.words.find((q) => q.e.contains(e.target)); if (o && o.v !== 1) scrollTo(0, this.y(Math.max(0, (Math.max(0, o.a) + o.b) / 2))); }); }
   measure() {
-    this.u = innerHeight; this.long = stretch(); this.w = root.clientWidth; this.tall = this.w / this.u < 0.85; this.h = Math.max(this.u, this.box.clientHeight); this.words = [];
+    this.u = windowHeight(); this.long = stretch(); this.w = root.clientWidth; this.tall = this.w / this.u < 0.85; this.h = Math.max(this.u, this.box.clientHeight); this.words = [];
     for (const k of ORDER) { this.secs[k].style.height = `${LEN[k] * this.u * this.long}px`; for (const e of this.secs[k].querySelectorAll('.words')) { const [a, b] = this.tall && e.dataset.tall ? e.dataset.tall.split(' ').map(Number) : e.dataset.in ? [+e.dataset.in, +e.dataset.out] : WORDS[k]; this.words.push({ e, a: S[k] + a, b: S[k] + b }); } }
     this.end = this.at(this.secs.end.getBoundingClientRect().top + scrollY);
   }
@@ -33,11 +34,14 @@ class Stage {
   at(y) { const far = S.answers * this.u * this.long; return y <= far ? y / (this.u * this.long) : S.answers + (y - far) / this.u; }
   y(P) { return P <= S.answers ? P * this.u * this.long : (S.answers * this.long + P - S.answers) * this.u; }
   /** cuts the words in and out, like titles */
-  title(P) { for (const o of this.words) { const v = step(P, o.a, o.a + 0.03) * (1 - step(P, o.b, o.b + 0.03)); if (v === o.v) continue; o.v = v; o.e.style.opacity = v; o.e.classList.toggle('on', v > 0.5); } const E = this.end, up = step(P, S.answers - 0.09, S.answers - 0.055) * (1 - step(P, E - 0.47, E - 0.42)), last = step(P, E - 0.28, E - 0.18); if (up !== this.up) { this.up = up; this.answers.style.opacity = up; } if (last !== this.last) { this.last = last; this.form.style.opacity = last; }
+  title(P) { for (const o of this.words) { const v = step(P, o.a, o.a + 0.03) * (1 - step(P, o.b, o.b + 0.03)); const up = v ? rise(P, o.a, o.b) : o.up; if (up !== o.up) { o.up = up; o.e.style.translate = up ? `0 ${up}px` : ''; } if (v === o.v) continue; o.v = v; o.e.style.opacity = v; o.e.classList.toggle('on', v > 0.5); } const E = this.end, up = step(P, S.answers - 0.09, S.answers - 0.055) * (1 - step(P, E - 0.47, E - 0.42)), last = step(P, E - 0.28, E - 0.18); if (up !== this.up) { this.up = up; this.answers.style.opacity = up; } if (last !== this.last) { this.last = last; this.form.style.opacity = last; }
     const c = root.classList; c.toggle('onwall', P > S.answers - 0.09 && P < E - (this.tall ? 0.36 : 0.44)); /* on a tall screen the wall is behind the name for longer */ c.toggle('past', P > E + (this.tall ? 0.015 : 0.16)); c.toggle('nobtn', (!this.tall && P < 0.42) || P > E - 0.36); }
   /** until the world stands, the photograph of the stop */
   poster(P) { let k = 'first'; for (const n of ORDER) if (P > S[n] + 0.02) k = n; if (P > S.answers - 0.1) k = P < this.end - 0.4 ? '' : 'end'; if (k === this.shown) return; this.shown = k; this.box.style.background = k ? `#0B0614 url(${(this.tall ? upright : wide)[k]}) center/cover` : '#D2C9CE'; }
 }
+
+/** the camera goes round what it looks at, at most three metres away (story/shared/follow.ts) */
+function round(c, sway) { if (!sway) return; const f = Math.min(3, c.focus), a = ROUND * sway; c.pos.add(new THREE.Vector3(Math.sin(a) * f, 0, (Math.cos(a) - 1) * f).applyQuaternion(c.quat)); c.quat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(Math.sin(a) * f, c.focus + (Math.cos(a) - 1) * f))); }
 
 export function start() {
   const snd = soundPage(); addEventListener('seat', (e) => snd.sent(e.detail)); document.getElementById('email')?.addEventListener('focus', () => snd.focus(true));
@@ -46,14 +50,15 @@ export function start() {
   const stage = new Stage(), small = Math.min(innerWidth, innerHeight) < 700 || (matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 860);
   let show = null, dead = false, P = stage.at(scrollY); const give = () => { if (dead) return; dead = true; snd.flat(); flat(); for (const e of [stage.answers, stage.form]) e.style.opacity = ''; }; window.clubFlat = () => { if (!root.classList.contains('ready')) give(); return true; }; canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); give(); });
   const stills = query.has('stills'), look = query.get('look')?.split('|').map((q) => q.split(':')); if (stills) root.classList.add('clean'); if (look) document.querySelector('.foot').style.visibility = 'hidden';
-  if (!stills && !look) rests(() => ({ at: AT.table.map(([k, o]) => stage.y(S[k] + o)), free: stage.secs.answers.offsetTop }));
+  if (!stills && !look) keepPlace(() => [stage.secs.answers.offsetTop]);
+  const far = leaps(), sway = sways([S.letter - 0.08, S.host, S.host + 0.56, S.ask, S.nine + 0.37, S.pune + 0.05, S.others, S.floor, S.shirt, S.mini, S.club, S.answers - 0.15], S.answers);
   let last = -1, prev = performance.now(), pace = 16.7, slow = 16.7, calm = 0, since = 0, beat = 16.7, good = 0, hold = 3000, stepped = 0;
   const tick = (now) => {
     if (dead) return; requestAnimationFrame(tick); if (document.hidden) return; const dt = now - prev; prev = now;
     let target = stage.at(scrollY); if (stills) { const n = NAMES[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (NAMES.length - 1))], [k, o] = TAKEN_AT[n]; target = (k === 'end' ? stage.end : S[k]) + o; if (show) { const c = n === 'taken' ? 0.999 : 0; if (show.play.claimed !== c) { show.play.claimed = c; show.dirty = true; } } }
     if (look) { const [k, o] = look[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (look.length - 1))]; target = (k === 'end' ? stage.end : S[k]) + +o; if (!show) return; P = target; }
-    if (Math.abs(target - P) > 2.2) P = target - Math.sign(target - P) * 0.3; // a jump (a link, the End key) is a cut, not a race through the film
-    const d = target - P; P = stills || look || Math.abs(d) * stage.u * stage.long < 0.6 ? target : P + d * (1 - Math.pow(0.81, dt / 16.7)); snd.measure({ end: stage.end }); snd.at(P); if (!show) { stage.title(P); stage.poster(P); return; }
+    if (far(Math.abs(target - P) > 2.2)) P = target - Math.sign(target - P) * 0.3; // a jump (a link, the End key) is a cut, not a race through the film
+    const d = target - P; P = stills || look || Math.abs(d) * stage.u * stage.long < 0.6 ? target : P + d * follow(1 - Math.pow(0.81, dt / 16.7), dt); snd.measure({ end: stage.end }); snd.at(P); if (!show) { stage.title(P); stage.poster(P); return; }
     const { play, pipe } = show; since ||= now; const msg = stills || now - since > 1500 ? 1 : 0; let moved = P !== last || show.dirty || (!stills && live(play, now)); if (msg !== play.msg) { play.msg = msg; moved ||= P < 0.4; }
     // at rest the picture is refined; as many exposures per frame as this graphics card does without slowing down
     if (pipe.n > 1 && dt < 200) { pace += (dt - pace) * 0.2; if (pace < 17.6 && calm++ > 6) { pipe.reps = Math.min(small ? 2 : 3, pipe.reps + 1); calm = 0; } else if (pace > 21) { pipe.reps = 1; calm = -20; } }
@@ -62,7 +67,7 @@ export function start() {
     if (moved && dt < 200) { const b = Math.max(16.7, beat); slow += (dt - slow) * 0.06; good = slow < b * 1.06 ? good + dt : 0;
       if (slow > b * 1.18 && show.ease < EASE.length - 1 && now - since > 2500) { if (now - stepped < 8000 && good === 0) hold = Math.min(60000, hold * 2); show.easeTo(show.ease + 1); slow = b; stepped = now; }
       else if (good > hold && show.ease > show.least) { show.easeTo(show.ease - 1); good = 0; slow = b; stepped = now; } }
-    if (moved) { play.cam = play.at(P, stage.w / stage.h); grade(pipe.look, P, stage.end, stage.tall, play.claimed); if (pipe.sense(show.world.scene)) show.world.touch(); stage.title(P); if (stills && query.has('boxes')) tell(NAMES[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (NAMES.length - 1))], stage.words); }
+    if (moved) { play.cam = play.at(P, stage.w / stage.h); round(play.cam, sway(P)); grade(pipe.look, P, stage.end, stage.tall, play.claimed); if (pipe.sense(show.world.scene)) show.world.touch(); stage.title(P); if (stills && query.has('boxes')) tell(NAMES[Math.round((scrollY / (root.scrollHeight - innerHeight)) * (NAMES.length - 1))], stage.words); }
     if (moved || pipe.busy) pipe.frame(show.world.scene, play.cam, moved, show.lens, dt); last = P; if (show.dirty) { show.dirty = false; if (!root.classList.contains('ready')) { root.classList.add('ready'); setTimeout(() => { stage.box.style.background = ''; }, 800); /* the world fades in over the photograph */ } }
   };
   onDevice(() => { if (dead) return; stage.measure(); if (show) { show.play.end = stage.end; show.dirty = true; } });

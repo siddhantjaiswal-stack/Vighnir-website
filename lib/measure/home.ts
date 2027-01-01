@@ -67,12 +67,11 @@ export function home(design: string): void {
   const look = () => {
     if (document.hidden) return;
     /*
-     * A story in flow is read at the middle of the screen. Where the page has resting places (story/shared/rests.ts), a
-     * swipe stops with the scene's picture up when its section has only reached the top: it is read there, until the
-     * answers have the top of the screen.
+     * A page in flow is read at the middle of the screen. On a phone or a tablet, where a story has one screen per scene,
+     * a scene's picture is up when its section has reached the top: it is read there, until the answers have the top.
      */
-    const resting = document.documentElement.classList.contains("rests") && (scenes.at(-2)?.getBoundingClientRect().top ?? 0) > 4;
-    const middle = resting ? 4 : innerHeight / 2;
+    const touch = matchMedia("(pointer: coarse) and (hover: none) and (prefers-reduced-motion: no-preference)").matches && !document.documentElement.matches(".flat,.nogl");
+    const middle = touch && (scenes.at(-2)?.getBoundingClientRect().top ?? 0) > 4 ? 4 : innerHeight / 2;
     const here = scenes.findLast((el) => {
       /* Some designs lay their scenes over each other and show one at a time; in the others they follow each other. */
       if (/absolute|fixed/.test(getComputedStyle(el).position)) return seen(el);

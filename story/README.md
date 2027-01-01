@@ -52,33 +52,33 @@ showing the same design again: the server would have to be told which one it was
 the browser, or a second page fetched. "Back" to a page the browser still has in its memory, the usual case, keeps
 design and place.
 
-## One swipe, one step: the resting places, a shorter way on phones, a longer story on computers
+## The scroll: the browser's own, a picture that goes with it, a longer story on computers
 
-A fast swipe or flick runs over about four screens of scrolling, which was half of the story. A phone and a computer get
-different answers (`story/shared/length.ts`; a phone or tablet is "pointer: coarse" and "hover: none").
+The page scrolls as any page does, with the glide and the slow end the phone or the trackpad gives it. There is no scroll
+snapping, no stop, no scroll library, and no wheel or touch event is held back. (Until the end of 2026 a swipe on a phone
+stopped at the next scene. It did keep a fast swipe from running far, but it cut every glide off, and the page felt like
+pages being turned.) The only time the page is moved by us is when the screen has changed its shape
+(`story/shared/place.ts`): then the reader is taken back to the moment of the story they were at.
 
-**Phone, tablet:** each design tells the page where it rests (`story/shared/rests.ts`, about one place per screen or
-less), and the browser's own scroll snapping (`scroll-snap-type: y mandatory`, `scroll-snap-stop: always`) lets a fling go
-to the next place and no further. No wheel or touch event is caught. Between two places lie steps of 24 pixels without a
-stop (`.rest.soft`): a slow drag stays about where it went. Without them the browser pulls every small move back to where
-it began, and a slow reader does not get past the first screen (`scroll-snap-type: y proximity` did the same in Chrome).
-From the questions down the page scrolls freely.
+**On a phone or a tablet** ("pointer: coarse" and "hover: none") the picture and the words go with the scroll
+(`story/shared/follow.ts`), because a smooth scroll alone did not look smooth: the camera stood still for half a screen and
+then turned within a third of one.
 
-**Phone alone** (`PHONE` in `length.ts`): the way to the form is shorter than on a tablet. The scenes are `SHORTER` times as
-long, and a place that only showed the same words as its neighbour again is left out (`twice` in `rests.ts`). Where empty
-space lay between the questions and the form, a design's `phone` styles in `story-edits.mjs` take it out. The number of
-resting places is the number of swipes; the length only says how far apart they stand. Do not shorten further to save
-swipes: places closer than a finger's drag let one hard swipe pass two of them.
+- `follow`: the story's time is always a little behind the scroll and eases up to it (`BEHIND`, independent of the frame
+  rate). Picture, words and sound read that one value, so they stay together.
+- `leaps`: only a link is a cut. Each design also cuts when the story falls far behind; a hard swipe did that too.
+- `sways`: the camera goes slowly round what it looks at, all the way through a scene, so there is no dead stretch.
+- `rise`: the words come up into their place, rise by a few pixels while one reads, and leave upwards. They are there or not
+  there, as the design has it; they do not fade with the scroll.
 
-**Computer:** no snapping (with it a held arrow key crawled and small wheel ticks moved nothing). The scenes are longer
-instead, by `LONGER` in `length.ts`, the one number for all four: the same flick moves less of the story. Questions, form
-and foot are as long as on a phone. With "reduce motion", and on the page of still pictures, nothing is stretched and
-there are no resting places.
+**How long the story is** (`story/shared/length.ts`): on a phone the scenes are `SHORTER` times as long as on a tablet, and
+where empty space lay between the questions and the form, a design's `phone` styles in `story-edits.mjs` take it out. On a
+computer the scenes are longer, by `LONGER`, the one number for all four: the same flick moves less of the story. Questions,
+form and foot are not stretched, and with "reduce motion", or on the page of still pictures, nothing is. The browser's bar
+that folds away on a phone does not change the length (`windowHeight`).
 
-The places are numbers in each story's own measure (`AT`), and `rests` in `scripts/story-edits.mjs` hands them over,
-together with the lines that stretch the scenes. After a design is taken again, look at them: at every place the words
-stand whole, every line of the story is seen at some place, every scene is counted at some place (`lib/measure/home.ts`),
-and no two neighbours are much more than a screen apart. A design must turn scroll pixels into story time through the
+All of this is put into a design by `scroll` in `scripts/story-edits.mjs`. After a design is taken again, look at the numbers
+there: `sways` gets the moments at which the scenes change. A design must turn scroll pixels into story time through the
 length, never through the window's height alone.
 
 ## What is measured
@@ -105,8 +105,9 @@ design that was on the screen.) `visit` and `seen_before` are there only for bro
 | `story/veil/` | the start of the page: the first view, and the script that runs a loading animation and opens by itself. Ours, edited here |
 | `story/loading/` | the four loading animations, one is drawn at every visit (`?loading=<name>` shows one to us), and in `button/` small ones for the waitlist button, which the page does not load. Ours, edited here |
 | `story/sound/`, `story/fonts/`, `story/assets/` | shared parts, also copies |
-| `story/shared/rests.ts` | where the scroll settles after a swipe on a phone; keeps the reader's place when the screen changes. Ours, edited here |
-| `story/shared/length.ts` | phone or computer, and how much longer the story is on a computer. Ours, edited here |
+| `story/shared/follow.ts` | how picture and words follow the scroll on a phone or a tablet. Ours, edited here |
+| `story/shared/place.ts` | keeps the reader's place when the screen changes its shape. Ours, edited here |
+| `story/shared/length.ts` | phone or computer, and how long the story is on each. Ours, edited here |
 | `story/shared/waitlist.ts` | the waitlist: the check by Cloudflare, the request, every honest message. Ours, edited here |
 | `story/shared/sentence.mjs` | the sentence under the field and its version |
 | `story/shared/busy.ts` | what the button shows while it waits, and how the thank-you comes up |
