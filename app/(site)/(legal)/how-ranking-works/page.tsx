@@ -72,7 +72,7 @@ export default function HowRankingWorks() {
             <section id="shows">
               <h2>What Home shows you</h2>
               <p>
-                Home shows posts and Minis, in turn while there are both. New
+                Home shows posts and Minis, mixed while there are both. New
                 posts and Minis of <strong>people you club</strong> come first.
                 Then comes what you are likely to enjoy, and what is popular and
                 new. Newer posts usually come higher, but the order also depends
