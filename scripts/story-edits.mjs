@@ -91,7 +91,17 @@ export const STORIES = {
         /* The words rise a little through their scene. Where they stand is measured in their place. */
         ['measure() { tops', "measure() { blocks.forEach((b, i) => { if (b && ups[i]) { b.style.translate = ''; ups[i] = 0; } }); tops"],
         ['let boxes = [], heads = [],', 'const ups = blocks.map(() => 0); let boxes = [], heads = [],'],
-        ['if (v !== shown[i]) { shown[i] = v;', "const up = v && i < 11 && !reduced ? rise(p, t, c) : ups[i]; if (up !== ups[i]) { ups[i] = up; b.style.translate = up ? `0 ${up}px` : ''; } if (v !== shown[i]) { shown[i] = v;"]],
+        ['if (v !== shown[i]) { shown[i] = v;', "const up = v && i < 11 && !reduced ? rise(p, t, c) : ups[i]; if (up !== ups[i]) { ups[i] = up; b.style.translate = up ? `0 ${up}px` : ''; } if (v !== shown[i]) { shown[i] = v;"],
+        /* A stop anywhere finds words all there or not there: a change is a short fade of its own. */
+        ["came = v; answers.style.opacity = v;", "came = v; showWords(answers, v);"],
+        ["shown[i] = v; b.style.opacity = v;", "shown[i] = v; showWords(b, v);"],
+        ["b.style.setProperty('--rest', w);", "b.style.setProperty('--rest', goesAlong() ? Math.round(w) : w);"],
+        ["l.v = v; l.el.style.opacity = v;", "l.v = v; showWords(l.el, v);"],
+        /* On a phone the last words wait until the last answer has left their place. */
+        ["const v = reduced ? ((i === 11 && !flat)", "const v = i === 11 && goesAlong() && answers.querySelector('dl').getBoundingClientRect().bottom > b.querySelector('h2').getBoundingClientRect().top ? 0 : reduced ? ((i === 11 && !flat)"]],
+      ['style.css',
+        /* The lines under a heading come by a variable; their fade is a style. */
+        [".js .words > :not(h1):not(h2):not([data-on]) { opacity: var(--rest, 1); }", ".js .words > :not(h1):not(h2):not([data-on]) { opacity: var(--rest, 1); }\n@media (pointer: coarse) and (hover: none) and (prefers-reduced-motion: no-preference) { .js .words > :not(h1):not(h2):not([data-on]) { transition: opacity .16s linear; } }"]],
     ],
     without: [
       ['There’s no date yet: leave your email and we’ll write when it opens.', 'There’s no date yet.'],
@@ -128,6 +138,10 @@ export const STORIES = {
         ["play.cam = play.at(P, stage.w / stage.h); grade(", "play.cam = play.at(P, stage.w / stage.h); round(play.cam, sway(P)); grade("],
         ["export function start() {", "/** the camera goes round what it looks at, at most three metres away (story/shared/follow.ts) */\nfunction round(c, sway) { if (!sway) return; const f = Math.min(3, c.focus), a = ROUND * sway; c.pos.add(new THREE.Vector3(Math.sin(a) * f, 0, (Math.cos(a) - 1) * f).applyQuaternion(c.quat)); c.quat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(Math.sin(a) * f, c.focus + (Math.cos(a) - 1) * f))); }\n\nexport function start() {"],
         ["if (v === o.v) continue; o.v = v;", "const up = v ? rise(P, o.a, o.b) : o.up; if (up !== o.up) { o.up = up; o.e.style.translate = up ? `0 ${up}px` : ''; } if (v === o.v) continue; o.v = v;"],
+        /* A stop anywhere finds words all there or not there: a change is a short fade of its own. */
+        ["o.v = v; o.e.style.opacity = v;", "o.v = v; showWords(o.e, v);"],
+        ["this.up = up; this.answers.style.opacity = up;", "this.up = up; showWords(this.answers, up);"],
+        ["this.last = last; this.form.style.opacity = last;", "this.last = last; showWords(this.form, last);"],
         ["scrollTo(0, Math.max(0, ((Math.max(0, o.a) + o.b) / 2) * this.u))", "scrollTo(0, this.y(Math.max(0, (Math.max(0, o.a) + o.b) / 2)))"],
         ["this.u = innerHeight;", "this.u = windowHeight(); this.long = stretch();"],
         ["style.height = `${LEN[k] * this.u}px`", "style.height = `${LEN[k] * this.u * this.long}px`"],
@@ -239,7 +253,10 @@ export const STORIES = {
         ["(1 - Math.exp(-dt / 85))", "follow(1 - Math.exp(-dt / 85), dt)"],
         /* The head moves with the mouse already: a centimetre at 1. Without a mouse the scroll moves it, about four. */
         ["* (1 - Math.exp(-dt / 260)); words(t);", "* (1 - Math.exp(-dt / 260)); if (goesAlong()) st.d.sway[0] = 4.5 * sway(t); words(t);"],
-        ["if (b.on !== on) {", "const up = on && b.e.matches('.s') ? rise(t, ...b.i) : b.up; if (up !== b.up) { b.up = up; b.e.style.transform = up ? `translateY(${up}px)` : ''; } if (b.on !== on) {"],
+        ["if (b.on !== on) {", "const up = on && b.e.matches('.s:not(.four)') ? rise(t, ...b.i) : b.up; if (up !== b.up) { b.up = up; b.e.style.transform = up ? `translateY(${up}px)` : ''; } if (b.on !== on) {"],
+        /* The session stands between the names of its two rooms. On a phone it keeps its place there, and the names come once
+         * the rooms stand still: sliding in, or with the words risen, a name lay across them. */
+        ['t > 5.84 && t < 6.99 && st.seen', 't > (goesAlong() && st.tall ? 5.95 : 5.84) && t < 6.99 && st.seen'],
         ["track.style.height = `calc(${(LONG * UNIT * 100).toFixed(1)}vh + 100vh)`;", "const size = () => { track.style.height = `calc(${(LONG * UNIT * stretch() * 100).toFixed(1)}vh + 100vh)`; }; size(); onDevice(() => { size(); measure(); });"]],
     ],
     without: [
@@ -250,7 +267,7 @@ export const STORIES = {
 };
 
 /** What a file of "scroll" takes from story/shared/: [file, the names of it the code uses]. */
-export const scrollImports = (code) => [['place.ts', ['keepPlace']], ['follow.ts', ['follow', 'leaps', 'sways', 'swing', 'rise', 'ROUND', 'goesAlong']], ['length.ts', ['stretch', 'onDevice', 'windowHeight']]]
+export const scrollImports = (code) => [['place.ts', ['keepPlace']], ['follow.ts', ['follow', 'leaps', 'sways', 'swing', 'rise', 'showWords', 'ROUND', 'goesAlong']], ['length.ts', ['stretch', 'onDevice', 'windowHeight']]]
   .map(([file, names]) => [file, names.filter((n) => new RegExp(`(?<![.\\w])${n}(?:\\(|\\b \\*)`).test(code)).join(', ')])
   .filter(([, names]) => names);
 

@@ -1,5 +1,5 @@
 import { keepPlace } from '../../shared/place.ts';
-import { follow, leaps, sways, rise, ROUND } from '../../shared/follow.ts';
+import { follow, leaps, sways, rise, showWords, ROUND } from '../../shared/follow.ts';
 import { stretch, onDevice, windowHeight } from '../../shared/length.ts';
 // Ties the scroll to the play, and decides when to draw: only when something changed, never when the page is hidden.
 import * as THREE from 'three';
@@ -34,7 +34,7 @@ class Stage {
   at(y) { const far = S.answers * this.u * this.long; return y <= far ? y / (this.u * this.long) : S.answers + (y - far) / this.u; }
   y(P) { return P <= S.answers ? P * this.u * this.long : (S.answers * this.long + P - S.answers) * this.u; }
   /** cuts the words in and out, like titles */
-  title(P) { for (const o of this.words) { const v = step(P, o.a, o.a + 0.03) * (1 - step(P, o.b, o.b + 0.03)); const up = v ? rise(P, o.a, o.b) : o.up; if (up !== o.up) { o.up = up; o.e.style.translate = up ? `0 ${up}px` : ''; } if (v === o.v) continue; o.v = v; o.e.style.opacity = v; o.e.classList.toggle('on', v > 0.5); } const E = this.end, up = step(P, S.answers - 0.09, S.answers - 0.055) * (1 - step(P, E - 0.47, E - 0.42)), last = step(P, E - 0.28, E - 0.18); if (up !== this.up) { this.up = up; this.answers.style.opacity = up; } if (last !== this.last) { this.last = last; this.form.style.opacity = last; }
+  title(P) { for (const o of this.words) { const v = step(P, o.a, o.a + 0.03) * (1 - step(P, o.b, o.b + 0.03)); const up = v ? rise(P, o.a, o.b) : o.up; if (up !== o.up) { o.up = up; o.e.style.translate = up ? `0 ${up}px` : ''; } if (v === o.v) continue; o.v = v; showWords(o.e, v); o.e.classList.toggle('on', v > 0.5); } const E = this.end, up = step(P, S.answers - 0.09, S.answers - 0.055) * (1 - step(P, E - 0.47, E - 0.42)), last = step(P, E - 0.28, E - 0.18); if (up !== this.up) { this.up = up; showWords(this.answers, up); } if (last !== this.last) { this.last = last; showWords(this.form, last); }
     const c = root.classList; c.toggle('onwall', P > S.answers - 0.09 && P < E - (this.tall ? 0.36 : 0.44)); /* on a tall screen the wall is behind the name for longer */ c.toggle('past', P > E + (this.tall ? 0.015 : 0.16)); c.toggle('nobtn', (!this.tall && P < 0.42) || P > E - 0.36); }
   /** until the world stands, the photograph of the stop */
   poster(P) { let k = 'first'; for (const n of ORDER) if (P > S[n] + 0.02) k = n; if (P > S.answers - 0.1) k = P < this.end - 0.4 ? '' : 'end'; if (k === this.shown) return; this.shown = k; this.box.style.background = k ? `#0B0614 url(${(this.tall ? upright : wide)[k]}) center/cover` : '#D2C9CE'; }

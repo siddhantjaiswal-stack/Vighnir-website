@@ -68,8 +68,12 @@ then turned within a third of one.
   rate). Picture, words and sound read that one value, so they stay together.
 - `leaps`: only a link is a cut. Each design also cuts when the story falls far behind; a hard swipe did that too.
 - `sways`: the camera goes slowly round what it looks at, all the way through a scene, so there is no dead stretch.
-- `rise`: the words come up into their place, rise by a few pixels while one reads, and leave upwards. They are there or not
-  there, as the design has it; they do not fade with the scroll.
+- `rise`: the words come up into their place, rise by a few pixels while one reads, and leave upwards.
+- `showWords`: the words do not fade with the scroll, because the page can come to rest anywhere: one would stop on two
+  texts over each other, or on a line half there. They are all there or not there, and a change is a short fade of its own
+  time, what goes first. (day-things and hosts-corridor bring that already.) For the same reason day-street's last words
+  wait until the last answer has left their place, and in hosts-corridor the words of the session do not rise: they stand
+  between the names of the two rooms, which come once the rooms stand still.
 
 **How long the story is** (`story/shared/length.ts`): on a phone the scenes are `SHORTER` times as long as on a tablet, and
 where empty space lay between the questions and the form, a design's `phone` styles in `story-edits.mjs` take it out. On a
