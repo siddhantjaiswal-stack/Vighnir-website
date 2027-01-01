@@ -65,6 +65,19 @@ export function swing<P extends { x: number; z: number }>(p: P, l: { x: number; 
 }
 
 /**
+ * Shows words by v, from 0 to 1, as the design reckons it from the place in the story. On a phone or a tablet the page can
+ * come to rest anywhere, so words are all there or not there, and the change is a short fade in its own time: what goes,
+ * goes first, then the new comes. Without this one could stop with two texts over each other, or a line half there.
+ */
+export function showWords(e: HTMLElement, v: number): void {
+  if (goesAlong()) {
+    v = v > 0.5 ? 1 : 0;
+    e.style.transition = v ? "opacity .16s linear .1s" : "opacity .1s linear";
+  }
+  e.style.opacity = String(v);
+}
+
+/**
  * How much lower (+) or higher (-) than their place words stand that are there from a to b, in pixels: they come up into
  * it, go on rising very slowly while one reads, and leave upwards. Words that are there from the start begin in their place.
  */
